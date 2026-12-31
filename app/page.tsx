@@ -40,8 +40,8 @@ export default async function Home() {
   const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}{add}</>;
   const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g);
-  // A member's game with real pictures if there is one, otherwise a starter game.
-  const sample = sortGames(games, "featured", plays).find((g) => g.maker !== "house" && (g.cover || g.shots?.length)) ?? games.find((g) => g.slug === "soft-landing") ?? games[0];
+  // The best game with real pictures.
+  const sample = sortGames(games, "featured", plays).find((g) => g.cover || g.shots?.length) ?? games[0];
   const { ranked } = rankModels(games, plays);
   return (
     <div className="wrap page home">

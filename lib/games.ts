@@ -67,7 +67,8 @@ export type Report = { id: string; slug: string; review?: string; comment?: stri
 
 const house = (slug: string) => HOUSE.find((g) => g.slug === slug);
 export const allGames = cache(async () => {
-  const saved = await listItems<Game>("games");
+  // What was saved about the old starter games stays in the database, but isn't shown.
+  const saved = (await listItems<Game>("games")).filter((g) => g.maker !== "house" || house(g.slug));
   const have = new Set(saved.map((g) => g.slug));
   return [...saved.map((g) => ({ ...house(g.slug), ...g })), ...HOUSE.filter((g) => !have.has(g.slug))];
 });

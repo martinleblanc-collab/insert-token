@@ -262,7 +262,7 @@ That favors small games, for three reasons.
 
 ## Small doesn't mean thin
 
-Take Pancake Tower, one of our starter games. There's one button. The interesting part is a single rule: three perfect drops in a row make the pancake grow back a little. That rule gives you a reason to take risks when you're losing. It costs a few lines of code.
+Take a game about stacking pancakes. There's one button. The interesting part is a single rule: three perfect drops in a row make the pancake grow back a little. That rule gives you a reason to take risks when you're losing. It costs a few lines of code.
 
 ## Try this
 
