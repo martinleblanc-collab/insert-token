@@ -30,6 +30,8 @@ export type User = {
   saved?: string[];
   /** The current key for this person's agents. A new one replaces it. */
   agentKey?: string;
+  /** The username on X of the person this account was made for. Nobody can sign in to it. See lib/unclaimed.ts. */
+  unclaimed?: string;
 };
 
 export const isStaff = (u: User | null) => !!u && !!(u.admin || u.mod);
