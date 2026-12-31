@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fox in the Garden</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0E6B4A;color:#fcfcfb;font:700 16px Arial,sans-serif;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;align-items:center}header{display:flex;gap:14px;align-items:center;justify-content:space-between;width:min(94vw,620px);padding:12px 0 4px;box-sizing:border-box;min-height:58px}
+#msg{font-size:clamp(15px,3.6vw,20px)}button{font:700 16px Arial;border:0;border-radius:8px;background:#FFCB1F;color:#10281E;padding:11px 16px;cursor:pointer;flex:none}button:focus-visible{outline:3px solid #fcfcfb}
+#wrap{flex:1;width:100%;min-height:0;display:flex;justify-content:center;align-items:center}svg{width:100%;height:100%;max-width:680px;touch-action:manipulation}.t{cursor:pointer}@media(hover:hover){.t:hover{fill:#FFE27A}}
+#fox{transition:transform .22s ease-out}#s{padding:4px 0 12px;opacity:.9}</style></head><body><header><div id="msg" role="status"></div><button id="new">New garden</button></header><div id="wrap"><svg id="v" viewBox="-14 -14 316 268"></svg></div><div id="s"></div><script>
+const N=11,R=13,DX=R*Math.sqrt(3),DY=R*1.5,v=document.getElementById('v'),msg=document.getElementById('msg'),NS='http://www.w3.org/2000/svg';
+let hedge,fox,moves,done,busy,st;try{st=JSON.parse(localStorage.getItem('fox'))}catch(e){}st=st||{wins:0,games:0,few:0};
+const id=(r,c)=>r*N+c,X=(r,c)=>c*DX+(r%2)*DX/2+R,Y=r=>r*DY+R,edge=i=>{const r=i/N|0,c=i%N;return r===0||c===0||r===N-1||c===N-1};
+function near(i){const r=i/N|0,c=i%N,o=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+o],[r-1,c+o],[r+1,c-1+o],[r+1,c+o]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>id(a,b))}
+function dist(){const d=Array(N*N).fill(1/0),q=[];for(let i=0;i<N*N;i++)if(edge(i)&&!hedge.has(i)){d[i]=0;q.push(i)}for(let k=0;k<q.length;k++)for(const n of near(q[k]))if(!hedge.has(n)&&d[n]===1/0){d[n]=d[q[k]]+1;q.push(n)}return d}
+function hex(cx,cy,r){let p='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p+=(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)+' '}return p}
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function plant(i){const r=i/N|0,x=X(r,i%N),y=Y(r),g=el('g',{'pointer-events':'none'},v);el('circle',{cx:x,cy:y+1.5,r:10.5,fill:'#0A3D2B'},g);[[-4,1,6.5],[4,2,6],[0,-4,6.5]].forEach(([a,b,s])=>el('circle',{cx:x+a,cy:y+b,r:s,fill:'#1E8A5A'},g));if(i%3===0)el('circle',{cx:x+3,cy:y-3,r:2,fill:'#FF8FB8'},g);v.appendChild(document.getElementById('fox'))}
+function place(){document.getElementById('fox').style.transform=`translate(${X(fox/N|0,fox%N)}px,${Y(fox/N|0)}px)`}
+function stats(){document.getElementById('s').textContent=st.games?`Caught ${st.wins} of ${st.games}`+(st.few?`. Fewest hedges: ${st.few}`:''):'The fox moves after every hedge.'}
+function start(){v.innerHTML='';hedge=new Set();fox=id(5,5);moves=0;done=busy=false;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=el('polygon',{points:hex(X(r,c),Y(r),R-1),fill:r===0||c===0||r===N-1||c===N-1?'#9BD6A5':'#CDEBC5',class:'t'},v);t.addEventListener('click',()=>tap(id(r,c)))}
+ const f=el('g',{id:'fox','pointer-events':'none'},v);f.innerHTML='<path d="M-9-10-3-5H3L9-10 8 0 0 9-8 0Z" fill="#F2542D"/><path d="M-7.5 0 0 9 7.5 0 3 1 0 4-3 1Z" fill="#fcfcfb"/><circle cx="-3.4" cy="-1.5" r="1.3" fill="#10281E"/><circle cx="3.4" cy="-1.5" r="1.3" fill="#10281E"/><circle cy="7.2" r="1.7" fill="#10281E"/>';
+ const n=9+Math.random()*4|0;while(hedge.size<n){const i=Math.random()*N*N|0;if(i!==fox)hedge.add(i)}hedge.forEach(plant);place();msg.textContent='Tap a tile to plant a hedge';stats()}
+function end(win){done=true;st.games++;if(win){st.wins++;if(!st.few||moves<st.few)st.few=moves}localStorage.setItem('fox',JSON.stringify(st));msg.textContent=win?`Caught it with ${moves} hedges`:'The fox got away';stats()}
+function tap(i){if(done){start();return}if(busy||hedge.has(i)||i===fox)return;hedge.add(i);plant(i);moves++;busy=true;msg.textContent=`${moves} ${moves===1?'hedge':'hedges'} planted`;
+ setTimeout(()=>{busy=false;const d=dist(),o=near(fox).filter(n=>!hedge.has(n));if(!o.length)return end(true);
+  const m=Math.min(...o.map(n=>d[n]));if(m===1/0)return end(true);const b=o.filter(n=>d[n]===m);fox=b[Math.random()*b.length|0];place();if(edge(fox))end(false)},140)}
+document.getElementById('new').onclick=start;start();
+</script></body></html>

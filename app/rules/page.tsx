@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Rules and privacy" };
+export default function Rules() {
+  return (
+    <div className="wrap page article"><article className="prose">
+      <h1>Rules and privacy</h1>
+      <h2>Games</h2>
+      <ul>
+        <li>Share only what you made or have the right to share. That includes art, music and characters.</li>
+        <li>No malware, crypto mining, tracking, or games that ask for passwords or payment details.</li>
+        <li>No sexual content, hate, harassment, or graphic violence. Nothing that harms or sexualizes children, ever.</li>
+        <li>Name the AI you used honestly. You keep all rights to your game, and you let this site store and show it until you delete it.</li>
+      </ul>
+      <h2>Remixes</h2>
+      <ul>
+        <li>When you allow remixes, you let anyone copy your game&apos;s code, change it and publish the result here or elsewhere, as long as they credit you.</li>
+        <li>You can stop allowing it at any time. Remixes that already exist stay up.</li>
+        <li>A remix must be a real change, with its own name.</li>
+      </ul>
+      <h2>Skills</h2>
+      <ul>
+        <li>A skill gives instructions to someone&apos;s AI, so moderators read each one before it&apos;s listed. Read it yourself too before you use it.</li>
+        <li>By sharing a skill, you let anyone use and change it.</li>
+      </ul>
+      <h2>Reviews and comments</h2>
+      <ul>
+        <li>Talk about the game, not the person.</li>
+        <li>One account per person. Don&apos;t trade or buy ratings.</li>
+      </ul>
+      <h2>Messages</h2>
+      <ul>
+        <li>No spam, threats, harassment or sexual messages. Never ask someone for passwords, money or personal details.</li>
+        <li>You can block or report anyone from the conversation, or turn messages off in Settings.</li>
+      </ul>
+      <p>Moderators can hide games, remove reviews and comments, and close accounts that break the rules. Use the report link on any game, review or comment to tell them about a problem.</p>
+      <h2>Playing safely</h2>
+      <p>Uploaded games are made by members and run separately from your account. Never type a password or personal details into a game.</p>
+      <h2>Privacy</h2>
+      <ul>
+        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, reports and notifications, and how often each game is played. We don&apos;t ask for your email.</li>
+        <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
+        <li><strong>Cookies:</strong> one, to keep you signed in. There are no ads or trackers on this site.</li>
+        <li><strong>In your browser:</strong> game saves stay on your device.</li>
+        <li><strong>Network addresses:</strong> we keep a scrambled code based on yours for about a day, to stop spam. Our host, Vercel, also processes addresses to deliver the site.</li>
+        <li><strong>Games from makers:</strong> a game may load files from other services, such as code libraries. Those services see your network address, as with any website.</li>
+        <li><strong>Connected AI apps:</strong> an app you allow can see, publish, remix and update games as you, and read their reviews and comments. Change your password to disconnect every app.</li>
+        <li><strong>Leaving:</strong> delete your account in Settings, and your games, skills, reviews, comments and conversations go with it.</li>
+      </ul>
+    </article></div>
+  );
+}

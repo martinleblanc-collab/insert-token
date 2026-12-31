@@ -1,0 +1,99 @@
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/unbounded/wght.css";
+import "@fontsource-variable/kode-mono/wght.css";
+import "./globals.css";
+import "./community.css";
+import "./brand.css";
+import "./shape.css";
+import "./motion.css";
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { Bell, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users } from "@phosphor-icons/react/dist/ssr";
+import { Coin } from "@/components/coin";
+import { GameCard } from "@/components/bits";
+import { GenreIcon } from "@/components/icons";
+import { Mega, PageFade, type Menu } from "@/components/mega";
+import { getUser, isStaff } from "@/lib/auth";
+import { publicGames } from "@/lib/games";
+import { unreadCount } from "@/lib/messages";
+import { unseenCount } from "@/lib/notes";
+import { gameOfDay, getPicks } from "@/lib/picks";
+import { GENRES, SITE, siteUrl } from "@/lib/site";
+import { logOut } from "./actions";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: { default: `${SITE.name}: play, rate and share games made with AI`, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  openGraph: { siteName: SITE.name, type: "website" },
+};
+export const viewport: Viewport = { themeColor: "#fcfcfb" };
+
+/** The menus. A broken game list must never take the whole site down, so the featured game can be missing. */
+async function menus(): Promise<Menu[]> {
+  const day = await Promise.all([publicGames(), getPicks()]).then(([games, picks]) => gameOfDay(games, picks)).catch(() => undefined);
+  return [
+    { label: "Games", feature: day && <GameCard game={day} label="Game of the day" />, groups: [
+      { title: "Find a game", items: [
+        { href: "/games", label: "All games", icon: <SquaresFour weight="fill" />, text: "Search and filter everything" }, { href: "/games?sort=featured", label: "Featured", icon: <Star weight="fill" />, text: "Games we recommend" }, { href: "/games?sort=hot", label: "Trending", icon: <Fire weight="fill" />, text: "Most played right now" }, { href: "/games?sort=played", label: "Popular", icon: <TrendUp weight="fill" />, text: "Most played of all time" },
+        { href: "/games?sort=top", label: "Top rated", icon: <Trophy weight="fill" />, text: "Best ratings from players" } ] },
+      { title: "Genres", chips: true, items: GENRES.map((g) => ({ href: `/games?genre=${g}`, label: g, icon: <GenreIcon genre={g} /> })) },
+    ] },
+    { label: "Developers", groups: [
+      { title: "Publish your game", items: [
+        { href: "/submit", label: "Submit a game", icon: <UploadSimple weight="fill" />, text: "Paste code, upload a file or add a link" }, { href: "/connect", label: "Publish from your AI app", icon: <PlugsConnected weight="fill" />, text: "Claude, ChatGPT, Codex, Cursor and more" }, { href: "/skills/new", label: "Share a skill", icon: <ShareNetwork weight="fill" />, text: "Help others make better games" } ] },
+      { title: "Learn", items: [
+        { href: "/guides", label: "Guides", icon: <BookOpen weight="fill" />, text: "From first idea to finished game" }, { href: "/skills", label: "Skills", icon: <Toolbox weight="fill" />, text: "Free downloads that teach your AI to make games" }, { href: "/rules", label: "Rules", icon: <Scroll weight="fill" />, text: "What you can publish here" } ] },
+    ], feature: <div className="mega-tip"><strong>Never made a game?</strong><p>This guide shows you how to make one with AI, step by step. No coding needed.</p><Link className="btn btn-secondary btn-sm" href="/guides/your-first-game">Read the guide</Link></div> },
+    { label: "Community", groups: [
+      { title: "People", items: [
+        { href: "/makers", label: "Makers", icon: <Users weight="fill" />, text: "See who made the games" }, { href: "/blog", label: "Blog", icon: <Newspaper weight="fill" />, text: "News and ideas" } ] },
+      { title: "Charts", items: [
+        { href: "/picks", label: "Game of the day", icon: <Medal weight="fill" />, text: "Today's pick and earlier ones" },
+        { href: "/models", label: "Model leaderboard", icon: <Robot weight="fill" />, text: "Which AI makes the best games" } ] },
+    ], feature: <div className="mega-tip rose"><strong>Rate games</strong><p>Your ratings decide which games are at the top and how the AI models rank.</p><Link className="btn btn-secondary btn-sm" href="/games?sort=new">Rate the newest games</Link></div> },
+  ];
+}
+
+const FOOT: { title: string; links: [string, string][] }[] = [
+  { title: "Games", links: [["All games", "/games"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
+  { title: "Developers", links: [["Submit a game", "/submit"], ["Publish from your AI app", "/connect"], ["Skills", "/skills"], ["Guides", "/guides"]] },
+  { title: "Insert Token", links: [["Blog", "/blog"], ["Rules and privacy", "/rules"]] },
+];
+
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const user = await getUser();
+  const [unread, fresh] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle)]) : [0, 0];
+  return (
+    <html lang="en">
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        <header className="top">
+          <div className="wrap top-in">
+            <Link className="logo" href="/"><Coin />{SITE.name}</Link>
+            <Mega menus={await menus()} unread={user ? unread : null} account={<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>} />
+            <div className="top-user">
+              <Link className="account" href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>
+              {user && <Link className="bell" href="/notifications" aria-label={fresh ? `Notifications, ${fresh} new` : "Notifications"}><Bell weight="fill" aria-hidden />{fresh > 0 && <span className="badge" aria-hidden="true">{fresh > 9 ? "9+" : fresh}</span>}</Link>}
+              <Link className="btn btn-sm" href="/submit">Submit a game</Link>
+            </div>
+          </div>
+        </header>
+        <main id="main"><PageFade>{children}</PageFade></main>
+        <footer className="foot">
+          <div className="wrap">
+            <div className="foot-top"><Link className="foot-logo" href="/"><Coin size={84} /><span>{SITE.name}</span></Link><p>{SITE.tagline}. Free to play and free to publish.</p><Link className="btn btn-lg" href="/submit">Submit a game</Link></div>
+            <nav aria-label="Footer">
+              {FOOT.map((g) => <div key={g.title}><h2>{g.title}</h2><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}
+              <div><h2>Account</h2><ul>{user ? <>
+                <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/settings">Settings</Link></li>
+                {isStaff(user) && <li><Link href="/admin">{user.admin ? "Admin" : "Moderation"}</Link></li>}
+                <li><form action={logOut}><button className="link">Sign out</button></form></li>
+              </> : <><li><Link href="/login">Sign in</Link></li><li><Link href="/signup">Create an account</Link></li></>}</ul></div>
+            </nav>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

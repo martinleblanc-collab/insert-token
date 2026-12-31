@@ -1,0 +1,272 @@
+// The only file that knows where data lives.
+// Documents: Postgres when DATABASE_URL is set, otherwise the private Vercel Blob store, otherwise ./.data on your computer.
+// Game files and images always live in Blob (or ./.data).
+// Every write is a compare-and-swap, so simultaneous writes never overwrite each other.
+import "server-only";
+import { get, put, del, list, BlobPreconditionFailedError } from "@vercel/blob";
+import { attachDatabasePool } from "@vercel/functions";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { Pool } from "pg";
+
+export class UserError extends Error {}
+
+const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const useBlob = () => {
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return true;
+  if (process.env.VERCEL) throw new Error("No Blob store is connected to this project.");
+  return false;
+};
+
+const root = path.join(process.cwd(), ".data");
+const local = (p: string) => {
+  const full = path.join(/* turbopackIgnore: true */ root, p);
+  if (!full.startsWith(root + path.sep)) throw new Error("Bad path");
+  return full;
+};
+
+/** Postgres refuses empty bytes and broken emoji halves inside JSON, so they're dropped. */
+const toJson = (value: unknown) => JSON.stringify(value, (_, v) => (typeof v === "string" ? v.replaceAll("\0", "").toWellFormed() : v));
+
+type Versioned = { value: unknown; tag: string | null };
+type Backend = {
+  read(key: string): Promise<Versioned>;
+  /** Writes only if the document still has this tag (null: doesn't exist yet). False means someone else was first. */
+  write(key: string, value: unknown, tag: string | null, ttlDays?: number): Promise<boolean>;
+  remove(key: string): Promise<void>;
+};
+
+/* ---------- Postgres ---------- */
+
+let pool: Pool | undefined;
+let ready: Promise<void> | undefined;
+
+async function db() {
+  if (!pool) {
+    pool = new Pool({ connectionString: databaseUrl(), max: 5, idleTimeoutMillis: 5000 });
+    pool.on("error", (e) => console.error("postgres", e));
+    if (process.env.VERCEL) attachDatabasePool(pool);
+  }
+  ready ??= prepare(pool).catch((e) => { ready = undefined; throw e; });
+  await ready;
+  return pool;
+}
+
+/** Creates the table, and the first time copies everything over from the storage used before. */
+async function prepare(p: Pool) {
+  const c = await p.connect();
+  try {
+    const done = await c.query("select 1 from information_schema.tables where table_name = 'docs' and table_schema = current_schema()");
+    if (done.rowCount && (await c.query("select 1 from docs where key = 'meta/moved'")).rowCount) {
+      await c.query("delete from docs where expires < now()");
+      return;
+    }
+    await c.query("begin");
+    await c.query("select pg_advisory_xact_lock(7264501)");
+    await c.query("create table if not exists docs (key text primary key, value jsonb not null, version bigint not null default 1, expires timestamptz, updated timestamptz not null default now())");
+    await c.query("create index if not exists docs_expires on docs (expires) where expires is not null");
+    if (!(await c.query("select 1 from docs where key = 'meta/moved'")).rowCount) {
+      const add = (key: string, value: unknown) => c.query("insert into docs (key, value) values ($1, $2::jsonb) on conflict do nothing", [key, toJson(value)]);
+      let moved = 0;
+      for (const key of await oldKeys()) {
+        const { value } = await files.read(key);
+        if (value === null) continue;
+        if (COLLECTIONS.includes(key)) for (const item of value as { slug: string }[]) await add(`${key}/${item.slug}`, item);
+        else await add(key, value);
+        moved++;
+      }
+      await add("meta/moved", { at: Date.now(), documents: moved });
+      console.log(`Moved ${moved} documents to Postgres`);
+    }
+    await c.query("commit");
+  } catch (e) {
+    await c.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+/** Everything except spam limits and used sign-in codes, which expire within days anyway. */
+async function oldKeys() {
+  const keep = (k: string) => !/^(limits|used)\//.test(k);
+  if (!useBlob()) {
+    const names = await fs.readdir(local("db"), { recursive: true }).catch(() => [] as string[]);
+    return names.filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)).filter(keep);
+  }
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: "db/", cursor });
+    keys.push(...page.blobs.map((b) => b.pathname.slice(3, -5)));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return keys.filter(keep);
+}
+
+const postgres: Backend = {
+  async read(key) {
+    const { rows } = await (await db()).query("select value, version from docs where key = $1 and (expires is null or expires > now())", [key]);
+    return rows[0] ? { value: rows[0].value, tag: String(rows[0].version) } : { value: null, tag: null };
+  },
+  async write(key, value, tag, ttlDays) {
+    const args = [key, toJson(value), ttlDays ?? null];
+    const expires = "case when $3::int is null then null else now() + make_interval(days => $3::int) end";
+    const { rowCount } = tag
+      ? await (await db()).query(`update docs set value = $2::jsonb, version = version + 1, updated = now(), expires = ${expires} where key = $1 and version = $4`, [...args, tag])
+      // An expired row counts as missing, so it may be replaced.
+      : await (await db()).query(`insert into docs (key, value, expires) values ($1, $2::jsonb, ${expires})
+          on conflict (key) do update set value = excluded.value, version = docs.version + 1, updated = now(), expires = excluded.expires where docs.expires < now()`, args);
+    return !!rowCount;
+  },
+  async remove(key) {
+    await (await db()).query("delete from docs where key = $1", [key]);
+  },
+};
+
+/* ---------- Blob and local files ---------- */
+
+let queue: Promise<unknown> = Promise.resolve();
+const files: Backend = {
+  async read(key) {
+    if (useBlob()) {
+      const res = await get(`db/${key}.json`, { access: "private", useCache: false });
+      if (!res || res.statusCode !== 200) return { value: null, tag: null };
+      return { value: await new Response(res.stream).json(), tag: res.blob.etag.replace(/^W\//, "") };
+    }
+    try {
+      const text = await fs.readFile(local(`db/${key}.json`), "utf8");
+      return { value: JSON.parse(text), tag: text };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return { value: null, tag: null };
+      throw e;
+    }
+  },
+  async write(key, value, tag, ttlDays) {
+    if (useBlob()) {
+      try {
+        await put(`db/${key}.json`, JSON.stringify(value), {
+          access: "private", contentType: "application/json", addRandomSuffix: false,
+          ...(ttlDays ? { ttlDays } : {}), ...(tag ? { ifMatch: tag } : { allowOverwrite: false }),
+        });
+        return true;
+      } catch (e) {
+        if (e instanceof BlobPreconditionFailedError || (e instanceof Error && /already exists|precondition|conflict/i.test(e.message))) return false;
+        throw e;
+      }
+    }
+    const run = queue.then(async () => {
+      if ((await files.read(key)).tag !== tag) return false;
+      const file = local(`db/${key}.json`);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file + ".tmp", JSON.stringify(value));
+      await fs.rename(file + ".tmp", file);
+      return true;
+    });
+    queue = run.catch(() => {});
+    return run;
+  },
+  async remove(key) {
+    if (useBlob()) await del(`db/${key}.json`);
+    else await fs.rm(local(`db/${key}.json`), { force: true });
+  },
+};
+
+/* ---------- Documents ---------- */
+
+const backend = () => (databaseUrl() ? postgres : files);
+
+export const getDoc = async <T>(key: string) => (await backend().read(key)).value as T | null;
+export const deleteDoc = (key: string) => backend().remove(key);
+
+/** Reads, changes and writes until nobody else got in between. Writes nothing when fn returns null. */
+async function swap(key: string, fn: (current: unknown) => unknown, ttlDays?: number): Promise<unknown> {
+  for (let attempt = 0; attempt < 14; attempt++) {
+    const { value, tag } = await backend().read(key);
+    const next = await fn(value);
+    if (next === null || (await backend().write(key, next, tag, ttlDays))) return next;
+    await new Promise((r) => setTimeout(r, 15 * (attempt + 1) + Math.random() * 100));
+  }
+  throw new UserError("The site is busy right now. Try again in a moment.");
+}
+
+/** fn receives the latest value and returns the new one. It may run several times. Throw to abort. */
+export const updateDoc = <T>(key: string, fn: (current: T | null) => T | Promise<T>, opts: { ttlDays?: number } = {}) =>
+  swap(key, (cur) => fn(cur as T | null), opts.ttlDays) as Promise<T>;
+
+/* ---------- Collections: lists whose items have a slug ----------
+   Postgres keeps one row per item, so changing one game never waits for another. Blob keeps one document per list. */
+
+const COLLECTIONS = ["games", "skills"];
+
+export async function listItems<T extends { slug: string }>(name: string): Promise<T[]> {
+  if (!databaseUrl()) return (await getDoc<T[]>(name)) ?? [];
+  const { rows } = await (await db()).query("select value from docs where key like $1 order by key", [`${name}/%`]);
+  return rows.map((r) => r.value as T);
+}
+/** Return null from fn to remove the item. */
+export async function updateItem<T extends { slug: string }>(name: string, slug: string, fn: (current: T | null) => T | null | Promise<T | null>) {
+  if (databaseUrl()) {
+    const key = `${name}/${slug}`;
+    let gone = false;
+    await swap(key, async (cur) => { const next = await fn(cur as T | null); gone = !next; return next; });
+    if (gone) await deleteDoc(key);
+    return;
+  }
+  await updateDoc<T[]>(name, async (all) => {
+    const items = all ?? [];
+    const at = items.findIndex((i) => i.slug === slug);
+    const next = await fn(items[at] ?? null);
+    if (at < 0) return next ? [...items, next] : items;
+    return next ? items.with(at, next) : items.toSpliced(at, 1);
+  });
+}
+
+/* ---------- Files ---------- */
+
+export async function putFile(name: string, data: Uint8Array, contentType: string) {
+  if (useBlob()) {
+    await put(`files/${name}`, Buffer.from(data), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true });
+    return;
+  }
+  const file = local(`files/${name}`);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, data);
+}
+
+export async function getFile(name: string): Promise<ReadableStream<Uint8Array> | Uint8Array | null> {
+  if (useBlob()) {
+    const res = await get(`files/${name}`, { access: "private" });
+    return res?.statusCode === 200 ? res.stream : null;
+  }
+  try {
+    return await fs.readFile(local(`files/${name}`));
+  } catch {
+    return null;
+  }
+}
+
+/** Names inside a folder, relative to it. */
+export async function listFiles(folder: string): Promise<string[]> {
+  if (!useBlob()) {
+    const found = await fs.readdir(local(`files/${folder}`), { recursive: true, withFileTypes: true }).catch(() => []);
+    return found.filter((f) => f.isFile()).map((f) => path.relative(local(`files/${folder}`), path.join(f.parentPath, f.name)));
+  }
+  const names: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: `files/${folder}/`, cursor });
+    names.push(...page.blobs.map((b) => b.pathname.slice(`files/${folder}/`.length)));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return names;
+}
+
+export async function deleteFiles(prefix: string) {
+  if (!useBlob()) return void (await fs.rm(local(`files/${prefix}`), { recursive: true, force: true }));
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: `files/${prefix}/`, cursor });
+    if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+}

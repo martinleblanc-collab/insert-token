@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lamplighter</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1B2A5C;color:#fcfcfb;font:700 16px Arial,sans-serif;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:space-between}header,footer{width:min(92vw,460px);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0}h1{font-size:22px;margin:0}
+#b{--s:min(76vw,52vh,400px);width:calc(var(--s) + 36px);background:#B5472F;padding:18px 18px 0;border-top:12px solid #7A2B1B;position:relative}
+#g{display:grid;gap:10px;width:var(--s);height:var(--s)}#g button{border:0;background:#26180F;padding:0;position:relative;cursor:pointer;transition:background .15s;box-shadow:inset 0 0 0 5px #F4E3C8}
+#g button::after{content:"";position:absolute;inset:0;background:linear-gradient(#F4E3C8,#F4E3C8) center/5px 100% no-repeat,linear-gradient(#F4E3C8,#F4E3C8) center/100% 5px no-repeat}#g button.on{background:#FFCB1F}
+#g button:focus-visible{outline:4px solid #7CC6FE;outline-offset:2px}#d{height:34px;margin-top:14px;display:flex;justify-content:center}#d i{width:34px;background:#1D4D3A;border:4px solid #F4E3C8;border-bottom:0}
+footer button{font:700 16px Arial;border:0;border-radius:8px;background:#fcfcfb;color:#1B2A5C;padding:12px 18px;cursor:pointer}footer button:disabled{opacity:.4}#n{background:#FFCB1F}[hidden]{display:none!important}</style></head>
+<body><header><h1 id="l"></h1><div id="t" role="status"></div></header><div id="b"><div id="g"></div><div id="d"><i></i></div></div><footer><button id="u">Undo</button><button id="r">Restart</button><button id="n" hidden>Next building</button></footer><script>
+const $=i=>document.getElementById(i);let lvl=+localStorage.getItem('level')||1,n,on,first,hist,par,won;
+function flip(a,i){const r=i/n|0,c=i%n;[[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{if(y>=0&&x>=0&&y<n&&x<n)a[y*n+x]^=1})}
+function make(){n=lvl<4?3:lvl<9?4:lvl<16?5:6;par=Math.min(n*n>>1,lvl<4?lvl+1:lvl<9?lvl-1:lvl<16?lvl-5:lvl-8);
+ do{first=Array(n*n).fill(1);const s=new Set();while(s.size<par)s.add(Math.random()*n*n|0);s.forEach(i=>flip(first,i))}while(first.every(Boolean));
+ $('g').style.gridTemplate=`repeat(${n},1fr)/repeat(${n},1fr)`;$('g').innerHTML='';for(let i=0;i<n*n;i++){const b=document.createElement('button');b.onclick=()=>tap(i);$('g').append(b)}begin()}
+function begin(){on=first.slice();hist=[];won=false;draw()}
+function tap(i){if(won)return;flip(on,i);hist.push(i);won=on.every(Boolean);if(won)localStorage.setItem('level',lvl+1);draw()}
+function draw(){[...$('g').children].forEach((b,i)=>{b.className=on[i]?'on':'';b.setAttribute('aria-label',`Window ${i+1}, ${on[i]?'lit':'dark'}`)});
+ $('l').textContent='Building '+lvl;const k=hist.length;$('t').textContent=won?(k<=par?`Solved in ${k}, on par`:`Solved in ${k}, par is ${par}`):`${k} ${k===1?'tap':'taps'}, par ${par}`;
+ $('u').hidden=$('r').hidden=won;$('u').disabled=$('r').disabled=!k;$('n').hidden=!won;if(won)$('n').focus()}
+$('u').onclick=()=>{flip(on,hist.pop());draw()};$('r').onclick=begin;$('n').onclick=()=>{lvl++;make()};make();
+</script></body></html>

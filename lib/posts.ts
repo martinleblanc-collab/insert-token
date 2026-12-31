@@ -1,0 +1,29 @@
+import "server-only";
+import { cache } from "react";
+import { marked } from "marked";
+import { getDoc } from "./store";
+import { ARTICLES } from "@/content/articles";
+
+export type Post = {
+  slug: string;
+  kind: "blog" | "guide";
+  title: string;
+  summary: string;
+  body: string;
+  author: string;
+  date: number;
+  /** Set for articles that ship with the code. They can't be edited in the admin page. */
+  builtIn?: boolean;
+};
+
+/** Posts written in the admin page, followed by the articles in content/articles.ts. */
+export const getPosts = cache(async (kind: Post["kind"]) => {
+  const saved = ((await getDoc<Post[]>("posts")) ?? []).filter((p) => p.kind === kind);
+  const have = new Set(saved.map((p) => p.slug));
+  const all = [...saved, ...ARTICLES.filter((p) => p.kind === kind && !have.has(p.slug))];
+  return kind === "blog" ? all.sort((a, b) => b.date - a.date) : all;
+});
+
+/** Only admins and this codebase write posts, so their Markdown is trusted. */
+export const render = (md: string) => marked.parse(md, { async: false }) as string;
+export const minutes = (md: string) => Math.max(1, Math.round(md.split(/\s+/).length / 220));

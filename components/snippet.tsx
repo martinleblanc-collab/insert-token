@@ -1,0 +1,86 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Copy } from "@phosphor-icons/react/dist/ssr";
+import { GENRES, SITE, TOOLS } from "@/lib/site";
+
+const snippet = (origin: string, code: string, from?: { slug: string; title: string }) => `Publish the game we made on ${SITE.name} (${origin}), a site for games made with AI.
+
+1. Get the game ready as one HTML file that runs on its own, or a zip with index.html at the top. No build step, 4 MB at most. It runs in a sandboxed iframe: localStorage works, but cookies, IndexedDB and pop-ups don't.
+2. Make the images and video for the game page. Run the game in a browser, play it and capture real gameplay, not the menu:
+   - a 16:9 cover, 1280x720 or larger
+   - 4 to 6 screenshots in the same size, each showing something different
+   - a 10 to 30 second gameplay video, MP4 (H.264) or WebM, under 4 MB
+   Look at every image before you use it. If you can't run a browser here, skip this and tell me.
+3. Suggest a title, a short description, a genre and how to play. List the services we used for art, music, voices or 3D models. Ask me if others may remix the game. Then wait for my OK, because it's public right away.${from ? `\n   It's a remix of ${from.title}, so give it a new name.` : ""}
+4. Send the game. The code publishes one game in my name and works for 24 hours, so don't save it or put it in a repo.
+
+curl -sS -X POST ${origin}/publish \\
+  -H "Authorization: Bearer ${code}" \\
+  -F "file=@game.html" \\
+  --form-string "title=UP TO 40 CHARACTERS" \\
+  --form-string "tagline=THE SHORT DESCRIPTION, UP TO 90 CHARACTERS" \\
+  --form-string "genre=ONE OF THE GENRES BELOW" \\
+  --form-string "controls=KEYS, TAPS AND THE GOAL, UP TO 300 CHARACTERS" \\
+  --form-string "made_with=ONE OF THE APPS BELOW" \\
+  --form-string "model=YOUR MODEL NAME AND VERSION, OR EMPTY IF UNSURE" \\
+  --form-string "services=OTHER SERVICES WE USED, SEPARATED BY COMMAS, SUCH AS MAGNIFIC, EPIDEMIC SOUND" \\
+  --form-string "works_on_phones=YES ONLY IF IT HAS TOUCH CONTROLS, OTHERWISE NO" \\
+  --form-string "allow_remixes=MY ANSWER, YES OR NO" \\${from ? `\n  --form-string "remix_of=${from.slug}" \\` : ""}
+  --form-string "owns_rights=yes"
+
+Genres: ${GENRES.join(", ")}
+Apps: ${TOOLS.join(", ")}
+
+5. If it answers with an error, fix that and send it again. If it worked, the answer has a command for sending the cover, the screenshots and the video. Send them one by one.
+6. Give me the link to the page.
+
+If you can't reach the internet from here, don't look for a way around it. Give me the whole HTML file and the details from step 3, and I'll paste them in at ${origin}/submit${from ? `?remix=${from.slug}` : ""}`;
+
+export function AgentSnippet({ origin, code, from }: { origin: string; code: string; from?: { slug: string; title: string } }) {
+  const [state, setState] = useState<"" | "copied" | "failed">("");
+  const text = snippet(origin, code, from);
+  return (
+    <section className="snippet">
+      <h2>Let your AI publish it</h2>
+      <p>Copy this and paste it where you made the game. Your AI captures screenshots and a video, suggests a title and description, waits for your OK and publishes it.</p>
+      <div className="row"><button type="button" className="btn" onClick={() => navigator.clipboard.writeText(text).then(() => setState("copied"), () => setState("failed"))}><Copy weight="fill" aria-hidden />{state === "copied" ? "Copied" : "Copy snippet"}</button></div>
+      <p className="small" aria-live="polite">{state === "copied" ? "Now paste it into your AI." : state === "failed" ? "Your browser blocked copying. Open the snippet below and copy it by hand." : <>By copying it you confirm that the game is yours to share and follows <Link href="/rules" target="_blank">the rules</Link>.</>}</p>
+      <details className="inline-form"><summary>See the snippet</summary><pre className="code">{text}</pre></details>
+      <p className="small">It publishes by itself in Claude Code, Codex, Cursor and other agents that can reach the internet. A chat app will usually hand you the code to paste in below, unless you <Link href="/connect">connect it once</Link>. The snippet works for one game and 24 hours. Keep it to yourself, because it publishes in your name.</p>
+    </section>
+  );
+}
+
+const media = (title: string, origin: string, code: string, slug: string) => `Make the images and video for ${title}, the game we made. Its page is ${origin}/games/${slug}
+
+1. Run the game in a browser, play it and capture real gameplay, not the menu:
+   - a 16:9 cover, 1280x720 or larger, JPG, PNG or WebP under 2 MB
+   - 4 to 6 screenshots in the same format, each showing something different
+   - a 10 to 30 second gameplay video, 16:9, MP4 (H.264) or WebM, under 4 MB. It plays without sound.
+2. Look at every image. Drop the ones that are blurry, empty or show an error.
+3. Show me what you picked and wait for my OK.
+4. Send the files one by one. type is cover, screenshot or video. The code only works for this game and for 24 hours, so don't save it.
+
+curl -sS -X POST ${origin}/publish/media \\
+  -H "Authorization: Bearer ${code}" \\
+  -F "type=screenshot" \\
+  -F "file=@shot-1.jpg"
+
+Add -F "replace=yes" to the first screenshot if the page already has some.
+
+5. Open the page and check that everything shows up.`;
+
+export function MediaSnippet({ origin, code, slug, title }: { origin: string; code: string; slug: string; title: string }) {
+  const [done, setDone] = useState(false);
+  const text = media(title, origin, code, slug);
+  return (
+    <section id="media" className="snippet">
+      <h2>Let your AI make the screenshots and video</h2>
+      <p>Paste this where you made the game. Your AI plays it, captures the best moments and adds them to the page.</p>
+      <div className="row"><button type="button" className="btn" onClick={() => navigator.clipboard.writeText(text).then(() => setDone(true))}><Copy weight="fill" aria-hidden />{done ? "Copied" : "Copy snippet"}</button></div>
+      <details className="inline-form"><summary>See the snippet</summary><pre className="code">{text}</pre></details>
+      <p className="small">For agents that can run a browser, such as Claude Code, Codex and Cursor. It works for 24 hours and only for this game.</p>
+    </section>
+  );
+}

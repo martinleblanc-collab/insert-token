@@ -1,0 +1,57 @@
+/* Shape: corners are cut at 45 degrees, top right and bottom left, and every point is slightly rounded.
+   --cut is the top right corner, --cut-b the bottom left. Loaded after brand.css.
+   Anything with an outline is drawn in two layers, because a border can't follow a cut corner. */
+:root { --round: .125rem; --round-sm: .125rem; --round-image: 0; --pill: .125rem; --dot: .125rem; }
+.btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
+.agent, .agent .chat p, .snippet, .choices li, .mega-tip, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .tags > *, .articles li, .picks-list li, .makers li, .threads li, .shots img, .foot, input[type=file]::file-selector-button {
+  --cut: .5rem; --cut-b: var(--cut);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut-b) 100%, 0 calc(100% - var(--cut-b)));
+}
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+  .btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
+  .agent, .agent .chat p, .snippet, .choices li, .mega-tip, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .articles li, .picks-list li, .makers li, .threads li, .shots img, input[type=file]::file-selector-button {
+    clip-path: shape(from 0 var(--dot), curve to var(--dot) 0 with 0 0,
+      line to calc(100% - var(--cut) - var(--dot)) 0, curve to calc(100% - var(--cut) + var(--dot) * .7) calc(var(--dot) * .7) with calc(100% - var(--cut)) 0,
+      line to calc(100% - var(--dot) * .7) calc(var(--cut) - var(--dot) * .7), curve to 100% calc(var(--cut) + var(--dot)) with 100% var(--cut),
+      line to 100% calc(100% - var(--dot)), curve to calc(100% - var(--dot)) 100% with 100% 100%,
+      line to calc(var(--cut-b) + var(--dot)) 100%, curve to calc(var(--cut-b) - var(--dot) * .7) calc(100% - var(--dot) * .7) with var(--cut-b) 100%,
+      line to calc(var(--dot) * .7) calc(100% - var(--cut-b) + var(--dot) * .7), curve to 0 calc(100% - var(--cut-b) - var(--dot)) with 0 calc(100% - var(--cut-b)), close);
+  }
+}
+
+/* ---------- Buttons and chips: an edge layer and a fill layer ---------- */
+.btn, .chips a { position: relative; isolation: isolate; border-color: transparent !important; background: none !important; box-shadow: none !important; }
+.btn::before, .btn::after, .chips a::before, .chips a::after { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--b-edge); transition: background-color var(--fast); }
+.btn::after, .chips a::after { inset: 0; background: var(--b-bg); --cut: calc(.5rem - .6px); }
+.btn:hover::after, .btn:active::after { background: var(--b-hover); }
+.btn-sm::before { --cut: .4375rem; } .btn-sm::after { --cut: calc(.4375rem - .6px); } .btn-lg::before { --cut: .625rem; } .btn-lg::after { --cut: calc(.625rem - .6px); }
+.btn-secondary:hover, .card:hover .card-foot .btn { --b-edge: var(--field); } .card-foot .btn:hover, .card:hover .card-foot .btn:hover { --b-edge: var(--ink); }
+:is(.agent, .snippet, .choices li, .mega-tip, .panel) .btn-secondary { --b-edge: var(--bg); } :is(.agent, .snippet, .choices li, .mega-tip, .panel) .btn-secondary:hover { --b-edge: var(--ink); }
+.foot .btn { --b-edge: transparent; }
+.btn-play::before { --cut: .875rem; } .btn-play::after { --cut: calc(.875rem - .6px); }
+.chips a { --b-edge: var(--line); --b-bg: var(--bg); } .chips a:hover { --b-edge: var(--field); --b-bg: var(--surface); } .chips a[aria-current], .chips a[aria-current]:hover { --b-edge: var(--ink); --b-bg: var(--ink); } .chips a::before { --cut: .375rem; } .chips a::after { --cut: calc(.375rem - .6px); }
+
+/* ---------- Small controls ---------- */
+.tabs { --cut: .625rem; background: var(--surface-2); } .tabs button, .mega-top, .top .account, .search-box button { --cut: .375rem; } .tabs button:hover { background: var(--edge); } .tabs [aria-checked=true], .tabs [aria-checked=true]:hover { background: var(--bg); box-shadow: none; }
+:is(.tabs button, .mega-top, .top .account, .gallery-go, .gallery-row button, .search-box button):focus-visible { outline-offset: -2px; } .search-box button:focus-visible, .gallery-go:focus-visible { outline-color: var(--bg); }
+.gallery-row button { --cut: .5rem; --cut-b: 0rem; } .gallery-row button { position: relative; } .gallery-row [aria-pressed=true] { box-shadow: none; } .gallery-row [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--ink); }
+
+/* ---------- Images, cards and panels ---------- */
+.cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
+.card, .skill-grid li { --cut: 1.25rem; --cut-b: .75rem; } .card .cover::after { box-shadow: none; }
+.card-add { border: 0; background: var(--surface); }
+.agent, .panel, .snippet { --cut: 1.75rem; --cut-b: 1.75rem; } .choices li, .mega-tip, .skill-why > div, .empty { --cut: 1.25rem; } .note, .by-dev, .code, .code-box, .prose pre { --cut: .75rem; } .shots img { --cut: .5rem; --cut-b: 0rem; }
+
+/* A chat bubble is cut on the side it comes from. */
+.agent .chat p, .agent .chat .mine p { border-radius: 0; --cut: 0rem; --cut-b: .625rem; } .agent .chat .mine p { --cut: .625rem; --cut-b: 0rem; }
+
+/* ---------- Labels: a tab on an image leans into it, a tab under a line hangs from it ---------- */
+.tags > * { --cut: .5rem; --cut-b: 0rem; padding-right: .875rem; }
+.head h2, :is(.page, .game-main) > section:not(.panel) > h2:first-child, .shelf-tabs [aria-selected=true] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - .5rem), calc(100% - .5rem) 100%, 0 100%); }
+
+/* ---------- Footer ---------- */
+.foot { --cut: clamp(1.75rem, 6vw, 4.5rem); --cut-b: 0rem; }
+
+/* ---------- Exceptions ---------- */
+input[type=file]::file-selector-button { border: 0; background: var(--surface-2); } input[type=file]::file-selector-button:hover { background: var(--edge); }
+:is(.page, .game-main) > section.snippet:not(.panel):has(> h2:first-child) { border-top: 0; }

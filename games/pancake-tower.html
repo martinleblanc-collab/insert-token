@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pancake Tower</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#7CC6FE;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,D,U;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(D,0,0,D,0,0);U=Math.min(W,H*.8)/100}
+addEventListener('resize',size);size();
+const T=7;let stack,cur,bits,score,best=+localStorage.getItem('best')||0,state='start',cam=0,streak=0,note='',noteT=0,shake=0;
+function reset(){stack=[{x:0,w:46}];bits=[];score=0;streak=0;cam=0;note='';next()}
+function next(){const top=stack[stack.length-1];cur={w:top.w,x:-60,dir:1,v:55+Math.min(score,40)*1.7};if(stack.length%2){cur.x=60;cur.dir=-1}}
+function say(s){note=s;noteT=1}
+function drop(){
+ if(state!=='play'){if(state==='over'&&performance.now()-overAt<450)return;reset();state='play';return}
+ const top=stack[stack.length-1],d=cur.x-top.x,a=Math.abs(d),y=stack.length;
+ if(a>=cur.w){bits.push({x:cur.x,w:cur.w,y,vx:cur.dir*12,vy:0,r:0,vr:cur.dir*2});state='over';overAt=performance.now();shake=1;if(score>best){best=score;localStorage.setItem('best',best)}return}
+ if(a<1.7){streak++;let w=cur.w;if(streak>=3){w=Math.min(46,w+4);say('Bigger!')}else say('Perfect');stack.push({x:top.x,w})}
+ else{streak=0;const w=cur.w-a,nx=top.x+d/2;stack.push({x:nx,w});const s=Math.sign(d);bits.push({x:nx+s*(w/2+a/2),w:a,y,vx:s*14,vy:0,r:0,vr:s*3})}
+ score++;next()}
+let overAt=0;
+addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowDown'){e.preventDefault();if(!e.repeat)drop()}});
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,Math.min(r,w/2,h/2))}
+function cake(cx,cy,w,i){const h=T*U,ww=w*U;x.fillStyle='#A85A1C';rr(cx-ww/2,cy-h,ww,h,h/2);x.fill();x.fillStyle=i%3===1?'#F2B14C':i%3===2?'#EFA63A':'#F6BD60';rr(cx-ww/2,cy-h,ww,h*.66,h/2);x.fill()}
+const Y=i=>H*.82-i*T*U+cam*U;
+function text(s,px,py,sz,col='#10281E'){x.fillStyle=col;x.font=`900 ${sz}px "Arial Black",Arial,sans-serif`;x.textAlign='center';x.fillText(s,px,py)}
+let last=performance.now();reset();
+function frame(t){const dt=Math.min(.033,(t-last)/1000);last=t;
+ if(state!=='over'){cur.x+=cur.dir*cur.v*dt;const lim=W/U/2>62?60:W/U/2-4;if(cur.x>lim){cur.x=lim;cur.dir=-1}if(cur.x<-lim){cur.x=-lim;cur.dir=1}}
+ const target=Math.max(0,(stack.length-6)*T);cam+=(target-cam)*Math.min(1,dt*6);noteT=Math.max(0,noteT-dt*1.4);shake=Math.max(0,shake-dt*3);
+ bits.forEach(b=>{b.vy-=170*dt;b.fy=(b.fy||0)+b.vy*dt;b.x+=b.vx*dt;b.r+=b.vr*dt});bits=bits.filter(b=>b.fy>-250);
+ x.save();x.translate(Math.sin(t/18)*shake*U,0);
+ x.fillStyle='#7CC6FE';x.fillRect(-20,0,W+40,H);
+ x.fillStyle='#fcfcfb';for(let i=0;i<7;i++){const k=((i*61+cam*.5)%150)-20,px=((i*37)%100)/100*W;x.globalAlpha=.55;rr(px-12*U,k*U,26*U,8*U,4*U);x.fill()}x.globalAlpha=1;
+ const g=Y(0);x.fillStyle='#F2542D';x.fillRect(-20,g+4*U,W+40,H);x.fillStyle='#fcfcfb';for(let i=-1;i<W/(12*U);i+=2)x.fillRect(i*12*U,g+4*U,12*U,5*U);
+ x.fillStyle='#fcfcfb';rr(W/2-34*U,g,68*U,5*U,3*U);x.fill();
+ stack.forEach((s,i)=>cake(W/2+s.x*U,Y(i),s.w,i));
+ bits.forEach(b=>{x.save();x.translate(W/2+b.x*U,Y(b.y)-(b.fy||0)*U-T*U/2);x.rotate(b.r);cake(0,T*U/2,b.w,b.y);x.restore()});
+ if(state!=='over')cake(W/2+cur.x*U,Y(stack.length)-(state==='start'?6*U:2*U),cur.w,stack.length);
+ else{const s=stack[stack.length-1];x.fillStyle='#FFE27A';rr(W/2+s.x*U-4*U,Y(stack.length-1)-T*U-5*U,8*U,6*U,1.5*U);x.fill()}
+ x.restore();
+ if(state==='start'){text('Pancake Tower',W/2,H*.2,9.5*U);text('Tap to start',W/2,H*.2+9*U,5*U)}
+ else{text(score,W/2,H*.2,16*U);if(noteT>0){x.globalAlpha=noteT;text(note,W/2,H*.2+9*U,6*U,'#fcfcfb');x.globalAlpha=1}}
+ if(state==='over'){text(score>=best&&score?'New best!':'Best '+best,W/2,H*.2+9*U,6*U);text('Tap to stack again',W/2,H*.2+17*U,5*U,'#fcfcfb')}
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>

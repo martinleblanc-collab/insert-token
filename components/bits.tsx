@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { ArrowSquareOut, ChatCircle, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
+import { average, wasUpdated, type Game } from "@/lib/games";
+import { ago, hostOf, mediaUrl, when } from "@/lib/site";
+import { Cover } from "./cover";
+import { CardClip } from "./gallery";
+import { GenreIcon } from "./icons";
+import { PlayButton } from "./play";
+
+export function Stars({ value }: { value: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${value.toFixed(1)} out of 5`}>
+      <span style={{ width: `${(value / 5) * 100}%` }} />
+    </span>
+  );
+}
+
+/** Rating and comments, the same on every card and at the top of the game page. */
+export function Stats({ game, link }: { game: Game; link?: boolean }) {
+  const n = game.commentCount ?? 0;
+  const rating = game.ratingCount
+    ? <><Star weight="fill" aria-hidden /><span className="sr">Rated </span><strong>{average(game).toFixed(1)}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>
+    : <><Star weight="fill" aria-hidden />Not rated</>;
+  const comments = <><ChatCircle weight="fill" aria-hidden />{n}<span className={link ? undefined : "sr"}> {n === 1 ? "comment" : "comments"}</span></>;
+  return (
+    <p className="stats">
+      {link ? <a className={game.ratingCount ? "" : "off"} href="#reviews">{rating}</a> : <span className={game.ratingCount ? "" : "off"}>{rating}</span>}
+      {link ? <a className={n ? "" : "off"} href="#comments">{comments}</a> : <span className={n ? "" : "off"}>{comments}</span>}
+    </p>
+  );
+}
+
+export function Freshness({ game }: { game: Game }) {
+  const t = wasUpdated(game) ? game.updated : game.created;
+  return <time dateTime={new Date(t).toISOString()} title={when(t)}>{wasUpdated(game) ? "Updated" : "Added"} {ago(t)}</time>;
+}
+
+/** Marks everything written by the person who made the game. */
+export const Developer = () => <span className="badge badge-dev">Developer</span>;
+
+export function GameCard({ game, label }: { game: Game; label?: string }) {
+  return (
+    <article className="card">
+      <p className="tags"><span><GenreIcon genre={game.genre} />{game.genre}</span>{label && <span className={label.endsWith("month") ? "tag-month" : "tag-pick"}>{label}</span>}</p>
+      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}</div>
+      <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
+      <p className="card-pitch">{game.tagline}</p>
+      {game.kind === "link" && <p className="card-away"><ArrowSquareOut weight="bold" aria-hidden /><span><span className="wide">Plays on </span>{hostOf(game.url)}</span></p>}
+      <p className="card-meta">{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
+      <div className="card-foot"><Stats game={game} /><PlayButton game={game} className="btn btn-secondary btn-sm" /></div>
+    </article>
+  );
+}
+
+export function Grid({ games }: { games: Game[] }) {
+  return <div className="grid">{games.map((g) => <GameCard key={g.slug} game={g} />)}</div>;
+}
+
+export function ArticleList({ posts, base }: { posts: { slug: string; title: string; summary: string }[]; base: string }) {
+  return (
+    <ul className="articles">
+      {posts.map((p) => (
+        <li key={p.slug}><h3><Link href={`${base}/${p.slug}`}>{p.title}</Link></h3><p>{p.summary}</p></li>
+      ))}
+    </ul>
+  );
+}

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cargo Bike</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#3E9B5F;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,D,L,RX;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(D,0,0,D,0,0);L=Math.min(W*.27,H*.24,130);RX=W/2-L*1.5}
+addEventListener('resize',size);size();
+let lane,px,lean,things,speed,dist,buns,state='start',best=+localStorage.getItem('best')||0,gap,pop,overAt=0,off=0;
+function reset(){lane=1;px=1;lean=0;things=[];speed=3.2;dist=0;buns=0;gap=2;pop=[]}
+reset();
+const pick=a=>a[Math.random()*a.length|0];let lastFree=1;
+function row(){// the free lane moves at most one step, so there is always a way through
+ const free=Math.max(0,Math.min(2,lastFree+pick([-1,0,1])));const hard=Math.min(1,dist/900);
+ [0,1,2].forEach(l=>{if(l===free){if(Math.random()<.65)things.push({l,y:-1,k:'bun'})}
+  else if(l!==lastFree||free===lastFree?Math.random()<.45+hard*.35:Math.random()<.25)things.push({l,y:-1,k:pick(['car','car','cone','puddle']),h:pick(['#F2542D','#7CC6FE','#FF8FB8','#FFCB1F','#fcfcfb'])})});
+ lastFree=free;gap=2.5+Math.random()*.7+hard*.4}
+function move(d){if(state!=='play'){if(state==='over'&&performance.now()-overAt<500)return;reset();state='play';return}
+ lane=Math.max(0,Math.min(2,lane+d));lean=d}
+addEventListener('pointerdown',e=>{e.preventDefault();move(e.clientX<W/2?-1:1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){e.preventDefault();if(!e.repeat)move(-1)}else if(k==='arrowright'||k==='d'){e.preventDefault();if(!e.repeat)move(1)}else if((k===' '||k==='enter')&&state!=='play'){e.preventDefault();move(0)}});
+function rr(X,Y,w,h,r,f){x.fillStyle=f;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill()}
+function thing(o){const X=RX+(o.l+.5)*L,Y=o.y*L,s=L;x.save();x.translate(X,Y);
+ if(o.k==='car'){rr(-s*.33,-s*.62,s*.66,s*1.24,s*.16,'#10281E22');rr(-s*.3,-s*.6,s*.6,s*1.2,s*.15,o.h);rr(-s*.23,-s*.32,s*.46,s*.22,s*.05,'#10281E');rr(-s*.23,s*.26,s*.46,s*.16,s*.05,'#10281E');rr(-s*.23,-s*.07,s*.46,s*.3,s*.05,'#ffffff55')}
+ else if(o.k==='cone'){rr(-s*.24,-s*.24,s*.48,s*.48,s*.08,'#F2542D');x.fillStyle='#fcfcfb';x.beginPath();x.arc(0,0,s*.17,0,7);x.fill();x.fillStyle='#F2542D';x.beginPath();x.arc(0,0,s*.09,0,7);x.fill()}
+ else if(o.k==='puddle'){x.fillStyle='#7CC6FE';x.beginPath();x.ellipse(0,0,s*.36,s*.24,.2,0,7);x.ellipse(s*.14,s*.16,s*.18,s*.12,0,0,7);x.fill();x.fillStyle='#fff9';x.beginPath();x.ellipse(-s*.12,-s*.07,s*.1,s*.04,.2,0,7);x.fill()}
+ else{x.fillStyle='#A85A1C';x.beginPath();x.arc(0,0,s*.17,0,7);x.fill();x.strokeStyle='#FFE9B8';x.lineWidth=s*.035;x.beginPath();for(let a=0;a<12;a+=.3){const r=s*.012*a;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.stroke()}
+ x.restore()}
+function bike(t){const s=L,X=RX+(px+.5)*L,Y=H-L*1.25;x.save();x.translate(X,Y);x.rotate(lean*.22);
+ rr(-s*.035,-s*.62,s*.07,s*.24,s*.03,'#10281E');rr(-s*.035,s*.3,s*.07,s*.28,s*.03,'#10281E');rr(-s*.02,-s*.3,s*.04,s*.7,s*.02,'#F2542D');
+ rr(-s*.21,-s*.5,s*.42,s*.46,s*.05,'#8C5A2B');rr(-s*.17,-s*.46,s*.34,s*.38,s*.03,'#C98B4B');
+ for(let i=0;i<Math.min(6,buns);i++){x.fillStyle='#A85A1C';x.beginPath();x.arc((i%3-1)*s*.1,-s*.36+(i/3|0)*s*.15,s*.055,0,7);x.fill()}
+ rr(-s*.2,s*.0,s*.4,s*.045,s*.02,'#10281E');const p=Math.sin(t/90)*s*.05;rr(-s*.13,s*.2+p,s*.08,s*.16,s*.03,'#1D3557');rr(s*.05,s*.2-p,s*.08,s*.16,s*.03,'#1D3557');
+ rr(-s*.15,s*.08,s*.3,s*.2,s*.09,'#FFCB1F');x.fillStyle='#fcfcfb';x.beginPath();x.arc(0,s*.13,s*.1,0,7);x.fill();rr(-s*.02,s*.04,s*.04,s*.18,s*.02,'#F2542D');x.restore()}
+function text(s,X,Y,z,col='#fcfcfb',al='center'){x.fillStyle=col;x.font=`900 ${z}px "Arial Black",Arial,sans-serif`;x.textAlign=al;x.fillText(s,X,Y)}
+let last=performance.now();
+function frame(t){const dt=Math.min(.033,(t-last)/1000);last=t;const go=state==='play'?speed:state==='start'?1.5:0;
+ off=(off+go*dt)%2;px+=(lane-px)*Math.min(1,dt*13);lean*=Math.pow(.002,dt);
+ if(state==='play'){speed=Math.min(8.5,3.2+dist/260);dist+=speed*dt*4;gap-=speed*dt;if(gap<=0)row();
+  things.forEach(o=>o.y+=speed*dt);const by=(H-L*1.25)/L;
+  things=things.filter(o=>{if(o.y>H/L+1)return false;const near=Math.abs(o.l-px)<.5,dy=Math.abs(o.y-by);
+   if(o.k==='bun'){if(near&&dy<.6){buns++;pop.push({x:RX+(o.l+.5)*L,y:o.y*L,t:1});return false}}
+   else if(near&&dy<(o.k==='car'?.98:o.k==='cone'?.62:.55)&&state==='play'){state='over';overAt=performance.now();const s=Math.floor(dist)+buns*10;if(s>best){best=s;localStorage.setItem('best',s)}}
+   return true})}
+ pop.forEach(p=>{p.t-=dt*2;p.y-=dt*60});pop=pop.filter(p=>p.t>0);
+ x.fillStyle='#3E9B5F';x.fillRect(0,0,W,H);
+ for(let i=-1;i<H/L/2+1;i++){const y=(i*2+off)*L;[RX-L*.75,RX+L*3.75].forEach((X,k)=>{x.fillStyle='#2C7A48';x.beginPath();x.arc(X,y+k*L,L*.42,0,7);x.fill();x.fillStyle='#57B877';x.beginPath();x.arc(X-L*.08,y+k*L-L*.08,L*.27,0,7);x.fill()})}
+ x.fillStyle='#D8DCDD';x.fillRect(RX-L*.16,0,L*3.32,H);x.fillStyle='#4A5560';x.fillRect(RX,0,L*3,H);x.fillStyle='#fcfcfb';
+ for(let l=1;l<3;l++)for(let i=-1;i<H/L+1;i+=1)x.fillRect(RX+l*L-L*.025,(i+off%1)*L,L*.05,L*.45);
+ things.forEach(thing);bike(t);pop.forEach(p=>{x.globalAlpha=p.t;text('+10',p.x,p.y,L*.26,'#FFCB1F');x.globalAlpha=1});
+ const f=Math.max(15,L*.24);
+ if(state!=='start'){text(Math.floor(dist)+' m',RX+L*.12,f*1.5,f,'#fcfcfb','left');text(buns+(buns===1?' bun':' buns'),RX+L*2.88,f*1.5,f,'#FFCB1F','right')}
+ if(state!=='play'){x.fillStyle='#10281Ecc';x.fillRect(0,H*.24,W,L*1.9);const s=Math.floor(dist)+buns*10;
+  text(state==='start'?'Cargo Bike':s+' points',W/2,H*.24+L*.75,L*.48);
+  text(state==='start'?'Tap left or right to steer':s>=best?'New best!':'Best '+best,W/2,H*.24+L*1.15,L*.23,'#FFCB1F');text('Tap to ride',W/2,H*.24+L*1.55,L*.23)}
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>

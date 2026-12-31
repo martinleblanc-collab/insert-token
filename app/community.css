@@ -1,0 +1,18 @@
+/* Remix, family trees, notifications, skills and models. Uses the tokens in globals.css. */
+.remix-top { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--s5); align-items: center; } .remix-top > div:last-child { display: grid; gap: var(--s3); }
+.steps { counter-reset: step; display: grid; gap: var(--s6); margin-top: var(--s5); }
+.steps > li { position: relative; display: grid; gap: var(--s3); justify-items: start; padding-left: 3.5rem; } .steps > li > .field { width: 100%; } .steps > li > p:empty { display: none; }
+.steps > li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: -.125rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--surface); font-weight: var(--strong); }
+.tree .tree { margin-left: .5rem; padding-left: var(--s4); border-left: 1px solid var(--edge); } .tree p { padding: .375rem 0; } .tree a { text-decoration: none; font-weight: var(--strong); } .tree a:hover { text-decoration: underline; } .tree strong { font-weight: var(--strong); }
+.tree .tree .tree .tree .tree { margin-left: 0; padding-left: 0; border-left: 0; }
+.bell { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-right: -.5rem; } .bell svg { width: 1.375rem; fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .bell:hover svg, .bell[aria-current] svg { stroke: var(--ink); }
+.top .bell .badge { position: absolute; top: 0; left: 1.125rem; margin: 0; padding: 0 .3125rem; min-width: 1.125rem; text-align: center; font-size: .6875rem; line-height: 1.125rem; }
+.threads .unread span { font-weight: inherit; } .threads a span { font-weight: var(--regular); }
+.code { max-height: 34rem; overflow: auto; padding: 1.25rem var(--s4); border-radius: var(--round); background: var(--surface); font: var(--regular) var(--t-small)/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); } .skills li { position: relative; display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border-radius: var(--round); background: var(--surface); } .skills li:hover { background: var(--surface-2); } .skills h2 { font-size: var(--t-body); letter-spacing: -.01em; } .skills a { text-decoration: none; } .skills a::after { content: ""; position: absolute; inset: 0; }
+.board td, .board th { vertical-align: baseline; } .board .num { text-align: right; font-variant-numeric: tabular-nums; } .board .place { width: 3rem; font-weight: var(--strong); } .board td a { font-weight: var(--strong); text-decoration: none; } .board td a:hover { text-decoration: underline; } .board .num + .wide:last-child { padding-left: var(--s5); } .board .best a { font-weight: var(--regular); }
+@media (max-width: 40rem) {
+  .skills { grid-template-columns: minmax(0, 1fr); } .board .wide { display: none; } .board td, .board th { padding-right: .75rem; } .board .place { width: 2rem; }
+  .remix-top { grid-template-columns: minmax(0, 1fr); } .remix-top .cover { width: 9rem; } .steps > li { padding-left: 0; } .steps > li::before { position: static; }
+  .top nav a:has(.badge) { order: -1; } .top-user .wide { display: none; } .top-user { gap: .625rem; } .tree .tree { margin-left: 0; padding-left: var(--s3); }
+}
