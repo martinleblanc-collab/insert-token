@@ -21,6 +21,11 @@ export async function member() {
   if (!user) throw new UserError("You've been signed out. Sign in and try again.");
   return user;
 }
+export async function admin() {
+  const user = await member();
+  if (!user.admin) throw new UserError("Only admins can do that.");
+  return user;
+}
 export const editUser = (handle: string, fn: (u: User) => User) =>
   updateDoc<User>(`users/${handle}`, (u) => {
     if (!u) throw new UserError("That account doesn't exist.");
