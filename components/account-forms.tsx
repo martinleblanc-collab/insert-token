@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import * as act from "@/app/actions";
+import * as act from "@/app/account-actions";
 import { Field, Message, useForm } from "./form-kit";
 
 function RecoveryCode({ code, next, lead }: { code: string; next: string; lead: string }) {
