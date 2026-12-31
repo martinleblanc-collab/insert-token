@@ -6,10 +6,20 @@ import { getHeat, getPlays, publicGames, searchGames, sortGames } from "@/lib/ga
 import { getPicks, today } from "@/lib/picks";
 import { GENRES, SORTS, TOOLS, type Sort } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Browse games", description: "Search AI-made games by genre, tool, rating and more.", alternates: { canonical: "/games" } };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+/** A genre has its own page in search engines. Every other filter counts as the page with all games. */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { genre: chosen, ...rest } = await searchParams;
+  const genre = GENRES.find((g) => g === chosen);
+  const only = genre && !Object.values(rest).some(Boolean) && (await publicGames()).some((g) => g.genre === genre);
+  if (!only) return { title: "Free vibe coded games", description: "Find free browser games made with AI. Search by genre, AI tool, model and rating.", alternates: { canonical: "/games" } };
+  const name = genre === "Tech demo" ? "tech demos" : `${genre.toLowerCase()} games`;
+  return { title: `Free ${name} made with AI`, description: `Play free vibe coded ${name} in your browser. Made with AI, rated by players.`, alternates: { canonical: `/games?genre=${encodeURIComponent(genre)}` } };
+}
 const PER_PAGE = 24;
 
-export default async function Games({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Games({ searchParams }: Props) {
   const raw = await searchParams;
   const one = (k: string) => { const v = raw[k]; return (Array.isArray(v) ? v[0] : v) ?? ""; };
   const q = one("q").slice(0, 80);

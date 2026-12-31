@@ -97,4 +97,6 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 @media (max-width: 56rem) { .top .top-user .bell[href="/admin"] { display: none; } }
 .prose blockquote { margin-inline: 0; padding: .125rem 0 .125rem var(--s4); border-left: 3px solid var(--violet); color: var(--soft); }
 .award-banner { width: 17.5rem; max-width: 100%; height: auto; }
-.card-meta svg { width: 1rem; height: 1rem; fill: var(--soft); }
+/* Plays and rating sit on the same lines on every card, however long the description is. */
+.card > .card-meta { margin-top: auto; padding-top: .25rem; } .card > .card-foot { margin-top: 0; } .card-meta svg, .card-foot .stats svg { width: 1rem; height: 1rem; } .card-meta svg { fill: var(--field); }
+.about-game { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s3) var(--s4); background: var(--violet-bg); } .about-game p { color: var(--soft); }

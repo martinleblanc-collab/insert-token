@@ -30,7 +30,7 @@ import { logOut } from "./account-actions";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE.name}: play, rate and share games made with AI`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name}: play free vibe coded games made with AI`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website" },
   twitter: { card: "summary_large_image", creator: "@martinleblanc" },

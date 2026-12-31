@@ -16,6 +16,8 @@ export type Post = {
   builtIn?: boolean;
   /** Slugs to suggest at the end. Without it, the posts that follow. */
   next?: string[];
+  /** The slug of the game it's about. The article then links to the game, and the game to the article. */
+  game?: string;
 };
 
 /** Posts written in the admin page, followed by the articles in content/articles.ts. */

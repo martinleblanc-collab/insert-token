@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowSquareOut, ChatCircle, GameController, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
+import { ChatCircle, GameController, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
 import { average, getPlays, wasUpdated, type Game } from "@/lib/games";
-import { ago, hostOf, mediaUrl, when } from "@/lib/site";
+import { ago, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
 import { CardClip } from "./gallery";
 import { GenreIcon } from "./icons";
@@ -67,7 +67,6 @@ export function GameCard({ game, label }: { game: Game; label?: string }) {
       <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}<Save game={game} /></div>
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
-      {game.kind === "link" && <p className="card-away"><ArrowSquareOut weight="bold" aria-hidden /><span><span className="wide">Plays on </span>{hostOf(game.url)}</span></p>}
       <p className="card-meta"><Plays slug={game.slug} />{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
       <div className="card-foot"><Stats game={game} /><PlayButton game={game} className="btn btn-secondary btn-sm" /></div>
     </article>

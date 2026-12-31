@@ -32,7 +32,6 @@ export default async function Models() {
         <ul className="bullets">
           <li>Developers say which model wrote most of their game&apos;s code. We can&apos;t check it, so take small differences lightly.</li>
           <li>The order comes from the ratings alone. Models with few ratings are pulled toward the middle, so one happy player can&apos;t decide it.</li>
-          <li>The starter games were made by Claude and count like any other game.</li>
           <li>Nobody can pay for a place.</li>
         </ul>
       </section>
