@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Rules and privacy" };
+export const metadata = pageMeta({ title: "Rules and privacy", description: "What you can publish on Insert Token, who owns the games, how reviews are moderated and what we store about you.", path: "/rules" });
 export default function Rules() {
   return (
     <div className="wrap page article"><article className="prose">

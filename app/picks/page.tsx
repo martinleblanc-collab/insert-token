@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { GameCard } from "@/components/bits";
 import { publicGames } from "@/lib/games";
 import { gameOfDay, getPicks, pastPicks, pickLabel, today } from "@/lib/picks";
 
-export const metadata: Metadata = { title: "Games of the day and month", description: "Every game our moderators have picked as game of the day or game of the month." };
+export const metadata = pageMeta({ title: "Game of the day", description: "The best new game made with AI every day, picked by our moderators, and one for each month. Free to play in your browser.", path: "/picks" });
 export default async function Page() {
   const [picks, games] = await Promise.all([getPicks(), publicGames()]);
   const lists = (["month", "day"] as const).map((kind) => ({

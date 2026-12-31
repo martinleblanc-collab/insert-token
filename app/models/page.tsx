@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { getPlays, publicGames, rankModels, RANK_GAMES, RANK_RATINGS } from "@/lib/games";
 
-export const metadata: Metadata = { title: "AI model leaderboard", description: "Which AI model makes the best games? Ranked by the ratings players give the games.", alternates: { canonical: "/models" } };
+export const metadata = pageMeta({ title: "AI model leaderboard", description: "Which AI model makes the best games? Claude, GPT, Gemini and others, ranked by the ratings that players give the games.", path: "/models" });
 
 const games = (model: string) => `/games?model=${encodeURIComponent(model)}`;
 const count = (n: number, word: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? word : `${word}s`}`;

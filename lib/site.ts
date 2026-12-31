@@ -5,6 +5,8 @@ export const SITE = {
     "Play free vibe coded games: browser games made with AI tools like Claude and ChatGPT. Rate and review them, publish your own, and learn how to make one.",
 };
 
+export const HOME_TITLE = `${SITE.name}: play free vibe coded games made with AI`;
+
 export const GENRES = [
   "Arcade", "Puzzle", "Platformer", "Shooter", "Strategy", "Real-time strategy", "Racing",
   "Simulation", "Adventure", "Word", "Idle", "Tech demo", "Experimental",

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { genreHref } from "@/content/genres";
+import { pageMeta } from "@/lib/seo";
 import { Grid } from "@/components/bits";
 import { Filters } from "@/components/filters";
 import { getHeat, getPlays, publicGames, searchGames, sortGames } from "@/lib/games";
@@ -8,14 +10,13 @@ import { GENRES, SORTS, TOOLS, type Sort } from "@/lib/site";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** A genre has its own page in search engines. Every other filter counts as the page with all games. */
+/** A genre has its own page. Every other filter counts as the page with all games. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { genre: chosen, ...rest } = await searchParams;
   const genre = GENRES.find((g) => g === chosen);
-  const only = genre && !Object.values(rest).some(Boolean) && (await publicGames()).some((g) => g.genre === genre);
-  if (!only) return { title: "Free vibe coded games", description: "Find free browser games made with AI. Search by genre, AI tool, model and rating.", alternates: { canonical: "/games" } };
-  const name = genre === "Tech demo" ? "tech demos" : `${genre.toLowerCase()} games`;
-  return { title: `Free ${name} made with AI`, description: `Play free vibe coded ${name} in your browser. Made with AI, rated by players.`, alternates: { canonical: `/games?genre=${encodeURIComponent(genre)}` } };
+  const only = genre && !Object.values(rest).some(Boolean);
+  const all = pageMeta({ title: "Free vibe coded games", description: "Find free browser games made with AI. Search by genre, AI tool, model and rating, and play right away without an account.", path: "/games" });
+  return only ? { ...all, alternates: { canonical: genreHref(genre) } } : all;
 }
 const PER_PAGE = 24;
 

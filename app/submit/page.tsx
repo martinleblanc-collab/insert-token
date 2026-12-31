@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowsClockwise, ImageSquare } from "@phosphor-icons/react/dist/ssr";
 import { GameForm } from "@/components/game-form";
@@ -9,7 +9,7 @@ import { requestOrigin } from "@/lib/oauth";
 import { canRemix } from "@/lib/remix";
 import { newTicket } from "@/lib/ticket";
 
-export const metadata: Metadata = { title: "Submit a game", description: "Share the game you made with Claude, ChatGPT or any other AI. Paste the code, upload a file or add a link." };
+export const metadata = pageMeta({ title: "Submit a game", description: "Publish the game you made with Claude, ChatGPT or any other AI for free. Paste the code, upload a file or add a link.", path: "/submit" });
 
 export default async function Submit({ searchParams }: { searchParams: Promise<{ remix?: string; idea?: string }> }) {
   const [user, { remix, idea }] = await Promise.all([getUser(), searchParams]);

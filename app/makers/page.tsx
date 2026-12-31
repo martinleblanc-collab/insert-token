@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import type { User } from "@/lib/auth";
 import { makerStats, publicGames } from "@/lib/games";
 import { getDoc } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Makers", description: "Meet the people making games with AI, and find someone to build with.", alternates: { canonical: "/makers" } };
+export const metadata = pageMeta({ title: "Makers", description: "Meet the people making games with AI, and find someone to build with.", path: "/makers" });
 const PER_PAGE = 24;
 
 export default async function Makers({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
