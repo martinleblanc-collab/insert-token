@@ -47,7 +47,7 @@ export default function Rules() {
         <li><strong>In your browser:</strong> game saves stay on your device.</li>
         <li><strong>Network addresses:</strong> we keep a scrambled code based on yours. It stops spam for about a day, shows which accounts share a network for 30 days so we can catch fake ratings, and counts players for up to a year. Our host, Vercel, also processes addresses to deliver the site.</li>
         <li><strong>Games from makers:</strong> a game may load files from other services, such as code libraries. Those services see your network address, as with any website.</li>
-        <li><strong>Connected AI apps:</strong> an app you allow can see, publish, remix and update games as you, and read their reviews and comments. Change your password to disconnect every app.</li>
+        <li><strong>Connected AI apps:</strong> an app you allow can see, publish, remix and update games as you, and read their reviews and comments. If you&apos;re a moderator, it gets those tools too, and we tell you before you allow it. Change your password to disconnect every app.</li>
         <li><strong>Leaving:</strong> delete your account in Settings, and your games, skills, reviews, comments and conversations go with it.</li>
       </ul>
     </article></div>

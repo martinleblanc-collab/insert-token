@@ -26,7 +26,7 @@ import { unreadCount } from "@/lib/messages";
 import { unseenCount } from "@/lib/notes";
 import { gameOfDay, getPicks } from "@/lib/picks";
 import { GENRES, SITE, siteUrl } from "@/lib/site";
-import { logOut } from "./actions";
+import { logOut } from "./account-actions";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

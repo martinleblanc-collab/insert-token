@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Copy } from "@phosphor-icons/react/dist/ssr";
 import * as act from "@/app/actions";
+import * as staff from "@/app/staff-actions";
 import { cropImage, Field, Message, useForm } from "./form-kit";
 
 export { Field } from "./form-kit";
@@ -194,7 +195,7 @@ export function CopyLine({ text }: { text: string }) {
 /* ---------- Admin ---------- */
 
 export function PickForm({ games, day }: { games: { slug: string; title: string; maker: string }[]; day: string }) {
-  const { state, pending, onSubmit, error } = useForm(act.savePick);
+  const { state, pending, onSubmit, error } = useForm(staff.savePick);
   const [kind, setKind] = useState<"day" | "month">("day");
   return (
     <form className="stack" onSubmit={onSubmit}>
@@ -213,7 +214,7 @@ export function PickForm({ games, day }: { games: { slug: string; title: string;
   );
 }
 export function ModeratorForm() {
-  const { state, pending, onSubmit, error } = useForm(act.addModerator);
+  const { state, pending, onSubmit, error } = useForm(staff.addModerator);
   return (
     <form className="stack" onSubmit={onSubmit}>
       <Field label="Username" hint="They need an account on the site first."><input name="handle" required maxLength={21} autoCapitalize="none" spellCheck={false} /></Field>
@@ -223,7 +224,7 @@ export function ModeratorForm() {
   );
 }
 export function PostForm({ post }: { post?: { slug: string; kind: string; title: string; summary: string; body: string } }) {
-  const { pending, onSubmit, error } = useForm(act.savePost);
+  const { pending, onSubmit, error } = useForm(staff.savePost);
   return (
     <form className="stack" onSubmit={onSubmit}>
       {post && <><input type="hidden" name="slug" value={post.slug} /><input type="hidden" name="kind" value={post.kind} /></>}
@@ -233,6 +234,16 @@ export function PostForm({ post }: { post?: { slug: string; kind: string; title:
       <Field label="Text" hint="Markdown: ## for a heading, **bold**, [link text](https://…)"><textarea name="body" rows={16} required defaultValue={post?.body} /></Field>
       <Message error={error} />
       <button className="btn" disabled={pending}>{post ? "Save changes" : "Publish post"}</button>
+    </form>
+  );
+}
+export function CloseAccountForm() {
+  const { state, pending, onSubmit, error } = useForm(staff.closeAccount);
+  return (
+    <form className="stack" onSubmit={onSubmit}>
+      <Field label="Username"><input name="handle" required maxLength={21} autoCapitalize="none" spellCheck={false} /></Field>
+      <Message error={error} ok={state.ok} />
+      <button className="btn btn-danger" disabled={pending}>Close account</button>
     </form>
   );
 }

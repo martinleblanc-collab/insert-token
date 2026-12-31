@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { deleteComment, deletePost, deleteReview, moderate, removeModerator, removePick } from "@/app/actions";
-import { approveReview, setFeatured, setHidden } from "@/app/staff-actions";
+import { deleteComment, deleteReview } from "@/app/actions";
+import { approveReview, closeReport, decideSkill, deletePost, removeModerator, removePick, setFeatured, setHidden } from "@/app/staff-actions";
 import { Cover } from "@/components/cover";
 import { PlayButton } from "@/components/play";
 import { DecideForm } from "@/components/decide";
-import { ClaimForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
+import { ClaimForm, CloseAccountForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
 import { isStaff, requireUser } from "@/lib/auth";
 import { allGames, getAllReviews, getComments, getPlayers, getPlays, getReviews, type Report } from "@/lib/games";
 import { getHeld, WHY } from "@/lib/fair";
@@ -18,8 +18,8 @@ import { getDoc } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
-const Act = ({ act, label, ...rest }: { act: string; label: string; slug?: string; id?: string }) => (
-  <form action={moderate}><input type="hidden" name="act" value={act} />{Object.entries(rest).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}<button className="link">{label}</button></form>
+const Act = ({ act, label, ...rest }: { act: (form: FormData) => Promise<void>; label: string; slug?: string; id?: string; on?: string }) => (
+  <form action={act}>{Object.entries(rest).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}<button className="link">{label}</button></form>
 );
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
@@ -87,8 +87,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <div className="row small">
               {r.said && <form action={deleteComment}><input type="hidden" name="slug" value={r.slug} /><input type="hidden" name="id" value={r.said.id} /><button className="link">Delete comment</button></form>}
               {r.text ? <form action={deleteReview}><input type="hidden" name="slug" value={r.slug} /><input type="hidden" name="handle" value={r.review} /><button className="link">Delete review</button></form>
-                : r.game && !r.game.hidden && !r.review && !r.comment && <Act act="hide" slug={r.slug} label="Hide game" />}
-              <Act act="dismiss" id={r.id} label="Close report" />
+                : r.game && !r.game.hidden && !r.review && !r.comment && <Act act={setHidden} slug={r.slug} on="1" label="Hide game" />}
+              <Act act={closeReport} id={r.id} label="Close report" />
             </div>
           </li>
         ))}</ul>
@@ -98,7 +98,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <p>Read the whole text. Don&apos;t publish one that tells an AI to leak data, run hidden commands or fetch things from unknown sites.</p>
         <ul className="reviews">{waiting.map((s) => (
           <li key={s.slug}><p className="review-by"><strong>{s.title}</strong> <span className="muted">by {s.by}, {when(s.created)}</span></p><p>{s.summary}</p><pre className="code">{s.body}</pre>
-            <div className="row small"><Act act="skill-publish" slug={s.slug} label="Publish skill" /><Act act="skill-delete" slug={s.slug} label="Delete skill" /></div></li>
+            <div className="row small"><Act act={decideSkill} slug={s.slug} on="1" label="Publish skill" /><Act act={decideSkill} slug={s.slug} on="" label="Delete skill" /></div></li>
         ))}</ul>
       </section>}
       {user.admin && <section className="narrow">
@@ -137,7 +137,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       {user.admin && <section className="narrow">
         <h2>Close an account</h2>
         <p>Signs the person out for good, hides their games and removes their reviews and comments.</p>
-        <form action={moderate} className="row"><input type="hidden" name="act" value="ban" /><label className="grow"><span className="sr">Username</span><input name="handle" required placeholder="Username" autoCapitalize="none" /></label><button className="btn btn-danger">Close account</button></form>
+        <CloseAccountForm />
       </section>}
       {user.admin && <section className="narrow" id="write">
         <h2>{editing ? `Edit ${editing.title}` : "Write a post or guide"}</h2>
