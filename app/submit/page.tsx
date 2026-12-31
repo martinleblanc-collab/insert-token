@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowsClockwise, ImageSquare } from "@phosphor-icons/react/dist/ssr";
-import { GameForm } from "@/components/forms";
+import { GameForm } from "@/components/game-form";
 import { AgentSnippet } from "@/components/snippet";
 import { getUser } from "@/lib/auth";
 import { allGames, getGame, modelNames, publicGames } from "@/lib/games";
