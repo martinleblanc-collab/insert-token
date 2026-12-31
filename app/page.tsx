@@ -40,8 +40,6 @@ export default async function Home() {
   const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}{add}</>;
   const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g);
-  // The best game with real pictures.
-  const sample = sortGames(games, "featured", plays).find((g) => g.cover || g.shots?.length) ?? games[0];
   const { ranked } = rankModels(games, plays);
   return (
     <div className="wrap page home">
@@ -56,7 +54,7 @@ export default async function Home() {
         { label: "Featured", href: "/games?sort=featured", games: shelf(featured) }, { label: "Trending", href: "/games?sort=hot", games: by("hot") }, { label: "Popular", href: "/games?sort=played", games: by("played") },
         { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
       ]} />
-      {sample && <AgentPanel game={sample} />}
+      <AgentPanel />
       <div className="columns">
         <Picks title="Skills" href="/skills" items={["game-loop", "game-feel", "web-game-playtest"].flatMap((slug) => LIBRARY_SKILLS.filter((s) => s.slug === slug)).map((s) => ({ href: `/skills#${s.slug}`, title: s.title, text: s.summary }))} />
         <Picks title="Guides" href="/guides" items={guides.slice(0, 3).map((p) => ({ href: `/guides/${p.slug}`, title: p.title, text: p.summary }))} />

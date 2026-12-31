@@ -93,4 +93,4 @@ One idea: the o in Token is a solid square token with the same two cut corners a
 
 
 Saved games use a bookmark: outline when not saved, solid when saved. Play makes one short click sound and nothing else on the site makes sound.
-The footer is lemon with dark text and a black button. The "Add your own game" card is periwinkle with a dark button, and the publish panel is a quiet tint with a violet one and a real game. Magenta is only for small marks, never a large area. Menus are indigo with a lemon row under the pointer.
+The footer is lemon with dark text and a black button. The "Add your own game" card is periwinkle with a dark button, and the publish panel is a tint with one violet button and one dark window that shows only the conversation, no game. Only buttons are violet blocks, so nothing else looks like one. Magenta is only for small marks, never a large area. Menus are indigo with a lemon row under the pointer.
