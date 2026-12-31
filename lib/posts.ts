@@ -18,6 +18,8 @@ export type Post = {
   next?: string[];
   /** The slug of the game it's about. The article then links to the game, and the game to the article. */
   game?: string;
+  /** For search results, when the summary is too short to say what the article covers. */
+  description?: string;
 };
 
 /** Posts written in the admin page, followed by the articles in content/articles.ts. */

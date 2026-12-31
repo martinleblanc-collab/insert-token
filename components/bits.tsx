@@ -60,11 +60,12 @@ export function Award({ label, href, note }: { label: string; href?: string; not
   return href ? <Link className={name} href={href} title={note}>{inside}</Link> : <span className={name}>{inside}</span>;
 }
 
-export function GameCard({ game, label }: { game: Game; label?: string }) {
+/** `soon` loads the picture right away, for the cards at the top of a page. */
+export function GameCard({ game, label, soon }: { game: Game; label?: string; soon?: boolean }) {
   return (
     <article className="card">
       <p className="tags"><span><GenreIcon genre={game.genre} />{game.genre}</span></p>
-      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}<Save game={game} /></div>
+      <div className="card-top"><Cover game={game} soon={soon} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}<Save game={game} /></div>
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
       <p className="card-meta"><Plays slug={game.slug} />{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
@@ -74,7 +75,7 @@ export function GameCard({ game, label }: { game: Game; label?: string }) {
 }
 
 export function Grid({ games }: { games: Game[] }) {
-  return <div className="grid">{games.map((g) => <GameCard key={g.slug} game={g} />)}</div>;
+  return <div className="grid">{games.map((g, i) => <GameCard key={g.slug} game={g} soon={i < 4} />)}</div>;
 }
 
 export function ArticleList({ posts, base }: { posts: { slug: string; title: string; summary: string }[]; base: string }) {

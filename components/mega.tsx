@@ -65,10 +65,10 @@ export function Mega({ menus, unread, account, theme }: { menus: Menu[]; unread:
           return (
             <div key={m.label} id={`menu-${i}`} ref={(el) => { panels.current[i] = el; }} className={`mega-menu ${i === at ? "is-on" : i < at ? "is-left" : "is-right"}`}>
               <div className="wrap mega-in">
-                <h2 className="mega-name">{m.label}</h2>
+                <p className="mega-name">{m.label}</p>
                 {m.groups.map((g) => (
                   <div key={g.title} className={g.chips ? "mega-group mega-chips" : "mega-group"}>
-                    <h3>{g.title}</h3>
+                    <p className="mega-title">{g.title}</p>
                     <ul>{g.items.map((it) => <li key={it.href}><Link href={it.href} onClick={() => setOpen(null)}>{it.icon && <i aria-hidden="true">{it.icon}</i>}<b>{it.label}</b>{it.text && <span>{it.text}</span>}</Link></li>)}</ul>
                   </div>
                 ))}

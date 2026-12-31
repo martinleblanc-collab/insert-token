@@ -41,11 +41,11 @@ function Art({ genre, a, b, seed }: { genre: string; a: string; b: string; seed:
   }
 }
 
-export function Cover({ game, big }: { game: Pick<Game, "slug" | "genre" | "cover" | "shots">; big?: boolean }) {
+export function Cover({ game, big, soon }: { game: Pick<Game, "slug" | "title" | "genre" | "cover" | "shots">; big?: boolean; soon?: boolean }) {
   const image = game.cover ? `/c/${game.slug}/${game.cover}` : game.shots?.length && !Object.hasOwn(SCENES, game.slug) ? mediaUrl("s", game.slug, game.shots[0]) : null;
   if (image) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <div className={big ? "cover cover-big" : "cover"}><img {...picture(image, big ? "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem" : "(max-width: 40rem) 66vw, 20rem")} alt="" loading={big ? "eager" : "lazy"} /></div>;
+    return <div className={big ? "cover cover-big" : "cover"}><img {...picture(image, big ? "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem" : "(max-width: 40rem) 66vw, 20rem")} alt={big ? `${game.title}, a ${game.genre.toLowerCase()} game` : ""} loading={big || soon ? "eager" : "lazy"} fetchPriority={big ? "high" : undefined} decoding="async" /></div>;
   }
   if (Object.hasOwn(SCENES, game.slug)) return <div className={big ? "cover cover-big" : "cover"} aria-hidden="true"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">{SCENES[game.slug]}</svg></div>;
   const seed = hash(game.slug);
