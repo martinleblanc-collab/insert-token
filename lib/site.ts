@@ -57,6 +57,9 @@ export function when(ts: number) {
   return new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** The account of someone on X who hasn't claimed it yet. Usernames can't have a dash, so it never clashes with a member. */
+export const claimHandle = (x: string) => `x-${x.toLowerCase()}`;
+export const isUnclaimed = (handle: string) => handle.startsWith("x-");
 export const hostOf = (url?: string) => { try { return new URL(url!).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
 /** Where a screenshot or gameplay video is. The starter games keep theirs in public/house, so those are already addresses. */

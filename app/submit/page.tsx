@@ -22,6 +22,7 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
     <div className="wrap page narrow">
       <h1>{from ? "Publish your remix" : "Submit a game"}</h1>
       {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. It&apos;s free. A moderator looks at every new game before it&apos;s public.</p>}
+      {user?.admin && !from && <p className="note">Found someone else&apos;s game on X? <Link href="/admin/from-x">Add it from the post</Link>.</p>}
       {mine.length > 0 && (
         <section className="own-games">
           <h2>Update a game you&apos;ve published</h2>

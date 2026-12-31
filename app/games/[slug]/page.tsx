@@ -12,6 +12,8 @@ import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
 import { WhenBack } from "@/components/refresher";
+import { CopyText } from "@/components/from-post";
+import { claimMessage } from "@/lib/unclaimed";
 import { Crumbs } from "@/components/crumbs";
 import { genreHref } from "@/content/genres";
 import { pageMeta } from "@/lib/seo";
@@ -25,7 +27,7 @@ import { newTicket } from "@/lib/ticket";
 import { getPicks, pastPicks, pickLabel } from "@/lib/picks";
 import { canRemix, familyTree } from "@/lib/remix";
 import { getPosts } from "@/lib/posts";
-import { ago, hostOf, jsonLd, mediaUrl, siteUrl, when } from "@/lib/site";
+import { ago, hostOf, isUnclaimed, jsonLd, mediaUrl, siteUrl, when } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ published?: string }> };
 
@@ -104,16 +106,18 @@ export default async function GamePage({ params, searchParams }: Props) {
       <div className="wrap page game-body">
         <aside className="game-info">
           {owner && !game.clip && !game.shots?.length && <div className="mega-tip"><strong>Show people your game</strong><p>Pages with a video and screenshots are easier to say yes to. Your AI can make them for you.</p><Link className="btn btn-secondary btn-sm" href={`/games/${slug}/edit#media`}>Add screenshots and video</Link></div>}
+          {isUnclaimed(game.maker) && <div className="mega-tip"><strong>Did you make this?</strong><p>We added this game for {game.makerName}, who hasn&apos;t claimed it yet. Claim it to change this page and answer reviews, or report it below to have it removed.</p><div className="row"><Link className="btn btn-secondary btn-sm" href={`/claim/${game.maker.slice(2)}`}>Claim this game</Link>{user?.admin && <CopyText text={claimMessage(user, game.maker.slice(2), game.title)} label="Copy message for the developer" />}</div></div>}
           <h3>How to play</h3>
           <p className="pre">{game.controls}</p>
           <h3>Details</h3>
           <dl>
-            <dt>Developer</dt><dd>{game.maker === "house" ? game.makerName : <><Link href={`/u/${game.maker}`}>{game.makerName}</Link>{!owner && <> (<Link href={`/messages/${game.maker}`}>send a message</Link>)</>}</>}</dd>
+            <dt>Developer</dt><dd>{game.maker === "house" ? game.makerName : <><Link href={`/u/${game.maker}`}>{game.makerName}</Link>{!owner && !isUnclaimed(game.maker) && <> (<Link href={`/messages/${game.maker}`}>send a message</Link>)</>}</>}</dd>
+            {game.post && <><dt>Found on</dt><dd><a href={game.post} target="_blank" rel="noopener noreferrer nofollow">X</a></dd></>}
             {game.from && <><dt>Remixed from</dt><dd>{parent ? <><Link href={`/games/${parent.slug}`}>{parent.title}</Link> by {parent.makerName}</> : "A game that is no longer here"}</dd></>}
             <dt>Made with</dt><dd><Link href={game.tool === "Other" ? "/games?tool=Other" : `/made-with/${game.tool.toLowerCase()}`}>{game.tool === "Other" ? "Another AI" : game.tool}</Link></dd>
             {game.model && <><dt>Model</dt><dd><Link href={`/games?model=${encodeURIComponent(game.model)}`}>{game.model}</Link></dd></>}
             {!!game.services?.length && <><dt>Services</dt><dd>{game.services.map((s, i) => <span key={s}>{i > 0 && ", "}<Link href={`/games?q=${encodeURIComponent(s)}`}>{s}</Link></span>)}</dd></>}
-            <dt>Phones</dt><dd>{game.touch ? "Works on phones" : "Best on a computer"}</dd>
+            {(game.touch || !isUnclaimed(game.maker)) && <><dt>Phones</dt><dd>{game.touch ? "Works on phones" : "Best on a computer"}</dd></>}
             <dt>Last updated</dt><dd>{ago(game.updated).replace(/^./, (c) => c.toUpperCase())}</dd>
             <dt>Added</dt><dd>{when(game.created)}</dd>
             {played > 0 && <><dt>Played</dt><dd>{played.toLocaleString("en-GB")} {played === 1 ? "time" : "times"}{people > 0 && people < played && ` by ${people.toLocaleString("en-GB")} ${people === 1 ? "person" : "people"}`}</dd></>}

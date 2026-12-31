@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { getInbox } from "./messages";
 import type { Held } from "./fair";
+import { isUnclaimed } from "./site";
 import { getDoc, updateDoc } from "./store";
 
 export type Note = {
@@ -24,7 +25,7 @@ export const unseenCount = async (handle: string) => (await getNotes(handle)).fi
 
 /** Never throws: a missed notification must not undo the review or comment that caused it. */
 export async function notify(to: string, note: Omit<Note, "id" | "at" | "seen">) {
-  if (!to || to === "house" || to === note.by) return;
+  if (!to || to === "house" || isUnclaimed(to) || to === note.by) return;
   try {
     // A review that waits for a moderator is announced when it's approved.
     if (note.kind === "review" && (await getDoc<Held[]>("held"))?.some((h) => h.slug === note.slug && h.handle === note.by && !h.ok)) return;
