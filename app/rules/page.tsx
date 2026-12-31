@@ -38,7 +38,7 @@ export default function Rules() {
       <p>Uploaded games are made by members and run separately from your account. Never type a password or personal details into a game.</p>
       <h2>Privacy</h2>
       <ul>
-        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, reports and notifications, and how often each game is played. We don&apos;t ask for your email.</li>
+        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, reports and notifications, and how often each game is played. We don&apos;t ask for your email.</li>
         <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
         <li><strong>Cookies:</strong> one to keep you signed in, and one to remember light or dark if you choose. There are no ads on this site.</li>
         <li><strong>Visitor numbers:</strong> we count page views with Vercel Web Analytics. It uses no cookies and doesn&apos;t follow you to other sites.</li>

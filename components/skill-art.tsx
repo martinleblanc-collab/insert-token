@@ -1,11 +1,12 @@
 // Small pixel pictures that show what each skill is about. Every picture is 32 by 18 pixels:
 // the first letter is the background, then one "color x,y,width,height" per block.
 const COLOR: Record<string, string> = {
-  k: "#2d2d2a", w: "#fcfcfb", s: "#7ebce6", n: "#28244f", g: "#3ba99c", d: "#21897e", b: "#bb999c", y: "#ffe74c", o: "#e88d67",
-  r: "#ff5964", i: "#8980f5", l: "#7b8cde", a: "#69d1c5", e: "#c9c9c3", c: "#69d1c5", p: "#f0effe", m: "#8980f5", h: "#494944",
+  k: "#0e022c", w: "#fcfaff", s: "#c9b6ff", n: "#270370", g: "#6d40f6", d: "#4a1fc0", b: "#ff632d", y: "#f9e600", o: "#ff632d",
+  r: "#fb28fe", i: "#6d40f6", l: "#4a1fc0", a: "#e2d6ff", e: "#c9b6ff", c: "#00f0f8", p: "#f3edff", m: "#6d40f6", h: "#3b1a85",
 };
 const guy = (x: number, y: number, c = "r") => `${c}${x},${y},3,2 y${x},${y - 2},3,2 k${x + 2},${y - 1},1,1 k${x},${y + 2},1,1 k${x + 2},${y + 2},1,1`;
 const ART: Record<string, string> = {
+  "insert-token": `k w10,3,9,3 w8,6,3,8 w11,6,11,8 w10,14,9,1 w19,4,3,2 k13,8,4,4 y3,8,3,1 y4,7,3,3 y7,8,1,1 c25,5,4,1 c26,4,2,1 c29,6,1,4 r25,12,4,1 r26,13,2,1 r24,8,1,4`,
   "phone-ready": `s e4,3,16,11 w5,4,14,9 g5,10,14,3 r8,8,2,2 k21,2,8,15 w22,3,6,12 g22,11,6,4 r24,9,2,2 y22,13,2,2 y26,13,2,2`,
   "fair-levels": `p g1,14,5,4 g8,12,4,6 g14,10,4,8 g20,8,4,10 g26,6,5,12 y9,9,2,2 y15,7,2,2 y21,5,2,2 k28,1,1,5 r29,1,3,2 ${guy(2, 10)}`,
   "one-file-game": `i w10,2,12,14 e19,2,3,3 k12,6,6,1 r12,8,3,1 g16,8,4,1 y14,10,5,1 l12,12,7,1 c1,4,4,3 c2,9,4,3 y6,8,3,1 y23,8,3,1 g27,6,4,5`,

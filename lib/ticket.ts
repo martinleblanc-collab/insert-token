@@ -45,3 +45,23 @@ export async function readMediaTicket(code: string) {
   if (!t?.g || !user || user.banned || user.session !== t.s) throw new UserError("This media code is wrong or too old. Copy a new one from the Edit page of the game.");
   return { user, slug: t.g };
 }
+
+/* ---------- Personal keys ---------- */
+
+const KEY = "itk_";
+/** A lasting key for a person's agents. It can publish games and update that person's own games, nothing else.
+    It stops working when they make a new one or change their password. */
+export function agentKey(user: Pick<User, "handle" | "session">, id: string) {
+  const body = Buffer.from(JSON.stringify({ h: user.handle, s: user.session, k: id })).toString("base64url");
+  return `${KEY}${body}.${sign(`agent:${body}`)}`;
+}
+export const isAgentKey = (code: string) => code.startsWith(KEY);
+export async function readAgentKey(code: string) {
+  const bad = new UserError("This key is wrong or has been replaced. Make a new one under Settings on Insert Token.");
+  const [body, sig, extra] = code.slice(KEY.length).split(".");
+  if (!body || !sig || extra !== undefined || !same(sig, sign(`agent:${body}`))) throw bad;
+  const t = JSON.parse(Buffer.from(body, "base64url").toString()) as { h: string; s: number; k: string };
+  const user = await getDoc<User>(`users/${t.h}`);
+  if (!user || user.banned || user.session !== t.s || !user.agentKey || user.agentKey !== t.k) throw bad;
+  return user;
+}

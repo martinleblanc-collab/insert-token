@@ -167,6 +167,22 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   return slug;
 }
 
+/** Changes only what was sent. Names match the publish_game tool. */
+export async function patchGame(user: User, slug: string, sent: Record<string, string | undefined>, upload?: File) {
+  const g = await ownGame(slug, user);
+  if ((upload || sent.html) && g.kind !== "hosted") throw new UserError("This game is hosted elsewhere, so update it there.");
+  const yes = (v: string | undefined, now?: boolean) => (v === undefined ? !!now : /^(yes|true|on|1)$/i.test(v));
+  const form = new FormData();
+  const set = { slug, title: sent.title ?? g.title, tagline: sent.tagline ?? g.tagline, genre: sent.genre ?? g.genre, tool: sent.made_with ?? g.tool, model: sent.model ?? g.model ?? "",
+    controls: sent.controls ?? g.controls, description: sent.description ?? g.description, prompt: sent.prompt ?? g.prompt, url: sent.url ?? g.url ?? "",
+    remix: yes(sent.allow_remixes, g.remix) ? "yes" : "no", code: sent.html ?? "", source: upload ? "file" : "paste" };
+  for (const [k, v] of Object.entries(set)) form.set(k, v);
+  if (yes(sent.works_on_phones, g.touch)) form.set("touch", "on");
+  if (sent.services !== undefined) form.set("services", sent.services);
+  if (upload) form.set("file", upload);
+  return changeGame(user, form);
+}
+
 /** One cover, screenshot or video sent by the developer's agent. */
 export async function addMedia(user: User, slug: string, type: string, f: File, replace: boolean) {
   const game = await ownGame(slug, user);

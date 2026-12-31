@@ -5,7 +5,7 @@ import { publicGames } from "@/lib/games";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
-const COLORS = [["bg", "Background"], ["ink", "Text and main button"], ["soft", "Secondary text"], ["surface", "Panels"], ["surface-2", "Hover and badges"], ["line", "Row lines"], ["edge", "Outlines"], ["field", "Field borders"], ["bad", "Danger"], ["pink", "Ratings and anything new"], ["yellow", "Game of the day"], ["blue", "Game of the month"], ["aqua", "The developer"], ["purple", "Your AI, focus, where you are"], ["link", "Links when you point at them"]];
+const COLORS = [["bg", "Background"], ["ink", "Text and main button"], ["soft", "Secondary text"], ["surface", "Panels"], ["surface-2", "Hover and badges"], ["line", "Row lines"], ["edge", "Outlines"], ["field", "Field borders"], ["bad", "Danger"], ["main", "Main button, your AI, where you are"], ["flame", "Ratings"], ["lemon", "Game of the day"], ["magenta", "Game of the month, anything new"], ["cyan", "The developer"], ["link", "Links when you point at them"]];
 const TYPE = [["title", "Page title"], ["heading", "Section heading"], ["body", "Everything you read"], ["small", "Dates, counts and hints"]];
 const SPACE = [["s1", "Title and its text"], ["s2", "Inside a part"], ["s3", "Related parts"], ["s4", "Groups in a form"], ["s5", "Groups on a page"], ["s6", "Columns"], ["s7", "Sections"], ["s8", "Front page sections"]];
 

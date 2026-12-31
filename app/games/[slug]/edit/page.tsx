@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteGameForm, GameForm } from "@/components/forms";
 import { requireUser } from "@/lib/auth";
@@ -20,6 +21,7 @@ export default async function Edit({ params }: { params: Promise<{ slug: string 
     <div className="wrap page narrow">
       <h1>Edit {g.title}</h1>
       {g.maker === user.handle && <MediaSnippet origin={await requestOrigin()} code={newTicket(user, slug)} slug={slug} title={title} />}
+      <p className="note">To update the game, replace the file below. Or give your agent the <Link href="/skills/insert-token">Insert Token skill</Link> and let it do it. Ratings and reviews stay.</p>
       <GameForm game={{ slug, title, tagline, description, controls, prompt, genre, tool, touch, kind, url, remix, model, shots, clip, video: linkOf(video), services: services?.join(", ") }} models={modelNames(await allGames())} />
       <DeleteGameForm slug={slug} title={g.title} />
     </div>

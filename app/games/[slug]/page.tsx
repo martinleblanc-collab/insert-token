@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteComment, deleteReview } from "@/app/actions";
-import { Award, Developer, GameCard, Stars, Stats } from "@/components/bits";
+import { Award, Developer, Save, GameCard, Stars, Stats } from "@/components/bits";
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
 import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
@@ -77,7 +77,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             <Stats game={game} link />
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>
-            {(canRemix(game) || owner || user?.admin) && <div className="row">{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Edit</Link>}</div>}
+            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Edit</Link>}</div>
           </div>
         </div>
       </div>

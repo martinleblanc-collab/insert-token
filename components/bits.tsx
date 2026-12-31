@@ -6,6 +6,8 @@ import { Cover } from "./cover";
 import { CardClip } from "./gallery";
 import { GenreIcon } from "./icons";
 import { PlayButton } from "./play";
+import { SaveToggle } from "./save";
+import { getUser } from "@/lib/auth";
 
 export function Stars({ value }: { value: number }) {
   return (
@@ -38,6 +40,12 @@ export function Freshness({ game }: { game: Game }) {
 /** Marks everything written by the person who made the game. */
 export const Developer = () => <span className="badge badge-dev">Developer</span>;
 
+/** The bookmark on every card and game page. */
+export async function Save({ game, full }: { game: Pick<Game, "slug" | "title">; full?: boolean }) {
+  const user = await getUser();
+  return <SaveToggle slug={game.slug} title={game.title} saved={!!user?.saved?.includes(game.slug)} member={!!user} full={full} />;
+}
+
 /** Game of the day or month: on the picture of a card, and above the title on the game page. */
 export function Award({ label, href, note }: { label: string; href?: string; note?: string }) {
   const name = `award-tag${label.includes("month") ? " is-month" : ""}`;
@@ -49,7 +57,7 @@ export function GameCard({ game, label }: { game: Game; label?: string }) {
   return (
     <article className="card">
       <p className="tags"><span><GenreIcon genre={game.genre} />{game.genre}</span></p>
-      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}</div>
+      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}<Save game={game} /></div>
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
       {game.kind === "link" && <p className="card-away"><ArrowSquareOut weight="bold" aria-hidden /><span><span className="wide">Plays on </span>{hostOf(game.url)}</span></p>}

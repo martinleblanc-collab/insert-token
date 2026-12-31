@@ -4,7 +4,7 @@ import type { User } from "@/lib/auth";
 import { allGames, average, getComments, getGame, getPlays, getReviews, publicGames, searchGames, type Game } from "@/lib/games";
 import { OPEN, originOf, userFromToken } from "@/lib/oauth";
 import { canRemix, readCode } from "@/lib/remix";
-import { changeGame, mediaHelp, ownGame, publishGame } from "@/lib/publish";
+import { mediaHelp, ownGame, patchGame, publishGame } from "@/lib/publish";
 import { GENRES, SITE, TOOLS } from "@/lib/site";
 import { UserError } from "@/lib/store";
 import { newTicket } from "@/lib/ticket";
@@ -76,13 +76,9 @@ function build(user: User, origin: string) {
     inputSchema: z.object({ slug: z.string().max(60), ...optional(fields), html: html.optional(), url: z.string().max(300).optional() }),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   }, (a) => reply(async () => {
-    const g = await ownGame(a.slug, user);
-    if (a.html && g.kind !== "hosted") throw new UserError("This game is hosted elsewhere, so update it there.");
-    const slug = await changeGame(user, toForm({
-      slug: g.slug, title: a.title ?? g.title, tagline: a.tagline ?? g.tagline, genre: a.genre ?? g.genre, tool: a.made_with ?? g.tool, model: a.model ?? g.model,
-      controls: a.controls ?? g.controls, description: a.description ?? g.description, prompt: a.prompt ?? g.prompt,
-      touch: a.works_on_phones ?? g.touch, remix: (a.allow_remixes ?? g.remix) ? "yes" : "no", url: a.url ?? g.url, code: a.html, source: "paste", services: a.services,
-    }));
+    const { slug: name, works_on_phones, allow_remixes, ...rest } = a;
+    const word = (v?: boolean) => (v === undefined ? undefined : v ? "yes" : "no");
+    const slug = await patchGame(user, name, { ...rest, works_on_phones: word(works_on_phones), allow_remixes: word(allow_remixes) });
     return { updated: true, page: `${origin}/games/${slug}` };
   }));
 
