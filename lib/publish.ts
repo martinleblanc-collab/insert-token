@@ -123,13 +123,13 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
     if (files) await saveGameFiles(slug, 1, files);
     if (cover) await saveCover(slug, 1, cover);
     const media = { ...(await saveShots(form, slug)), ...(await saveVideo(form, slug)) };
-    await updateGame(slug, (g) => ({ ...g, ...media, hidden: false, ...(cover ? { cover: 1 } : {}) }));
+    await updateGame(slug, (g) => ({ ...g, ...media, ...(user.admin ? { hidden: false } : { review: { state: "waiting" as const, at: now } }), ...(cover ? { cover: 1 } : {}) }));
   } catch (e) {
     await updateGame(slug, () => null);
     await removeAllFiles(slug);
     throw e;
   }
-  if (from) await notify((await getGame(from))?.maker ?? "", { kind: "remix", slug, by: user.handle });
+  if (from && user.admin) await notify((await getGame(from))?.maker ?? "", { kind: "remix", slug, by: user.handle });
   return slug;
 }
 
@@ -162,7 +162,8 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
     patch.cover = (game.cover ?? 0) + 1;
     await saveCover(slug, patch.cover, cover);
   }
-  await updateGame(slug, (g) => ({ ...g, ...patch }));
+  // Saving a game that was sent back puts it in line again.
+  await updateGame(slug, (g) => ({ ...g, ...patch, ...(g.review?.state === "changes" ? { review: { ...g.review, state: "waiting" as const, at: Date.now() } } : {}) }));
   if (replace) await removeVersion(slug, game.version);
   return slug;
 }
@@ -213,3 +214,7 @@ export const mediaHelp = (origin: string, code: string) => ({
   send_each_file_with: `curl -sS -X POST ${origin}/publish/media -H "Authorization: Bearer ${code}" -F "type=screenshot" -F "file=@shot-1.jpg"`,
   types: "cover, screenshot or video. Add -F \"replace=yes\" to the first screenshot to remove the old ones.",
 });
+
+/** Where a game stands, in words an agent understands. */
+export const statusOf = (g: Game) => g.review ? { status: { waiting: "under_review", changes: "changes_needed", rejected: "turned_down" }[g.review.state], ...(g.review.note && g.review.state !== "waiting" ? { moderator_message: g.review.note } : {}) } : { status: g.hidden ? "hidden" : "public" };
+export const REVIEW_NOTE = "A moderator looks at every new game before it's public. Until then only the developer can see the page. They get a notification when it's decided.";

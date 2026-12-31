@@ -12,3 +12,14 @@ export function Refresher({ seconds, toEnd }: { seconds: number; toEnd?: string 
   useEffect(() => { if (toEnd) document.getElementById("end")?.scrollIntoView({ block: "center" }); }, [toEnd]);
   return null;
 }
+
+/** Loads the page again when someone comes back to its tab, such as after playing in another one. */
+export function WhenBack() {
+  const router = useRouter();
+  useEffect(() => {
+    const back = () => { if (!document.hidden) router.refresh(); };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [router]);
+  return null;
+}

@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteComment, deletePost, deleteReview, moderate, removeModerator, removePick } from "@/app/actions";
-import { setFeatured } from "@/app/staff-actions";
+import { approveReview, setFeatured, setHidden } from "@/app/staff-actions";
+import { Cover } from "@/components/cover";
+import { PlayButton } from "@/components/play";
+import { DecideForm } from "@/components/decide";
 import { ClaimForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
 import { isStaff, requireUser } from "@/lib/auth";
-import { allGames, getComments, getPlays, getReviews, type Report } from "@/lib/games";
+import { allGames, getAllReviews, getComments, getPlayers, getPlays, getReviews, type Report } from "@/lib/games";
+import { getHeld, WHY } from "@/lib/fair";
 import { getPicks, pickLabel, today } from "@/lib/picks";
 import type { Post } from "@/lib/posts";
-import { when } from "@/lib/site";
+import { gamesToReview, getDecisions } from "@/lib/queue";
+import { ago, hostOf, when } from "@/lib/site";
 import { allSkills } from "@/lib/skills";
 import { getDoc } from "@/lib/store";
 
@@ -24,23 +29,52 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const editing = posts?.find((p) => `${p.kind}:${p.slug}` === edit);
   const open = await Promise.all((reports ?? []).map(async (r) => ({ ...r, game: games.find((g) => g.slug === r.slug), text: r.review ? (await getReviews(r.slug)).find((x) => x.handle === r.review) : undefined, said: r.comment ? (await getComments(r.slug)).find((x) => x.id === r.comment && !x.gone) : undefined })));
   const waiting = (await allSkills()).filter((s) => !s.live);
+  const players = await getPlayers();
+  const held = (await Promise.all((await getHeld()).filter((h) => !h.ok).map(async (h) => ({ ...h, game: games.find((g) => g.slug === h.slug), review: (await getAllReviews(h.slug)).find((r) => r.handle === h.handle) })))).filter((h) => h.game && h.review);
+  const [fresh, decisions] = await Promise.all([gamesToReview(), getDecisions()]);
+  const sent = games.filter((g) => g.review && g.review.state !== "waiting");
   const day = today();
   const upcoming = (["month", "day"] as const).flatMap((kind) => Object.entries(picks[kind])
     .filter(([k]) => k >= day.slice(0, k.length)).sort(([a], [b]) => a.localeCompare(b)).map(([when, p]) => ({ kind, when, ...p })));
   return (
     <div className="wrap page">
       <h1>{user.admin ? "Admin" : "Moderation"}</h1>
-      {!user.admin && <p className="lead">You can hide games, remove reviews and comments, approve skills and close reports. Admins do the rest.</p>}
-      {user.admin && <section className="narrow">
-        <h2>Game of the day and month</h2>
-        <p>Without a pick for today, the featured games below take turns as game of the day. A new day starts at midnight in Copenhagen.</p>
-        <PickForm day={day} games={games.filter((g) => !g.hidden).sort((a, b) => a.title.localeCompare(b.title)).map(({ slug, title, maker }) => ({ slug, title, maker }))} />
-        {upcoming.length > 0 && <ul className="reviews">{upcoming.map((p) => (
-          <li key={p.kind + p.when}><p className="review-by"><strong>{games.find((g) => g.slug === p.slug)?.title ?? "Deleted game"}</strong> <span className="muted">game of the {p.kind}, {pickLabel(p.when)}</span></p>{p.note && <p>{p.note}</p>}
-            <form action={removePick} className="small"><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="when" value={p.when} /><button className="link">Remove</button></form></li>
-        ))}</ul>}
-      </section>}
-      <section>
+      {!user.admin && <p className="lead">You review new games, ratings, skills and reports, and can hide games. Admins do the rest.</p>}
+      <nav className="chips" aria-label="On this page"><a href="#games-new">New games ({fresh.length})</a><a href="#ratings">Ratings ({held.length})</a><a href="#reports">Reports ({open.length})</a><a href="#skills">Skills ({waiting.length})</a><a href="#games">All games</a>{user.admin && <a href="#team">Moderators</a>}<a href="#decisions">Latest decisions</a></nav>
+      <section id="games-new">
+        <h2>New games</h2>
+        {!fresh.length && <p className="muted">No games are waiting.</p>}
+        <ul className="reviews">{fresh.map((g) => (
+          <li key={g.slug} className="to-review">
+            <Link href={`/games/${g.slug}`} tabIndex={-1} aria-hidden="true"><Cover game={g} /></Link>
+            <div>
+              <h3><Link href={`/games/${g.slug}`}>{g.title}</Link></h3>
+              <p>{g.tagline}</p>
+              <p className="small">{g.genre} by <Link href={`/u/${g.maker}`}>{g.makerName}</Link>, sent {ago(g.review!.at)}{g.kind === "link" && `, plays on ${hostOf(g.url)}`}{g.review!.note && `. Earlier message: ${g.review!.note}`}</p>
+              <div className="row"><PlayButton game={g} className="btn btn-secondary btn-sm" /><Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}`}>Open the page</Link></div>
+              {g.maker === user.handle && !user.admin ? <p className="muted">This is your own game, so someone else on the team reviews it.</p> : <DecideForm slug={g.slug} />}
+            </div>
+          </li>
+        ))}</ul>
+        {sent.length > 0 && <p className="small">Sent back or turned down: {sent.map((g, n) => <span key={g.slug}>{n > 0 && ", "}<Link href={`/games/${g.slug}`}>{g.title}</Link></span>)}</p>}
+      </section>
+      <section id="ratings">
+        <h2>Ratings to check</h2>
+        <p>These don&apos;t count until you approve them. People in the same home, school or office can share a network, so read the review before you decide.</p>
+        {!held.length && <p className="muted">Nothing to check.</p>}
+        <ul className="reviews">{held.map((h) => (
+          <li key={h.slug + h.handle}>
+            <p className="review-by"><Link href={`/u/${h.handle}`}>{h.review!.name}</Link> <span className="muted">gave {h.review!.rating} of 5 to</span> <Link href={`/games/${h.slug}`}>{h.game!.title}</Link> <span className="muted">{when(h.at)}</span></p>
+            {h.review!.text && <blockquote className="reply pre">{h.review!.text}</blockquote>}
+            <p className="muted">{WHY[h.why]}</p>
+            <div className="row small">
+              <form action={approveReview}><input type="hidden" name="slug" value={h.slug} /><input type="hidden" name="handle" value={h.handle} /><button className="link">Approve</button></form>
+              <form action={deleteReview}><input type="hidden" name="slug" value={h.slug} /><input type="hidden" name="handle" value={h.handle} /><button className="link">Delete review</button></form>
+            </div>
+          </li>
+        ))}</ul>
+      </section>
+      <section id="reports">
         <h2>Reports</h2>
         {!open.length && <p>Nothing to look at.</p>}
         <ul className="reviews">{open.map((r) => (
@@ -59,7 +93,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </li>
         ))}</ul>
       </section>
-      {waiting.length > 0 && <section className="narrow">
+      {waiting.length > 0 && <section id="skills" className="narrow">
         <h2>Skills to review</h2>
         <p>Read the whole text. Don&apos;t publish one that tells an AI to leak data, run hidden commands or fetch things from unknown sites.</p>
         <ul className="reviews">{waiting.map((s) => (
@@ -67,20 +101,34 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <div className="row small"><Act act="skill-publish" slug={s.slug} label="Publish skill" /><Act act="skill-delete" slug={s.slug} label="Delete skill" /></div></li>
         ))}</ul>
       </section>}
-      <section>
-        <h2>Games</h2>
+      {user.admin && <section className="narrow">
+        <h2>Game of the day and month</h2>
+        <p>Without a pick for today, the featured games below take turns as game of the day. A new day starts at midnight in Copenhagen.</p>
+        <PickForm day={day} games={games.filter((g) => !g.hidden).sort((a, b) => a.title.localeCompare(b.title)).map(({ slug, title, maker }) => ({ slug, title, maker }))} />
+        {upcoming.length > 0 && <ul className="reviews">{upcoming.map((p) => (
+          <li key={p.kind + p.when}><p className="review-by"><strong>{games.find((g) => g.slug === p.slug)?.title ?? "Deleted game"}</strong> <span className="muted">game of the {p.kind}, {pickLabel(p.when)}</span></p>{p.note && <p>{p.note}</p>}
+            <form action={removePick} className="small"><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="when" value={p.when} /><button className="link">Remove</button></form></li>
+        ))}</ul>}
+      </section>}
+      <section id="games">
+        <h2>All games</h2>
         {user.admin && <p>Featured games take turns as game of the day when you haven&apos;t picked one. The developer gets a notification when you feature their game.</p>}
         <div className="scroll"><table>
-          <thead><tr><th>Game</th><th>Maker</th><th>Rating</th><th>Plays</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Game</th><th>Maker</th><th>Rating</th><th>Plays</th><th>People</th><th>Actions</th></tr></thead>
           <tbody>{[...games].sort((a, b) => b.created - a.created).map((g) => (
-            <tr key={g.slug}><td><Link href={`/games/${g.slug}`}>{g.title}</Link>{g.hidden && " (hidden)"}</td><td>{g.maker}</td><td>{g.ratingCount ? `${(g.ratingSum / g.ratingCount).toFixed(1)} (${g.ratingCount})` : "None"}</td><td>{plays[g.slug] ?? 0}</td>
-              <td><div className="row small"><Act act={g.hidden ? "show" : "hide"} slug={g.slug} label={g.hidden ? "Show" : "Hide"} />{user.admin && <form action={setFeatured}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.featured ? "" : "1"} /><button className="link">{g.featured ? "Stop featuring" : "Feature"}</button></form>}{user.admin && <Link href={`/games/${g.slug}/edit`}>Edit</Link>}</div></td></tr>
+            <tr key={g.slug}><td><Link href={`/games/${g.slug}`}>{g.title}</Link>{g.review ? ` (${{ waiting: "under review", changes: "changes needed", rejected: "turned down" }[g.review.state]})` : g.hidden && " (hidden)"}</td><td>{g.maker}</td><td>{g.ratingCount ? `${(g.ratingSum / g.ratingCount).toFixed(1)} (${g.ratingCount})` : "None"}</td><td>{plays[g.slug] ?? 0}</td><td>{players[g.slug] ?? 0}</td>
+              <td><div className="row small">{!g.review && <form action={setHidden}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.hidden ? "" : "1"} /><button className="link">{g.hidden ? "Show" : "Hide"}</button></form>}{user.admin && !g.review && <form action={setFeatured}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.featured ? "" : "1"} /><button className="link">{g.featured ? "Stop featuring" : "Feature"}</button></form>}{user.admin && <Link href={`/games/${g.slug}/edit`}>Edit</Link>}</div></td></tr>
           ))}</tbody>
         </table></div>
       </section>
-      {user.admin && <section className="narrow">
+      <section id="decisions" className="narrow">
+        <h2>Latest decisions</h2>
+        {!decisions.length && <p className="muted">Nothing yet.</p>}
+        <ul className="log">{decisions.slice(0, 30).map((d) => <li key={d.at + d.by}><Link href={`/u/${d.by}`}>{d.by}</Link> {d.what} {d.slug ? <Link href={`/games/${d.slug}`}>{d.title}</Link> : d.title} <span className="muted">{ago(d.at)}</span></li>)}</ul>
+      </section>
+      {user.admin && <section id="team" className="narrow">
         <h2>Moderators</h2>
-        <p>They can hide games, remove reviews and comments, approve skills and close reports. They can&apos;t pick games, write posts, edit games or close accounts.</p>
+        <p>They review new games, ratings and skills, handle reports and can hide games. They can&apos;t review their own games, feature or pick games, write posts, edit games or close accounts.</p>
         <ModeratorForm />
         {!!team?.length && <ul className="reviews">{team.map((h) => (
           <li key={h}><p className="review-by"><Link href={`/u/${h}`}>{h}</Link></p><form action={removeModerator} className="small"><input type="hidden" name="handle" value={h} /><button className="link">Remove as moderator</button></form></li>

@@ -21,12 +21,12 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
   return (
     <div className="wrap page narrow">
       <h1>{from ? "Publish your remix" : "Submit a game"}</h1>
-      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. It&apos;s free, and people can play it right away.</p>}
+      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. It&apos;s free. A moderator looks at every new game before it&apos;s public.</p>}
       {mine.length > 0 && (
         <section className="own-games">
           <h2>Update a game you&apos;ve published</h2>
           <ul>{mine.map((g) => (
-            <li key={g.slug}><Link href={`/games/${g.slug}`}><strong>{g.title}</strong></Link><div className="row">
+            <li key={g.slug}><Link href={`/games/${g.slug}`}><strong>{g.title}</strong></Link>{g.review && <span className="badge">{{ waiting: "Under review", changes: "Changes needed", rejected: "Turned down" }[g.review.state]}</span>}<div className="row">
               <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit#media`}><ImageSquare weight="fill" aria-hidden />Add images and video</Link>
               <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit`}><ArrowsClockwise weight="bold" aria-hidden />Update the game</Link>
             </div></li>

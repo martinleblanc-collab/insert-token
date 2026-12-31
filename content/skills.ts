@@ -19,7 +19,7 @@ export const SKILLS: Skill[] = [
 3. Never print the key, and never write it anywhere except .env. Check that .env is in .gitignore.
 
 ## Always ask first
-Everything is public right away. Show the user what will be published and wait for their OK, every time. Skip this only if they told you to publish updates without asking.
+A moderator looks at every new game before it's public. Updates to a public game show right away. Show the user what will be published and wait for their OK, every time. Skip this only if they told you to publish updates without asking.
 
 ## Get the game ready
 - One HTML file that runs on its own, or a .zip of the finished build with index.html at the top and relative paths. 4 MB at most.
@@ -60,6 +60,15 @@ curl -sS -X POST https://www.inserttoken.games/publish/media \\
 \`\`\`
 
 type is cover, screenshot or video. Add -F "replace=yes" to the first screenshot to remove the old ones.
+
+## After you send a new game
+Its status is under_review. Tell the user, and that they get a notification on the site when it's decided. To check it, or to read reviews and comments later:
+
+\`\`\`
+curl -sS "https://www.inserttoken.games/publish/games?slug=my-game" -H "Authorization: Bearer $INSERT_TOKEN_KEY"
+\`\`\`
+
+If the status is changes_needed, read moderator_message, fix it with the user and send an update. That puts the game back in review.
 
 ## Updating
 Offer an update when the user is happy with a change that players would notice. Don't offer one after every small edit.

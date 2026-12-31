@@ -7,6 +7,7 @@ export default function Rules() {
       <h1>Rules and privacy</h1>
       <h2>Games</h2>
       <ul>
+        <li>A moderator looks at every new game before it&apos;s public. They can approve it, ask for changes or turn it down, and they always tell you why.</li>
         <li>Share only what you made or have the right to share. That includes art, music and characters.</li>
         <li>No malware, crypto mining, tracking, or games that ask for passwords or payment details.</li>
         <li>No sexual content, hate, harassment, or graphic violence. Nothing that harms or sexualizes children, ever.</li>
@@ -27,6 +28,7 @@ export default function Rules() {
       <ul>
         <li>Talk about the game, not the person.</li>
         <li>One account per person. Don&apos;t trade or buy ratings.</li>
+        <li>Play a game before you rate it. A moderator checks ratings that look like they come from the same person.</li>
       </ul>
       <h2>Messages</h2>
       <ul>
@@ -38,12 +40,12 @@ export default function Rules() {
       <p>Uploaded games are made by members and run separately from your account. Never type a password or personal details into a game.</p>
       <h2>Privacy</h2>
       <ul>
-        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, reports and notifications, and how often each game is played. We don&apos;t ask for your email.</li>
+        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, the last games you played, reports and notifications, and how often each game is played and by how many people. We don&apos;t ask for your email.</li>
         <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
-        <li><strong>Cookies:</strong> one to keep you signed in, and one to remember light or dark if you choose. There are no ads on this site.</li>
+        <li><strong>Cookies:</strong> one to keep you signed in, one to remember light or dark if you choose, and one with the last games you played, so you can find them again. There are no ads on this site.</li>
         <li><strong>Visitor numbers:</strong> we count page views with Vercel Web Analytics. It uses no cookies and doesn&apos;t follow you to other sites.</li>
         <li><strong>In your browser:</strong> game saves stay on your device.</li>
-        <li><strong>Network addresses:</strong> we keep a scrambled code based on yours for about a day, to stop spam. Our host, Vercel, also processes addresses to deliver the site.</li>
+        <li><strong>Network addresses:</strong> we keep a scrambled code based on yours. It stops spam for about a day, shows which accounts share a network for 30 days so we can catch fake ratings, and counts players for up to a year. Our host, Vercel, also processes addresses to deliver the site.</li>
         <li><strong>Games from makers:</strong> a game may load files from other services, such as code libraries. Those services see your network address, as with any website.</li>
         <li><strong>Connected AI apps:</strong> an app you allow can see, publish, remix and update games as you, and read their reviews and comments. Change your password to disconnect every app.</li>
         <li><strong>Leaving:</strong> delete your account in Settings, and your games, skills, reviews, comments and conversations go with it.</li>

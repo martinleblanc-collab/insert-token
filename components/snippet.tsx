@@ -12,7 +12,7 @@ const snippet = (origin: string, code: string, from?: { slug: string; title: str
    - 4 to 6 screenshots in the same size, each showing something different
    - a 10 to 30 second gameplay video, MP4 (H.264) or WebM, under 4 MB
    Look at every image before you use it. If you can't run a browser here, skip this and tell me.
-3. Suggest a title, a short description, a genre and how to play. List the services we used for art, music, voices or 3D models. Ask me if others may remix the game. Then wait for my OK, because it's public right away.${from ? `\n   It's a remix of ${from.title}, so give it a new name.` : ""}
+3. Suggest a title, a short description, a genre and how to play. List the services we used for art, music, voices or 3D models. Ask me if others may remix the game. Then wait for my OK. A moderator looks at new games before they're public.${from ? `\n   It's a remix of ${from.title}, so give it a new name.` : ""}
 4. Send the game. The code publishes one game in my name and works for 24 hours, so don't save it or put it in a repo.
 
 curl -sS -X POST ${origin}/publish \\
@@ -33,7 +33,7 @@ Genres: ${GENRES.join(", ")}
 Apps: ${TOOLS.join(", ")}
 
 5. If it answers with an error, fix that and send it again. If it worked, the answer has a command for sending the cover, the screenshots and the video. Send them one by one.
-6. Give me the link to the page.
+6. Give me the link to the page, and tell me that it's under review. I get a notification on the site when it's decided.
 
 If you can't reach the internet from here, don't look for a way around it. Give me the whole HTML file and the details from step 3, and I'll paste them in at ${origin}/submit${from ? `?remix=${from.slug}` : ""}`;
 

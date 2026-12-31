@@ -1,4 +1,5 @@
 import { allGames, average, getComments, getReviews } from "@/lib/games";
+import { statusOf } from "@/lib/publish";
 import { originOf } from "@/lib/oauth";
 import { UserError } from "@/lib/store";
 import { readAgentKey } from "@/lib/ticket";
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
     const slug = new URL(req.url).searchParams.get("slug");
     const mine = (await allGames()).filter((g) => g.maker === user.handle && (!slug || g.slug === slug));
     if (slug && !mine.length) return Response.json({ error: "You have no game with that slug." }, { status: 404, headers });
-    const games = mine.map((g) => ({ slug: g.slug, title: g.title, tagline: g.tagline, genre: g.genre, controls: g.controls, hosted_here: g.kind === "hosted", url: g.url, version: g.version,
+    const games = mine.map((g) => ({ slug: g.slug, ...statusOf(g), title: g.title, tagline: g.tagline, genre: g.genre, controls: g.controls, hosted_here: g.kind === "hosted", url: g.url, version: g.version,
       updated: new Date(g.updated).toISOString(), rating: g.ratingCount ? Number(average(g).toFixed(1)) : null, page: `${originOf(req.headers)}/games/${g.slug}` }));
     if (!slug) return Response.json({ games }, { headers });
     const [reviews, comments] = await Promise.all([getReviews(slug), getComments(slug)]);

@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteComment, deleteReview } from "@/app/actions";
+import { resubmitGame } from "@/app/staff-actions";
 import { Award, Developer, Save, GameCard, Stars, Stats } from "@/components/bits";
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
+import { DecideForm } from "@/components/decide";
 import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
+import { WhenBack } from "@/components/refresher";
 import { PlayButton } from "@/components/play";
 import { PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
-import { average, getComments, getGame, getPlays, getReviews, isDeveloper, publicGames, score, type Comment } from "@/lib/games";
+import { average, getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, publicGames, score, type Comment } from "@/lib/games";
+import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
 import { getPicks, pastPicks, pickLabel } from "@/lib/picks";
 import { canRemix, familyTree } from "@/lib/remix";
 import { ago, hostOf, when } from "@/lib/site";
@@ -23,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!game || game.hidden) return { title: "Game not found", robots: { index: false } };
   return {
     title: game.title, description: game.tagline, alternates: { canonical: `/games/${game.slug}` },
-    openGraph: { title: game.title, description: game.tagline, ...(game.cover ? { images: [`/c/${game.slug}/${game.cover}`] } : {}) },
+    openGraph: { title: game.title, description: game.tagline}, twitter: { card: "summary_large_image" },
   };
 }
 
@@ -33,15 +37,16 @@ export default async function GamePage({ params, searchParams }: Props) {
   const owner = !!user && user.handle === game?.maker;
   if (!game || (game.hidden && !owner && !isStaff(user))) notFound();
   const developer = isDeveloper(game, user);
-  const [reviews, comments, plays, all, picks] = await Promise.all([getReviews(slug), getComments(slug), getPlays(), publicGames(), getPicks()]);
+  const [reviews, everyReview, comments, plays, players, all, picks, held, tried] = await Promise.all([getReviews(slug), getAllReviews(slug), getComments(slug), getPlays(), getPlayers(), publicGames(), getPicks(), getHeld(), hasPlayed(slug)]);
   const awards = (["month", "day"] as const).flatMap((kind) =>
     pastPicks(picks, kind).filter((p) => p.slug === slug).slice(0, 1).map((p) => ({ ...p, label: `Game of the ${kind}, ${pickLabel(p.key)}` })));
-  const mine = reviews.find((r) => r.handle === user?.handle);
+  const mine = everyReview.find((r) => r.handle === user?.handle);
+  const waiting = !!mine && isWaiting(held, slug, mine.handle);
   const more = all.filter((g) => g.slug !== slug)
     .sort((a, b) => Number(b.genre === game.genre) - Number(a.genre === game.genre) || score(b) - score(a) || b.created - a.created).slice(0, 4);
   const parent = game.from ? all.find((g) => g.slug === game.from) : undefined;
   const tree = familyTree(game.hidden ? [...all, game] : all, game);
-  const played = plays[slug] ?? 0;
+  const played = plays[slug] ?? 0, people = players[slug] ?? 0;
   const ld = {
     "@context": "https://schema.org", "@type": "VideoGame", name: game.title, description: game.tagline, genre: game.genre,
     author: { "@type": "Person", name: game.makerName }, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any",
@@ -64,8 +69,12 @@ export default async function GamePage({ params, searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <div className="hero">
         <div className="wrap hero-in">
+          {game.hidden && game.review && owner && (game.review.state === "waiting" ? <div className="note review-note"><strong>Under review</strong><p>{published ? "Thanks for submitting. " : ""}Your game isn&apos;t public yet. Only you and the moderators can see this page. A moderator looks at every new game, and you get a notification when it&apos;s decided. You can still update it and add images.</p></div>
+            : game.review.state === "changes" ? <div className="note note-bad review-note"><strong>Changes needed before your game can go public</strong><blockquote className="pre">{game.review.note}</blockquote><p>Update the game and save it, and it goes back to review. If you only changed your own website, send it again here.</p><form action={resubmitGame}><input type="hidden" name="slug" value={slug} /><button className="btn btn-sm">Send for review again</button></form></div>
+            : <div className="note note-bad review-note"><strong>This game was turned down</strong><blockquote className="pre">{game.review.note}</blockquote><p>It isn&apos;t public, and only you can see this page. You can delete it under Update or edit.</p></div>)}
+          {game.hidden && game.review && isStaff(user) && !(owner && !user?.admin) && <div className="note review-note"><strong>{game.review.state === "waiting" ? "Waiting for review" : game.review.state === "changes" ? "Sent back for changes" : "Turned down"}</strong><p>By {game.makerName}. Play it, check that it follows the rules, then decide.</p>{game.review.note && <blockquote className="pre">{game.review.note}</blockquote>}<DecideForm slug={slug} /></div>}
           {published && owner && !game.hidden && <p className="note note-good">Your game is live. Share this page and ask someone to play it.</p>}
-          {game.hidden && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
+          {game.hidden && !game.review && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
           <div className="hero-media">
             <p className="tags"><Link href={`/games?genre=${encodeURIComponent(game.genre)}`}><GenreIcon genre={game.genre} />{game.genre}</Link></p>
             <Gallery slug={slug} title={game.title} cover={<Cover game={game} big />} shots={game.shots ?? []} clip={game.clip} video={game.video} />
@@ -96,7 +105,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             <dt>Phones</dt><dd>{game.touch ? "Works on phones" : "Best on a computer"}</dd>
             <dt>Last updated</dt><dd>{ago(game.updated).replace(/^./, (c) => c.toUpperCase())}</dd>
             <dt>Added</dt><dd>{when(game.created)}</dd>
-            {played > 0 && <><dt>Played</dt><dd>{played.toLocaleString("en-GB")} {played === 1 ? "time" : "times"}</dd></>}
+            {played > 0 && <><dt>Played</dt><dd>{played.toLocaleString("en-GB")} {played === 1 ? "time" : "times"}{people > 0 && people < played && ` by ${people.toLocaleString("en-GB")} ${people === 1 ? "person" : "people"}`}</dd></>}
           </dl>
           {!owner && <div className="small"><ReportForm slug={slug} /></div>}
         </aside>
@@ -122,7 +131,8 @@ export default async function GamePage({ params, searchParams }: Props) {
               </div>
             )}
             {owner ? <p className="muted">You made this, so you can reply to reviews but not write one.</p>
-              : user ? <ReviewForm key={mine?.at ?? 0} slug={slug} mine={mine} />
+              : user && (tried || mine) ? <>{waiting && <p className="note">Thanks for your review. A moderator looks at it before it shows and counts. We check some reviews to keep the ratings fair.</p>}<ReviewForm key={mine?.at ?? 0} slug={slug} mine={mine} /></>
+              : user ? <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>
               : <p className="note"><Link href={`/login?next=/games/${slug}`}>Sign in</Link> or <Link href={`/signup?next=/games/${slug}`}>create an account</Link> to rate and review.</p>}
             {!reviews.length && <p>No reviews yet. The first one means the most to a maker.</p>}
             <ul className="reviews">
