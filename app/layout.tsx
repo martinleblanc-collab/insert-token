@@ -11,7 +11,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
-import { Bell, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users } from "@phosphor-icons/react/dist/ssr";
+import { Bell, BookmarkSimple, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users } from "@phosphor-icons/react/dist/ssr";
+import { SOCIAL } from "@/components/social";
 import { Logo } from "@/components/logo";
 import { GameCard } from "@/components/bits";
 import { GenreIcon } from "@/components/icons";
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 };
 /** What the visitor chose, or undefined to follow their device. */
 const getTheme = async () => { const v = (await cookies()).get("theme")?.value; return v === "light" || v === "dark" ? v : undefined; };
-const LIGHT = "#fcfcfb", DARK = "#161615";
+const LIGHT = "#fcfaff", DARK = "#0e022c";
 export async function generateViewport(): Promise<Viewport> {
   const theme = await getTheme();
   return { themeColor: theme ? (theme === "dark" ? DARK : LIGHT) : [{ media: "(prefers-color-scheme: light)", color: LIGHT }, { media: "(prefers-color-scheme: dark)", color: DARK }] };
@@ -68,7 +69,7 @@ async function menus(): Promise<Menu[]> {
 const FOOT: { title: string; links: [string, string][] }[] = [
   { title: "Games", links: [["All games", "/games"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
   { title: "Developers", links: [["Submit a game", "/submit"], ["Publish from your AI app", "/connect"], ["Skills", "/skills"], ["Guides", "/guides"]] },
-  { title: "Insert Token", links: [["Blog", "/blog"], ["Rules and privacy", "/rules"]] },
+  { title: "Insert Token", links: [["About", "/about"], ["Blog", "/blog"], ["Rules and privacy", "/rules"]] },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
@@ -81,10 +82,11 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <header className="top">
           <div className="wrap top-in">
             <Link className="logo" href="/"><Logo /></Link>
-            <Mega menus={await menus()} unread={user ? unread : null} account={<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>} theme={<ThemeToggle />} />
+            <Mega menus={await menus()} unread={user ? unread : null} account={<>{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
             <div className="top-user">
               <ThemeToggle />
               <Link className="account" href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>
+              {user && <Link className="bell" href="/saved" aria-label="Saved games" title="Saved games"><BookmarkSimple weight="fill" aria-hidden /></Link>}
               {user && <Link className="bell" href="/notifications" aria-label={fresh ? `Notifications, ${fresh} new` : "Notifications"}><Bell weight="fill" aria-hidden />{fresh > 0 && <span className="badge" aria-hidden="true">{fresh > 9 ? "9+" : fresh}</span>}</Link>}
               <Link className="btn btn-sm" href="/submit">Submit a game</Link>
             </div>
@@ -95,9 +97,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <div className="wrap">
             <div className="foot-top"><Link className="foot-logo" href="/"><Logo /></Link><p>{SITE.tagline}. Free to play and free to publish.</p><Link className="btn btn-lg" href="/submit">Submit a game</Link></div>
             <nav aria-label="Footer">
-              {FOOT.map((g) => <div key={g.title}><h2>{g.title}</h2><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}
+              {FOOT.map((g) => <div key={g.title}><h2>{g.title}</h2><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}{g.title === "Insert Token" && SOCIAL.map(({ name, href, Icon }) => <li key={href}><a className="foot-social" href={href} target="_blank" rel="noreferrer"><Icon weight="fill" aria-hidden />{name}</a></li>)}</ul></div>)}
               <div><h2>Account</h2><ul>{user ? <>
-                <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/settings">Settings</Link></li>
+                <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/saved">Saved games</Link></li><li><Link href="/settings">Settings</Link></li>
                 {isStaff(user) && <li><Link href="/admin">{user.admin ? "Admin" : "Moderation"}</Link></li>}
                 <li><form action={logOut}><button className="link">Sign out</button></form></li>
               </> : <><li><Link href="/login">Sign in</Link></li><li><Link href="/signup">Create an account</Link></li></>}</ul></div>

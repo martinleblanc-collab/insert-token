@@ -29,10 +29,10 @@ export default async function Home() {
   const day = gameOfDay(games, picks);
   const month = games.find((g) => g.slug === picks.month[today().slice(0, 7)]?.slug);
   const label = (g: Game) => (g === day ? "Game of the day" : g === month ? "Game of the month" : undefined);
-  const SHOWN = 6;
+  const SHOWN = 8;
   // Empty places in the last row invite people to fill them.
   const add = games.length < SHOWN && (
-    <article key="add" className="card card-add" style={{ "--span": 3 - (games.length % 3) } as React.CSSProperties}><div><h3>Add your own game</h3><p>Made a game with AI? Publish it here for free.</p><Link className="btn btn-secondary" href="/submit">Submit a game</Link></div></article>
+    <article key="add" className="card card-add" style={{ "--span": 4 - (games.length % 4) } as React.CSSProperties}><div><h3>Add your own game</h3><p>Made a game with AI? Publish it here for free.</p><Link className="btn btn-secondary" href="/submit">Submit a game</Link></div></article>
   );
   const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}{add}</>;
   const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));

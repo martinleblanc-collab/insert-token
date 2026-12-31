@@ -25,7 +25,7 @@
 .btn::after, .chips a::after { inset: 0; background: var(--b-bg); --cut: calc(.5rem - .6px); }
 .btn:hover::after, .btn:active::after { background: var(--b-hover); }
 .btn-sm::before { --cut: .4375rem; } .btn-sm::after { --cut: calc(.4375rem - .6px); } .btn-lg::before { --cut: .625rem; } .btn-lg::after { --cut: calc(.625rem - .6px); }
-.btn-secondary:hover, .card:hover .card-foot .btn { --b-edge: var(--field); } .card-foot .btn:hover, .card:hover .card-foot .btn:hover { --b-edge: var(--ink); }
+.btn-secondary:hover, .card:hover .card-foot .btn { --b-edge: var(--field); } .card-foot .btn:hover, .card:hover .card-foot .btn:hover { --b-edge: var(--main); }
 :is(.agent, .snippet, .choices li, .mega-tip, .panel) .btn-secondary { --b-edge: var(--bg); } :is(.agent, .snippet, .choices li, .mega-tip, .panel) .btn-secondary:hover { --b-edge: var(--ink); }
 .foot .btn { --b-edge: transparent; }
 .btn-play::before { --cut: .875rem; } .btn-play::after { --cut: calc(.875rem - .6px); }
@@ -34,7 +34,7 @@
 /* ---------- Small controls ---------- */
 .tabs { --cut: .625rem; background: var(--surface-2); } .tabs button, .mega-top, .top .account, .search-box button { --cut: .375rem; } .tabs button:hover { background: var(--edge); } .tabs [aria-checked=true], .tabs [aria-checked=true]:hover { background: var(--bg); box-shadow: none; }
 :is(.tabs button, .mega-top, .top .account, .gallery-go, .gallery-row button, .search-box button):focus-visible { outline-offset: -2px; } .search-box button:focus-visible, .gallery-go:focus-visible { outline-color: var(--bg); }
-.gallery-row button { --cut: .5rem; --cut-b: 0rem; } .gallery-row button { position: relative; } .gallery-row [aria-pressed=true] { box-shadow: none; } .gallery-row [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px light-dark(#2d2d2a, #ecece8); color-scheme: light dark; } [data-theme=light] .gallery-row [aria-pressed=true]::after { color-scheme: light; } [data-theme=dark] .gallery-row [aria-pressed=true]::after { color-scheme: dark; }
+.gallery-row button { --cut: .5rem; --cut-b: 0rem; } .gallery-row button { position: relative; } .gallery-row [aria-pressed=true] { box-shadow: none; } .gallery-row [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px light-dark(#6d40f6, #f9e600); color-scheme: light dark; } [data-theme=light] .gallery-row [aria-pressed=true]::after { color-scheme: light; } [data-theme=dark] .gallery-row [aria-pressed=true]::after { color-scheme: dark; }
 
 /* ---------- Images, cards and panels ---------- */
 .cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
@@ -61,3 +61,11 @@ input[type=file]::file-selector-button { border: 0; background: var(--surface-2)
 body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex: 1 0 auto; width: 100%; } .foot { width: 100%; }
 /* Inside a panel a heading is plain text. A black tab next to a black button reads as a second button. */
 :is(.page, .game-main) > section.snippet:not(.panel) > h2:first-child { width: auto; margin: 0; padding: 0; background: none; color: inherit; clip-path: none; font: 600 1.25rem/1.3 var(--display); letter-spacing: -.01em; text-transform: none; }
+@media (min-width: 72rem) { .shelf .card-add { grid-column: span var(--span); } } .shelf .grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } @media (max-width: 40rem) { .shelf .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Save a game ---------- */
+.save { position: absolute; right: .5rem; bottom: 1.125rem; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: rgb(14 2 44 / .72); color: #fcfaff; cursor: pointer; clip-path: polygon(0 0, calc(100% - .375rem) 0, 100% .375rem, 100% 100%, .375rem 100%, 0 calc(100% - .375rem)); }
+.save svg { width: 1rem; height: 1rem; } .save:hover { background: #fcfaff; color: #0e022c; } .save:focus-visible { outline: 2px solid #fcfaff; outline-offset: -4px; } .save[aria-pressed=true] { background: var(--lemon); color: var(--on-color); }
+@media (hover: hover) { .save[aria-pressed=false] { opacity: 0; } .card:hover .save, .save:focus-visible { opacity: 1; } }
+.code, .code-box, .mono, .prose pre { font-variant-ligatures: none; }
+.foot .foot-social { display: inline-flex; align-items: center; gap: .5rem; }
