@@ -2,7 +2,7 @@ export const SITE = {
   name: "Insert Token",
   tagline: "Play and share games made with AI",
   description:
-    "Free browser games made with AI tools like Claude and ChatGPT. Play, rate and review them, publish your own, and learn how to make one.",
+    "Play free vibe coded games: browser games made with AI tools like Claude and ChatGPT. Rate and review them, publish your own, and learn how to make one.",
 };
 
 export const GENRES = [
@@ -62,3 +62,6 @@ export const mediaUrl = (kind: "s" | "v", slug: string, id: string) => (id.start
 
 /** The same picture in several widths, for an <img>. `sizes` says how wide it's shown. On phones it says a bit less, because their screens are sharper than anyone can see. */
 export const picture = (src: string, sizes: string) => ({ src: `${src}?w=960`, srcSet: [240, 480, 720, 960, 1440].map((w) => `${src}?w=${w} ${w}w`).join(", "), sizes });
+
+/** Data for search engines, safe inside a <script>. */
+export const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");

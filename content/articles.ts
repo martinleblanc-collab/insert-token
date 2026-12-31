@@ -56,9 +56,9 @@ Hand it over without explaining anything, and watch them play. If they ask what 
 [Submit it here](/submit). Paste the code, upload the file, and include your first prompt so the next person can learn from it.`,
   },
   {
-    kind: "guide", slug: "3d-racing-game", title: "How we made a 3D racing game with AI", builtIn: true, author: "Martin LeBlanc", date: Date.UTC(2026, 11, 31), next: ["prompts-that-work", "get-ready-to-upload"],
+    kind: "guide", slug: "3d-racing-game", title: "How we made a 3D racing game with AI", builtIn: true, author: "Martin LeBlanc", date: Date.UTC(2026, 11, 31), next: ["prompts-that-work", "get-ready-to-upload"], game: "jet-stream-3000",
     summary: "What I asked for, what went wrong, and prompts you can reuse.",
-    body: `Jet Stream 3000 is an anti-gravity racer that runs in the browser. I described it and Claude wrote the code. It took 83 published versions, and most of the improvements came from playing it and saying what felt wrong. The prompts below are tidied-up versions of how we worked, ready to copy.
+    body: `[Jet Stream 3000](/games/jet-stream-3000) is an anti-gravity racer that runs in the browser. I described it and [Claude](https://claude.com) wrote the code. It took 83 published versions, and most of the improvements came from playing it and saying what felt wrong. The prompts below are tidied-up versions of how we worked, ready to copy.
 
 ## 1. Get something you can drive
 
@@ -99,7 +99,7 @@ The ice track has a missing piece of road you must jump. The waterfall track dro
 
 ## 5. Make the art, sound and voices the same way
 
-The models, textures, pictures, film clips, commentator and many of the sound effects were generated with Magnific, and Claude put them into the game. Two rules kept it together:
+The models, textures, pictures, film clips, commentator and many of the sound effects were generated with [Magnific](https://www.magnific.com), and Claude put them into the game. Two rules kept it together:
 
 - **Limit the colours.** The race display is only blue, turquoise and purple. Red means danger, so you notice it.
 - **Remove what looks generated.** Flat cut-outs, dark edges and empty-looking copies give it away. Ask for them to be found and fixed.
@@ -123,7 +123,7 @@ When I said braking felt pointless, that test proved it. The same test showed wh
 - **Watch the size from day one.** The full game is over 100 MB. Fitting it into 4 MB for Insert Token meant smaller models, fewer sounds and three tracks out of four.`,
   },
   {
-    kind: "guide", slug: "the-second-landing", title: "How The Second Landing was made", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["your-first-game", "prompts-that-work"],
+    kind: "guide", slug: "the-second-landing", title: "How The Second Landing was made", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["your-first-game", "prompts-that-work"], game: "the-second-landing",
     summary: "A 3D real-time strategy game grown over six weeks of daily changes with AI: the working loop, the tools, and the habits that kept a big game from falling apart.",
     body: `- **6 weeks:** 4 November to 16 December
 - **815 changes** on 39 days
@@ -131,7 +131,7 @@ When I said braking felt pointless, that test proved it. The same test showed wh
 - **577** 3D model files
 - **298** automatic checks
 
-The Second Landing is a base-building strategy game: harvest biomass, build an army and break the Charter, an AI opponent. Nobody wrote its code by hand. The maker played, described what they saw, and Claude Code made the changes. The [first-game guide](/guides/your-first-game) still applies: one change at a time, play before you ask. What changes in a big game is that you need habits that stop it from breaking as it grows.
+[The Second Landing](/games/the-second-landing) is a base-building strategy game: harvest biomass, build an army and break the Charter, an AI opponent. Nobody wrote its code by hand. The maker played, described what they saw, and [Claude Code](https://claude.com/product/claude-code) made the changes. The [first-game guide](/guides/your-first-game) still applies: one change at a time, play before you ask. What changes in a big game is that you need habits that stop it from breaking as it grows.
 
 ## 1. Start from something that runs
 
@@ -168,7 +168,7 @@ When I say "move it to live", remove the switch.
 
 ## 4. Make art in one style, and fix the palette
 
-The 3D models, icons and the Advisor's voice lines came from Magnific. 3D models were generated, then cut down to about 8,000 triangles so a battle stays smooth in a browser.
+The 3D models, icons and the Advisor's voice lines came from [Magnific](https://www.magnific.com). 3D models were generated, then cut down to about 8,000 triangles so a battle stays smooth in a browser.
 
 The lesson came the hard way. Generators invent new colours on every run, so the first repainted units didn't match. The fix was a written palette that every unit is snapped to after it's painted: sand armour, a few large panels in the team colour, dark metal. One rule sheet makes every unit look like part of one army.
 
@@ -383,21 +383,17 @@ Stop fixing. Go back to your last good copy, start a new chat, and paste only th
   {
     kind: "blog", slug: "hello", title: "What Insert Token is and how it works", builtIn: true, author: A, date: D,
     summary: "Play games made with AI, rate them and publish your own.",
-    body: `Insert Token is a website for games made with AI. Many people now make games by describing them to an AI such as Claude or ChatGPT, but it's hard to get those games seen. Here you can publish them for free, and anyone can find, play and rate them.
+    body: `Insert Token is a website for games made with AI, also called vibe coded games. Many people now make games by describing them to an AI such as Claude or ChatGPT, but it's hard to get those games seen. Here you can publish them for free, and anyone can find, play and rate them.
 
 ## How it works
 
-Games play right on the page. Anyone can play. With a free account you can rate, review and submit your own. A moderator looks at every new game before it's public.
+Games open in a new tab, here or on the developer's own site. Anyone can play. With a free account you can rate, review and submit your own. A moderator looks at every new game before it's public.
 
 **Prompts are part of the game page.** Makers can share their first prompt. If you like a game, you can see how it began and try something of your own.
 
 **Ratings are simple.** One review per person per game, which you can change later. You can't rate your own game. In the "Top rated" list, games with only a few reviews are pulled toward the middle until more people have weighed in.
 
 **It doesn't matter which AI you used.** Claude, ChatGPT, Gemini, Cursor or any other tool. Games where you did much of the work yourself are welcome too.
-
-## About the first five games
-
-We added five starter games, so there was something to play from day one. Claude wrote them for this site. They're credited that way, with a prompt you can use to make your own version. They start with no ratings, like everyone else's.
 
 ## Get started
 
