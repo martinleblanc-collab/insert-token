@@ -7,6 +7,7 @@ import "./community.css";
 import "./brand.css";
 import "./shape.css";
 import "./motion.css";
+import "./menus.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";

@@ -22,7 +22,7 @@ export function Filters({ now }: { now: Values }) {
       {now.model && <input type="hidden" name="model" value={now.model} />}
       <Search value={now.q} placeholder="Search games" />
       <div className="filter-menus">
-        <label><span className="sr">Genre</span><select name="genre" defaultValue={now.genre} className={on(now.genre)}><option value="">All genres</option>{GENRES.map((g) => <option key={g}>{g}</option>)}</select></label>
+        <label><span className="sr">Genre</span><select name="genre" defaultValue={now.genre} className={on(now.genre)}><option value="">All genres</option>{GENRES.map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
         <label><span className="sr">Made with</span><select name="tool" defaultValue={now.tool} className={on(now.tool)}><option value="">Any AI</option>{TOOLS.map((t) => <option key={t}>{t}</option>)}</select></label>
         <label><span className="sr">Works on</span><select name="touch" defaultValue={now.touch ? "1" : ""} className={on(now.touch ? "1" : "")}><option value="">Any device</option><option value="1">Works on phones</option></select></label>
         <label><span className="sr">Sort by</span><select name="sort" defaultValue={now.sort} className={on(now.sort)}><option value="">{now.q ? "Best match" : "Newest"}</option>{Object.entries(SORTS).filter(([k]) => now.q || k !== "new").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

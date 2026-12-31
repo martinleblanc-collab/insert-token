@@ -39,7 +39,13 @@
 /* ---------- Images, cards and panels ---------- */
 .cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
 .card, .skill-grid li { --cut: 1.25rem; --cut-b: .75rem; } .card .cover::after { box-shadow: none; }
-.card-add { border: 0; background: var(--surface); }
+/* The invitation to add a game: magenta, with a black button. The picture sits under the text, or beside it when there's room. */
+.card-add { container-type: inline-size; position: relative; align-content: start; min-height: 18rem; border: 0; border-radius: 0; background: var(--magenta); color: var(--on-color); clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 1.75rem 100%, 0 calc(100% - 1.75rem)); }
+.card-add > div { position: relative; z-index: 1; } .card-add h3 { font: 600 1.375rem/1.2 var(--display, var(--font)); } .card-add p { color: inherit; } .card-add .btn { --b-bg: var(--on-color); --b-ink: #fcfaff; --b-hover: #270370; color: #fcfaff; }
+.add-art { position: absolute; right: 0; bottom: 0; height: auto; width: 100%; } .add-art .wide { display: none; }
+@container (min-width: 32rem) { .add-art { width: auto; height: 100%; } .add-art .wide { display: inline; } }
+.card-add::before { content: ""; position: absolute; inset: auto 0 0; height: 22.2%; background: linear-gradient(var(--violet) 25%, #270370 0); } @container (max-width: 31.99rem) { .add-art { background: var(--magenta); } }
+@media (max-width: 40rem) { .card-add { min-height: 21rem; padding: var(--s4); } }
 .agent, .panel, .snippet { --cut: 1.75rem; --cut-b: 1.75rem; } .choices li, .mega-tip, .skill-why > div, .empty { --cut: 1.25rem; } .note, .by-dev, .code, .code-box, .prose pre { --cut: .75rem; } .shots img { --cut: .5rem; --cut-b: 0rem; }
 
 /* A chat bubble is cut on the side it comes from. */

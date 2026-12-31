@@ -104,15 +104,15 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 .skill-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: auto; } .skill-foot span { color: var(--soft); font: .6875rem/1.4 var(--mono); } .skill-foot .btn { flex: none; } .apps .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .apps .tabs button { flex: none; } .apps .code-box { overflow-wrap: anywhere; font-size: var(--t-small); }
 
 /* ---------- Light and dark. The footer and the gallery look the same in both ---------- */
-.foot, .gallery-main, .gallery-row, .mega-shade { color-scheme: light; --bg: #fcfaff; --ink: #270370; }
+.foot, .gallery-main, .gallery-row, .mega-shade { color-scheme: light; --bg: #fcfaff; --ink: #0e022c; }
 .theme { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--round-sm); background: none; color: var(--soft); cursor: pointer; } .theme:hover { background: var(--surface-2); color: var(--ink); } .theme svg { width: 1.125rem; height: 1.125rem; }
 .theme-sun, [data-theme=dark] .theme-moon { display: none; } [data-theme=dark] .theme-sun { display: block; } @media (prefers-color-scheme: dark) { html:not([data-theme]) .theme-moon { display: none; } html:not([data-theme]) .theme-sun { display: block; } }
 
 /* ---------- Footer ---------- */
-.foot { margin-top: var(--s6); padding: var(--s7) 0; border: 0; background: var(--ink); color: var(--bg); font-size: .9375rem; } .foot :focus-visible { outline-color: var(--bg); }
-.foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding-bottom: var(--s6); } .foot .foot-logo { grid-column: 1 / -1; width: 100%; color: var(--bg); } .foot .foot-logo:hover { color: var(--bg); } .foot .foot-logo .logo-word { width: 100%; height: auto; }
-.foot p { max-width: 34rem; color: #cdbcff; font-size: 1rem; } .foot .btn { --b-bg: var(--bg); --b-hover: #e2d6ff; --b-ink: var(--ink); color: var(--ink); } .foot .btn:hover { color: var(--ink); }
-.foot nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); padding-top: var(--s5); border-top: 1px solid #5a35b8; } .foot nav > div { display: grid; gap: .75rem; align-content: start; } .foot h2 { color: var(--bg); } .foot ul { display: grid; gap: .5rem; } .foot li a, .foot .link { color: #cdbcff; text-decoration: none; } .foot li a:hover, .foot .link:hover { color: var(--bg); text-decoration: underline; }
+.foot { margin-top: var(--s6); padding: var(--s7) 0; border: 0; background: var(--lemon); color: var(--ink); font-size: .9375rem; } .foot :focus-visible { outline-color: var(--ink); }
+.foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding-bottom: var(--s6); } .foot .foot-logo { grid-column: 1 / -1; width: 100%; color: var(--ink); } .foot .foot-logo:hover { color: var(--ink); } .foot .foot-logo .logo-word { width: 100%; height: auto; }
+.foot p { max-width: 34rem; color: var(--ink); font-size: 1rem; } .foot .btn { --b-bg: var(--ink); --b-hover: #6d40f6; --b-ink: var(--bg); color: var(--bg); } .foot .btn:hover { color: var(--bg); }
+.foot nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); padding-top: var(--s5); border-top: 2px solid var(--ink); } .foot nav > div { display: grid; gap: .75rem; align-content: start; } .foot h2 { color: var(--ink); } .foot ul { display: grid; gap: .5rem; } .foot li a, .foot .link { color: var(--ink); text-decoration: none; } .foot li a:hover, .foot .link:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
 
 @media (max-width: 56rem) { .columns { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } }
 @media (max-width: 40rem) {

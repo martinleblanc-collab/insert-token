@@ -8,7 +8,7 @@ import { getDoc, updateDoc } from "./store";
 
 export type Note = {
   id: string; at: number; seen?: boolean;
-  kind: "review" | "comment" | "reply" | "answer" | "remix" | "day" | "month" | "skill";
+  kind: "review" | "comment" | "reply" | "answer" | "remix" | "day" | "month" | "featured" | "skill";
   /** The game it's about. For a remix, the new game. For a skill, the skill. */
   slug: string;
   /** Who did it. Empty for picks. */
