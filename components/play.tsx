@@ -17,7 +17,7 @@ export function PlayButton({ game, className = "btn", full, children }: { game: 
   return (
     <a className={className} href={away || `/play/${game.slug}`} target="_blank" rel={away ? "noopener noreferrer nofollow ugc" : "noopener"} onPointerEnter={readySound} onClick={() => { playSound(); if (away) count(); }}
       aria-label={`Play ${game.title}${away ? ` on ${hostOf(game.url)}` : ""}, opens in a new tab`}>
-      {children ?? <><Play weight="fill" aria-hidden />{full && away ? `Play on ${hostOf(game.url)}` : full ? "Play game" : "Play"}{away && <ArrowSquareOut weight="bold" aria-hidden />}</>}
+      {children ?? <><Play weight="fill" aria-hidden />{full ? "Play game" : "Play"}{away && <ArrowSquareOut weight="bold" aria-hidden />}</>}
     </a>
   );
 }
