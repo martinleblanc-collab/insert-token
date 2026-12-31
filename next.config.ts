@@ -8,7 +8,7 @@ const config: NextConfig = {
   // Every vercel.app address leads to the real one. /publish and /mcp stay, so snippets copied earlier still work.
   async redirects() {
     if (process.env.VERCEL_ENV !== "production") return [];
-    return [{ source: "/:path((?!publish$|publish/media$|mcp$|token$|register$|\\.well-known/).*)", has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }], destination: "https://www.inserttoken.games/:path", permanent: true }];
+    return [{ source: "/:path((?!publish$|publish/media$|publish/update$|publish/games$|mcp$|token$|register$|\\.well-known/).*)", has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }], destination: "https://www.inserttoken.games/:path", permanent: true }];
   },
   async headers() {
     return [

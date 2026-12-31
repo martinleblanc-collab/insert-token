@@ -1,7 +1,7 @@
 import { originOf } from "@/lib/oauth";
 import { addMedia } from "@/lib/publish";
 import { UserError } from "@/lib/store";
-import { readMediaTicket } from "@/lib/ticket";
+import { isAgentKey, readAgentKey, readMediaTicket } from "@/lib/ticket";
 
 /** Where an agent sends a cover, screenshots and a gameplay video, one file at a time. */
 export async function POST(req: Request) {
@@ -9,8 +9,8 @@ export async function POST(req: Request) {
   try {
     const code = /^Bearer (\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
     if (!code) return reply(401, { error: "The media code is missing." });
-    const { user, slug } = await readMediaTicket(code);
     const sent = await req.formData().catch(() => null);
+    const { user, slug } = isAgentKey(code) ? { user: await readAgentKey(code), slug: String(sent?.get("slug") ?? "") } : await readMediaTicket(code);
     const file = sent?.get("file");
     if (!(file instanceof File) || !file.size) return reply(400, { error: "Send one file as a multipart form, with type and file." });
     await addMedia(user, slug, String(sent!.get("type")), file, /^(yes|true|on|1)$/i.test(String(sent!.get("replace") ?? "")));

@@ -2,6 +2,7 @@
 import { ArrowSquareOut, Play } from "@phosphor-icons/react/dist/ssr";
 import { countPlay } from "@/app/actions";
 import { hostOf } from "@/lib/site";
+import { playSound, readySound } from "./sound";
 
 type Playable = { slug: string; title: string; kind: string; url?: string };
 
@@ -13,7 +14,7 @@ export function PlayButton({ game, className = "btn", full }: { game: Playable; 
     void countPlay(game.slug).catch(() => {});
   };
   return (
-    <a className={className} href={away || `/play/${game.slug}`} target="_blank" rel={away ? "noopener noreferrer nofollow ugc" : "noopener"} onClick={away ? count : undefined}
+    <a className={className} href={away || `/play/${game.slug}`} target="_blank" rel={away ? "noopener noreferrer nofollow ugc" : "noopener"} onPointerEnter={readySound} onClick={() => { playSound(); if (away) count(); }}
       aria-label={`Play ${game.title}${away ? ` on ${hostOf(game.url)}` : ""}, opens in a new tab`}>
       <Play weight="fill" aria-hidden />{full && away ? `Play on ${hostOf(game.url)}` : full ? "Play game" : "Play"}{away && <ArrowSquareOut weight="bold" aria-hidden />}
     </a>

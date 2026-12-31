@@ -13,7 +13,7 @@ export function Shelf({ tabs }: { tabs: { label: string; href: string; games: Re
         </div>
         <Link href={tabs[at].href}>See all</Link>
       </div>
-      <div key={at} id="shelf" role="tabpanel" aria-labelledby={`tab-${at}`} className="grid grid-3 page-fade">{tabs[at].games}</div>
+      <div key={at} id="shelf" role="tabpanel" aria-labelledby={`tab-${at}`} className="grid page-fade">{tabs[at].games}</div>
     </section>
   );
 }
