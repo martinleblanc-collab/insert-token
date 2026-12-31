@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ApproveForm } from "@/components/forms";
-import { requireUser } from "@/lib/auth";
+import { isStaff, requireUser } from "@/lib/auth";
 import { readAuthRequest, requestOrigin, returnTo } from "@/lib/oauth";
 import { SITE } from "@/lib/site";
 
@@ -18,7 +18,8 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
       <h1>Connect {r.app}?</h1>
       <p>You&apos;re signed in as <strong>{user.handle}</strong>. After you allow it, we send you back to <strong>{local ? "an app on this computer" : r.host}</strong>.</p>
       <div><p>It will be able to:</p><ul className="bullets"><li>publish games in your name</li><li>update games you&apos;ve published</li><li>see your games and their reviews</li></ul></div>
-      <p>It can&apos;t see your password, delete games or write reviews. {local ? "Only continue if you started this from an app on your own computer." : "Only continue if you started this yourself and recognize that address."}</p>
+      {isStaff(user) && <div className="note"><p><strong>You&apos;re {user.admin ? "an admin" : "a moderator"}, so it also gets your moderation tools.</strong> It can review games, ratings, skills and reports, hide games and remove reviews and comments{user.admin ? ". It can also feature, pick, edit and delete any game, write posts, manage moderators and close accounts" : ""}. Only connect an AI app you trust.</p></div>}
+      <p>It can&apos;t see your password or write reviews{isStaff(user) && user.admin ? "" : ", and it can't delete games"}. {local ? "Only continue if you started this from an app on your own computer." : "Only continue if you started this yourself and recognize that address."}</p>
       <ApproveForm request={Object.fromEntries(query)} cancel={returnTo(r, await requestOrigin(), { error: "access_denied" })} />
       <p className="muted">To disconnect later, remove {SITE.name} in the app. Changing your password here disconnects every app.</p>
     </div>

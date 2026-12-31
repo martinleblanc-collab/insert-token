@@ -1,80 +1,59 @@
 "use server";
-import { revalidatePath } from "next/cache";
-import { getUser, isStaff } from "@/lib/auth";
-import type { Held } from "@/lib/fair";
-import { getGame, refreshRating, updateGame } from "@/lib/games";
-import { notify } from "@/lib/notes";
-import { logDecision } from "@/lib/queue";
-import { updateDoc } from "@/lib/store";
+import { redirect } from "next/navigation";
+import { guard, ignore, member, refresh, type Action } from "@/lib/action-kit";
+import { getGame, updateGame } from "@/lib/games";
+import { text } from "@/lib/publish";
+import * as staff from "@/lib/staff";
 
-const refresh = () => revalidatePath("/", "layout");
-const staff = async () => { const user = await getUser(); return isStaff(user) ? user : null; };
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+/** For buttons without a form to show an error in. */
+const press = async (fn: () => Promise<unknown>) => { await fn().catch(ignore); refresh(); };
 
-/** Approves a new game, asks for changes, or turns it down. The last two need a reason, which the developer sees. */
 export async function reviewGame(_: { error?: string }, form: FormData): Promise<{ error?: string }> {
-  const user = await staff();
-  const game = await getGame(field(form, "slug"));
-  if (!user || !game?.review) return { error: "This game isn't waiting for review any more." };
-  if (game.maker === user.handle && !user.admin) return { error: "Someone else on the team has to review your own game." };
-  const to = field(form, "to"), note = field(form, "note").slice(0, 1000);
-  if (to !== "approve" && !note) return { error: "Tell the developer why. They see what you write here." };
-  const now = Date.now();
-  if (to === "approve") {
-    await updateGame(game.slug, ({ review: _done, ...g }) => ({ ...g, hidden: false, created: now, updated: now }));
-    await notify(game.maker, { kind: "approved", slug: game.slug });
-    if (game.from) await notify((await getGame(game.from))?.maker ?? "", { kind: "remix", slug: game.slug, by: game.maker });
-  } else if (to === "changes" || to === "reject") {
-    const state = to === "changes" ? "changes" : "rejected";
-    await updateGame(game.slug, (g) => ({ ...g, hidden: true, review: { state, note, at: now } }));
-    await notify(game.maker, { kind: state, slug: game.slug });
-  } else return {};
-  await logDecision({ by: user.handle, slug: game.slug, title: game.title, what: to === "approve" ? "approved" : to === "changes" ? "asked for changes to" : "turned down" });
-  refresh();
-  return {};
+  return guard(async () => {
+    const to = field(form, "to");
+    if (to !== "approve" && to !== "changes" && to !== "reject") return {};
+    await staff.reviewGame(await member(), field(form, "slug"), to, field(form, "note"));
+    refresh();
+    return {};
+  });
 }
-
 /** The developer is done with the changes. Saving the game does the same. */
 export async function resubmitGame(form: FormData) {
-  const user = await getUser();
+  const user = await member();
   const game = await getGame(field(form, "slug"));
-  if (!user || game?.maker !== user.handle || game.review?.state !== "changes") return;
+  if (game?.maker !== user.handle || game.review?.state !== "changes") return;
   await updateGame(game.slug, (g) => ({ ...g, review: { ...g.review!, state: "waiting", at: Date.now() } }));
   refresh();
 }
+export async function setHidden(form: FormData) { const user = await member(); await press(() => staff.hideGame(user, field(form, "slug"), field(form, "on") === "1")); }
+export async function setFeatured(form: FormData) { const user = await member(); await press(() => staff.featureGame(user, field(form, "slug"), field(form, "on") === "1")); }
+export async function approveReview(form: FormData) { const user = await member(); await press(() => staff.approveRating(user, field(form, "slug"), field(form, "handle"))); }
+export async function closeReport(form: FormData) { const user = await member(); await press(() => staff.closeReport(user, field(form, "id"))); }
+export async function decideSkill(form: FormData) { const user = await member(); await press(() => staff.decideSkill(user, field(form, "slug"), field(form, "on") === "1")); }
+export async function removePick(form: FormData) { const user = await member(); await press(() => staff.dropPick(user, field(form, "kind") === "month" ? "month" : "day", field(form, "when"))); }
+export async function deletePost(form: FormData) { const user = await member(); await press(() => staff.removePost(user, field(form, "kind"), field(form, "slug"))); }
+export async function removeModerator(form: FormData) { const user = await member(); await press(() => staff.removeModerator(user, field(form, "handle"))); }
 
-/** Hides a public game, or shows it again. */
-export async function setHidden(form: FormData) {
-  const user = await staff();
-  const game = await getGame(field(form, "slug"));
-  if (!user || !game || game.review) return;
-  const on = field(form, "on") === "1";
-  await updateGame(game.slug, (g) => ({ ...g, hidden: on }));
-  await logDecision({ by: user.handle, slug: game.slug, title: game.title, what: on ? "hid" : "showed" });
+export const closeAccount: Action = async (_, form) => guard(async () => {
+  await staff.closeAccount(await member(), field(form, "handle"));
   refresh();
-}
-
-/** Features a game on the front page, or stops. The developer hears about it the first time. */
-export async function setFeatured(form: FormData) {
-  const user = await getUser();
-  const game = await getGame(field(form, "slug"));
-  if (!user?.admin || !game) return;
-  const on = field(form, "on") === "1";
-  await updateGame(game.slug, (g) => ({ ...g, featured: on }));
-  if (on && !game.featured && !game.hidden) await notify(game.maker, { kind: "featured", slug: game.slug });
-  await logDecision({ by: user.handle, slug: game.slug, title: game.title, what: on ? "featured" : "stopped featuring" });
+  return { ok: "The account is closed." };
+});
+export const addModerator: Action = async (_, form) => guard(async () => {
+  const name = await staff.addModerator(await member(), text(form, "handle", 21, "Username"));
   refresh();
-}
-
-/** Lets a held rating count. */
-export async function approveReview(form: FormData) {
-  const user = await staff();
-  const slug = field(form, "slug"), handle = field(form, "handle");
-  const game = await getGame(slug);
-  if (!user || !game || handle === user.handle) return;
-  await updateDoc<Held[]>("held", (all) => (all ?? []).map((h) => (h.slug === slug && h.handle === handle ? { ...h, ok: true } : h)));
-  await refreshRating(slug);
-  await notify(game.maker, { kind: "review", slug, by: handle });
-  await logDecision({ by: user.handle, slug, title: game.title, what: `approved ${handle}'s rating of` });
+  return { ok: `${name} is now a moderator.` };
+});
+export const savePick: Action = async (_, form) => guard(async () => {
+  const kind = form.get("kind") === "month" ? "month" : "day";
+  const game = await staff.setPick(await member(), kind, field(form, "when"), field(form, "slug"), text(form, "note", 160));
   refresh();
-}
+  return { ok: `${game.title} is saved as game of the ${kind}.` };
+});
+export const savePost: Action = async (_, form) => guard(async () => {
+  const kind = form.get("kind") === "guide" ? "guide" : "blog";
+  const slug = await staff.writePost(await member(), { kind, title: text(form, "title", 100, "Title"), summary: text(form, "summary", 200, "Summary"), body: text(form, "body", 60000, "Text"), slug: field(form, "slug") || undefined });
+  refresh();
+  redirect(`/${kind === "guide" ? "guides" : "blog"}/${slug}`);
+});
