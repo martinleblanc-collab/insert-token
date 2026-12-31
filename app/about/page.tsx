@@ -15,7 +15,7 @@ export default function About() {
       <ul>
         <li><Link href="/games">Play games</Link> in your browser. You don&apos;t need an account.</li>
         <li>Rate and review games, and save the ones you want to come back to.</li>
-        <li><Link href="/submit">Publish your own game</Link> by pasting its code, or let your AI do it for you.</li>
+        <li><Link href="/submit">Publish your own game</Link> by pasting its code, or let your AI do it for you. A moderator looks at it before it&apos;s public.</li>
         <li>Remix a game when its developer allows it.</li>
         <li>Learn how to make one with <Link href="/guides">guides</Link> and <Link href="/skills">skills for your AI</Link>.</li>
       </ul>

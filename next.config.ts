@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   // The starter games are read from disk at request time, so they must ship with the functions.
-  outputFileTracingIncludes: { "/**": ["./games/*.html"] },
+  outputFileTracingIncludes: { "/**": ["./games/*.html"], "/games/*/opengraph-image*": ["./public/house/*/1.jpg", "./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"], "/opengraph-image*": ["./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"] },
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   // Every vercel.app address leads to the real one. /publish and /mcp stay, so snippets copied earlier still work.
   async redirects() {

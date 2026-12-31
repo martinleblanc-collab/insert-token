@@ -1,11 +1,12 @@
 // The pictures shown when someone shares a link. 1200 x 630.
 import "server-only";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { WORDMARK } from "@/components/logo";
-import { OG_FONT } from "./og-font";
 
 export const OG_SIZE = { width: 1200, height: 630 };
-const options = { ...OG_SIZE, fonts: [{ name: "Chakra Petch", data: OG_FONT, weight: 600 as const, style: "normal" as const }] };
+const options = async () => ({ ...OG_SIZE, fonts: [{ name: "Chakra Petch", data: await fs.readFile(path.join(process.cwd(), "node_modules/@expo-google-fonts/chakra-petch/600SemiBold/ChakraPetch_600SemiBold.ttf")), weight: 600 as const, style: "normal" as const }] });
 const Word = ({ width, color }: { width: number; color: string }) => <svg width={width} height={(width * 738) / 5482} viewBox="0 0 5482 738"><path fill={color} d={WORDMARK} /></svg>;
 
 type Block = [string, number, number, number, number];
@@ -19,7 +20,7 @@ const LEVEL: Block[] = [
 ];
 const TOKENS = [[3.5, 12], [9, 9.5], [14, 8.5], [17, 12]];
 
-export const siteImage = (line: string) => new ImageResponse(
+export const siteImage = async (line: string) => new ImageResponse(
   <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#6d40f6", color: "#fcfaff", fontFamily: "Chakra Petch" }}>
     <svg width={1200} height={630} viewBox="0 .25 30 15.75" style={{ position: "absolute", left: 0, top: 0 }}>
       {LEVEL.map(([c, x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} fill={c} />)}
@@ -29,9 +30,9 @@ export const siteImage = (line: string) => new ImageResponse(
       <Word width={1056} color="#fcfaff" />
       <div style={{ fontSize: 46, lineHeight: 1.2 }}>{line}</div>
     </div>
-  </div>, options);
+  </div>, await options());
 
-export const gameImage = (game: { title: string; tagline: string; maker: string; genre: string }, picture: string) => new ImageResponse(
+export const gameImage = async (game: { title: string; tagline: string; maker: string; genre: string }, picture: string) => new ImageResponse(
   <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#0e022c", color: "#fcfaff", fontFamily: "Chakra Petch" }}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={picture} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover", objectPosition: "50% 30%" }} />
@@ -46,4 +47,4 @@ export const gameImage = (game: { title: string; tagline: string; maker: string;
         <div style={{ display: "flex", background: "#f9e600", color: "#0e022c", fontSize: 26, padding: "8px 20px" }}>Play it free</div>
       </div>
     </div>
-  </div>, options);
+  </div>, await options());

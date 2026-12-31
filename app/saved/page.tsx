@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Grid } from "@/components/bits";
+import { Recent } from "@/components/recent";
 import { requireUser } from "@/lib/auth";
 import { publicGames } from "@/lib/games";
 
@@ -15,6 +16,7 @@ export default async function Saved() {
       {games.length ? <Grid games={games} /> : (
         <div className="empty"><h2>Nothing saved yet</h2><p>Choose the bookmark on a game to save it here. Only you can see this list.</p><div className="row"><Link className="btn" href="/games">Browse games</Link></div></div>
       )}
+      <Recent max={8} />
     </div>
   );
 }
