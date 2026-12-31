@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import type { User } from "@/lib/auth";
 import { makerStats, publicGames } from "@/lib/games";
+import { isUnclaimed } from "@/lib/site";
 import { getDoc } from "@/lib/store";
 
 export const metadata = pageMeta({ title: "Makers", description: "Meet the people making games with AI, and find someone to build with.", path: "/makers" });
@@ -11,7 +12,7 @@ const PER_PAGE = 24;
 export default async function Makers({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const { q: raw, page: p } = await searchParams;
   const q = String(raw ?? "").slice(0, 40).toLowerCase().trim();
-  const games = (await publicGames()).filter((g) => g.maker !== "house");
+  const games = (await publicGames()).filter((g) => g.maker !== "house" && !isUnclaimed(g.maker));
   const all = [...Map.groupBy(games, (g) => g.maker)]
     .map(([handle, list]) => ({ handle, name: list[0].makerName, list, ...makerStats(list) }))
     .filter((m) => !q || `${m.handle} ${m.name}`.toLowerCase().includes(q))
