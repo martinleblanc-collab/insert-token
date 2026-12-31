@@ -77,7 +77,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             <Stats game={game} link />
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>
-            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Edit</Link>}</div>
+            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update or edit</Link>}</div>
           </div>
         </div>
       </div>
