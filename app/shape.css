@@ -3,7 +3,7 @@
    Anything with an outline is drawn in two layers, because a border can't follow a cut corner. */
 :root { --round: .125rem; --round-sm: .125rem; --round-image: 0; --pill: .125rem; --dot: .125rem; }
 .btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
-.agent, .agent .chat p, .snippet, .choices li, .mega-tip, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .tags > *, .articles li, .picks-list li, .makers li, .threads li, .shots img, .foot, input[type=file]::file-selector-button {
+.agent, .agent .chat p, .snippet, .choices li, .mega-tip, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .tags > *, .award-tag, .articles li, .picks-list li, .makers li, .threads li, .shots img, .foot, input[type=file]::file-selector-button {
   --cut: .5rem; --cut-b: var(--cut);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut-b) 100%, 0 calc(100% - var(--cut-b)));
 }
@@ -34,7 +34,7 @@
 /* ---------- Small controls ---------- */
 .tabs { --cut: .625rem; background: var(--surface-2); } .tabs button, .mega-top, .top .account, .search-box button { --cut: .375rem; } .tabs button:hover { background: var(--edge); } .tabs [aria-checked=true], .tabs [aria-checked=true]:hover { background: var(--bg); box-shadow: none; }
 :is(.tabs button, .mega-top, .top .account, .gallery-go, .gallery-row button, .search-box button):focus-visible { outline-offset: -2px; } .search-box button:focus-visible, .gallery-go:focus-visible { outline-color: var(--bg); }
-.gallery-row button { --cut: .5rem; --cut-b: 0rem; } .gallery-row button { position: relative; } .gallery-row [aria-pressed=true] { box-shadow: none; } .gallery-row [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--ink); }
+.gallery-row button { --cut: .5rem; --cut-b: 0rem; } .gallery-row button { position: relative; } .gallery-row [aria-pressed=true] { box-shadow: none; } .gallery-row [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px light-dark(#2d2d2a, #ecece8); color-scheme: light dark; } [data-theme=light] .gallery-row [aria-pressed=true]::after { color-scheme: light; } [data-theme=dark] .gallery-row [aria-pressed=true]::after { color-scheme: dark; }
 
 /* ---------- Images, cards and panels ---------- */
 .cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
@@ -46,7 +46,7 @@
 .agent .chat p, .agent .chat .mine p { border-radius: 0; --cut: 0rem; --cut-b: .625rem; } .agent .chat .mine p { --cut: .625rem; --cut-b: 0rem; }
 
 /* ---------- Labels: a tab on an image leans into it, a tab under a line hangs from it ---------- */
-.tags > * { --cut: .5rem; --cut-b: 0rem; padding-right: .875rem; }
+.tags > *, .award-tag { --cut: .5rem; --cut-b: 0rem; padding-right: .875rem; }
 .head h2, :is(.page, .game-main) > section:not(.panel) > h2:first-child, .shelf-tabs [aria-selected=true] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - .5rem), calc(100% - .5rem) 100%, 0 100%); }
 
 /* ---------- Footer ---------- */
@@ -55,3 +55,9 @@
 /* ---------- Exceptions ---------- */
 input[type=file]::file-selector-button { border: 0; background: var(--surface-2); } input[type=file]::file-selector-button:hover { background: var(--edge); }
 :is(.page, .game-main) > section.snippet:not(.panel):has(> h2:first-child) { border-top: 0; }
+/* A label overlaps what it sits on or hangs from, so no hairline shows between them on any screen. */
+.tags { position: relative; z-index: 1; margin-bottom: -2px; } .head h2, :is(.page, .game-main) > section:not(.panel):not(.snippet) > h2:first-child, .shelf-tabs { margin-top: -1px; } .shelf-tabs button:not([aria-selected=true]) { margin-top: 1px; }
+/* The footer stays at the bottom when a page is short. */
+body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex: 1 0 auto; width: 100%; } .foot { width: 100%; }
+/* Inside a panel a heading is plain text. A black tab next to a black button reads as a second button. */
+:is(.page, .game-main) > section.snippet:not(.panel) > h2:first-child { width: auto; margin: 0; padding: 0; background: none; color: inherit; clip-path: none; font: 600 1.25rem/1.3 var(--display); letter-spacing: -.01em; text-transform: none; }

@@ -1,10 +1,11 @@
 /* Insert Token design system. Rules are in DESIGN.md. Every part is shown at /design.
    Pages use only these tokens: no loose colors, sizes or spacing further down. */
 :root {
-  /* Color. Never pure white or pure black. */
-  --bg: #fcfcfb; --ink: #1a1a19; --ink-hover: #3b3b39; --soft: #686865;
-  --surface: #f4f4f2; --surface-2: #e9e9e6; --line: #e3e3e0; --edge: #cfcfcb; --field: #92928e;
-  --bad: #b3261e; --bad-hover: #8f1d17; --bad-bg: #fbeceb; --good-bg: #eaf4ec;
+  /* Color, as light and dark. Never pure white or pure black. A part that stays the same in both sets its own color-scheme. */
+  color-scheme: light dark;
+  --bg: light-dark(#fcfcfb, #161615); --ink: light-dark(#2d2d2a, #ecece8); --ink-hover: light-dark(#494944, #cdcdc8); --soft: light-dark(#686865, #a3a39d);
+  --surface: light-dark(#f5f5f3, #1f1f1e); --surface-2: light-dark(#ececea, #2a2a28); --line: light-dark(#e6e6e3, #2e2e2c); --edge: light-dark(#d8d8d4, #3f3f3c); --field: light-dark(#92928e, #75756f);
+  --bad: light-dark(#b3261e, #f08a80); --bad-hover: light-dark(#8f1d17, #f5a79f); --bad-bg: light-dark(#fbeceb, #3a2220); --good-bg: light-dark(#eaf4ec, #1f3226);
 
   /* Type. Four sizes, two weights. */
   --font: "Inter Variable", system-ui, sans-serif; --mono: ui-monospace, Menlo, Consolas, monospace;
@@ -21,6 +22,8 @@
   --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 1.8 3.1 6.7 7.3.9-5.4 5 1.4 7.2L12 18l-6.4 3.6L7 14.4l-5.4-5 7.3-.9z'/%3E%3C/svg%3E");
 }
 @media (max-width: 40rem) { :root { --s6: 2.5rem; --s7: 3.5rem; --s8: 5.5rem; } }
+
+[data-theme=light] { color-scheme: light; } [data-theme=dark] { color-scheme: dark; }
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
@@ -73,7 +76,7 @@ table { border-collapse: collapse; width: 100%; } th, td { text-align: left; pad
 
 /* ---------- Fields ---------- */
 input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select, textarea { width: 100%; min-height: 2.875rem; padding: .625rem .875rem; border: 1px solid var(--field); border-radius: var(--round-sm); background: var(--bg); }
-select { appearance: none; padding-right: 2.5rem; text-overflow: ellipsis; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231a1a19' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right .875rem center / 1rem no-repeat; }
+select { appearance: none; padding-right: 2.5rem; text-overflow: ellipsis; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23878782' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right .875rem center / 1rem no-repeat; }
 textarea { display: block; resize: vertical; line-height: 1.55; }
 input::placeholder, textarea::placeholder { color: var(--soft); opacity: 1; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 1px solid var(--ink); outline-offset: 0; border-color: var(--ink); }

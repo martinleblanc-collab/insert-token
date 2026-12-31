@@ -40,7 +40,8 @@ export default function Rules() {
       <ul>
         <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, reports and notifications, and how often each game is played. We don&apos;t ask for your email.</li>
         <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
-        <li><strong>Cookies:</strong> one, to keep you signed in. There are no ads or trackers on this site.</li>
+        <li><strong>Cookies:</strong> one to keep you signed in, and one to remember light or dark if you choose. There are no ads on this site.</li>
+        <li><strong>Visitor numbers:</strong> we count page views with Vercel Web Analytics. It uses no cookies and doesn&apos;t follow you to other sites.</li>
         <li><strong>In your browser:</strong> game saves stay on your device.</li>
         <li><strong>Network addresses:</strong> we keep a scrambled code based on yours for about a day, to stop spam. Our host, Vercel, also processes addresses to deliver the site.</li>
         <li><strong>Games from makers:</strong> a game may load files from other services, such as code libraries. Those services see your network address, as with any website.</li>

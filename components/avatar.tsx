@@ -1,4 +1,4 @@
-const COLORS = ["#dcdef2", "#f3d9dd", "#dfe0d3", "#d9dfee", "#f4e5d6", "#e9e9e6"];
+const COLORS = ["#dcd9fd", "#cfe8f7", "#c9eee9", "#f8ddd1", "#ffd2d5", "#fff6b8"];
 
 export function Avatar({ user, size = 40 }: { user: { handle: string; name: string; avatar?: number }; size?: number }) {
   const style = { width: size, height: size };

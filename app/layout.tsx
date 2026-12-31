@@ -1,5 +1,6 @@
 import "@fontsource-variable/inter/wght.css";
-import "@fontsource-variable/unbounded/wght.css";
+import "@fontsource/chakra-petch/latin-600.css";
+import "@fontsource/chakra-petch/latin-ext-600.css";
 import "@fontsource-variable/kode-mono/wght.css";
 import "./globals.css";
 import "./community.css";
@@ -8,11 +9,14 @@ import "./shape.css";
 import "./motion.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
+import { cookies } from "next/headers";
 import { Bell, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users } from "@phosphor-icons/react/dist/ssr";
-import { Coin } from "@/components/coin";
+import { Logo } from "@/components/logo";
 import { GameCard } from "@/components/bits";
 import { GenreIcon } from "@/components/icons";
 import { Mega, PageFade, type Menu } from "@/components/mega";
+import { ThemeToggle } from "@/components/theme";
 import { getUser, isStaff } from "@/lib/auth";
 import { publicGames } from "@/lib/games";
 import { unreadCount } from "@/lib/messages";
@@ -27,7 +31,13 @@ export const metadata: Metadata = {
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#fcfcfb" };
+/** What the visitor chose, or undefined to follow their device. */
+const getTheme = async () => { const v = (await cookies()).get("theme")?.value; return v === "light" || v === "dark" ? v : undefined; };
+const LIGHT = "#fcfcfb", DARK = "#161615";
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme();
+  return { themeColor: theme ? (theme === "dark" ? DARK : LIGHT) : [{ media: "(prefers-color-scheme: light)", color: LIGHT }, { media: "(prefers-color-scheme: dark)", color: DARK }] };
+}
 
 /** The menus. A broken game list must never take the whole site down, so the featured game can be missing. */
 async function menus(): Promise<Menu[]> {
@@ -65,14 +75,15 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const user = await getUser();
   const [unread, fresh] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle)]) : [0, 0];
   return (
-    <html lang="en">
+    <html lang="en" data-theme={await getTheme()} suppressHydrationWarning>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header className="top">
           <div className="wrap top-in">
-            <Link className="logo" href="/"><Coin />{SITE.name}</Link>
-            <Mega menus={await menus()} unread={user ? unread : null} account={<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>} />
+            <Link className="logo" href="/"><Logo /></Link>
+            <Mega menus={await menus()} unread={user ? unread : null} account={<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>} theme={<ThemeToggle />} />
             <div className="top-user">
+              <ThemeToggle />
               <Link className="account" href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>
               {user && <Link className="bell" href="/notifications" aria-label={fresh ? `Notifications, ${fresh} new` : "Notifications"}><Bell weight="fill" aria-hidden />{fresh > 0 && <span className="badge" aria-hidden="true">{fresh > 9 ? "9+" : fresh}</span>}</Link>}
               <Link className="btn btn-sm" href="/submit">Submit a game</Link>
@@ -82,7 +93,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <main id="main"><PageFade>{children}</PageFade></main>
         <footer className="foot">
           <div className="wrap">
-            <div className="foot-top"><Link className="foot-logo" href="/"><Coin size={84} /><span>{SITE.name}</span></Link><p>{SITE.tagline}. Free to play and free to publish.</p><Link className="btn btn-lg" href="/submit">Submit a game</Link></div>
+            <div className="foot-top"><Link className="foot-logo" href="/"><Logo /></Link><p>{SITE.tagline}. Free to play and free to publish.</p><Link className="btn btn-lg" href="/submit">Submit a game</Link></div>
             <nav aria-label="Footer">
               {FOOT.map((g) => <div key={g.title}><h2>{g.title}</h2><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}
               <div><h2>Account</h2><ul>{user ? <>
@@ -93,6 +104,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             </nav>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ type Item = { href: string; label: string; text?: string; icon?: ReactNode };
 export type Menu = { label: string; groups: { title: string; items: Item[]; chips?: boolean }[]; feature?: ReactNode };
 
 /** The main navigation. On a computer the menus share one panel that glides between them. On a phone they stack in one sheet. */
-export function Mega({ menus, unread, account }: { menus: Menu[]; unread: number | null; account: ReactNode }) {
+export function Mega({ menus, unread, account, theme }: { menus: Menu[]; unread: number | null; account: ReactNode; theme: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState<number | null>(null);
   const [height, setHeight] = useState(0);
@@ -77,7 +77,7 @@ export function Mega({ menus, unread, account }: { menus: Menu[]; unread: number
             </div>
           );
         })}
-        <div className="wrap mega-account" onClick={() => setOpen(null)}>{unread !== null && <Link href="/messages">Messages{unread > 0 && ` (${unread} new)`}</Link>}{account}</div>
+        <div className="wrap mega-account" onClick={() => setOpen(null)}>{unread !== null && <Link href="/messages">Messages{unread > 0 && ` (${unread} new)`}</Link>}{account}{theme}</div>
       </div>
     </div>
   );

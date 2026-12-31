@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowSquareOut, ChatCircle, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
+import { ArrowSquareOut, ChatCircle, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
 import { average, wasUpdated, type Game } from "@/lib/games";
 import { ago, hostOf, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
@@ -38,11 +38,18 @@ export function Freshness({ game }: { game: Game }) {
 /** Marks everything written by the person who made the game. */
 export const Developer = () => <span className="badge badge-dev">Developer</span>;
 
+/** Game of the day or month: on the picture of a card, and above the title on the game page. */
+export function Award({ label, href, note }: { label: string; href?: string; note?: string }) {
+  const name = `award-tag${label.includes("month") ? " is-month" : ""}`;
+  const inside = <><Medal weight="fill" aria-hidden />{label}</>;
+  return href ? <Link className={name} href={href} title={note}>{inside}</Link> : <span className={name}>{inside}</span>;
+}
+
 export function GameCard({ game, label }: { game: Game; label?: string }) {
   return (
     <article className="card">
-      <p className="tags"><span><GenreIcon genre={game.genre} />{game.genre}</span>{label && <span className={label.endsWith("month") ? "tag-month" : "tag-pick"}>{label}</span>}</p>
-      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}</div>
+      <p className="tags"><span><GenreIcon genre={game.genre} />{game.genre}</span></p>
+      <div className="card-top"><Cover game={game} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}</div>
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
       {game.kind === "link" && <p className="card-away"><ArrowSquareOut weight="bold" aria-hidden /><span><span className="wide">Plays on </span>{hostOf(game.url)}</span></p>}
