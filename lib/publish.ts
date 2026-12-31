@@ -170,8 +170,15 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
 
 /** Changes only what was sent. Names match the publish_game tool. */
 export async function patchGame(user: User, slug: string, sent: Record<string, string | undefined>, upload?: File) {
-  const g = await ownGame(slug, user);
+  const g = { ...(await ownGame(slug, user)) };
   if ((upload || sent.html) && g.kind !== "hosted") throw new UserError("This game is hosted elsewhere, so update it there.");
+  // An address for a game that was uploaded means it should open there instead. The copy is kept.
+  if (sent.url && g.kind === "hosted") {
+    if (upload || sent.html) throw new UserError("Send either the game file or url, not both.");
+    const url = link(sent.url.trim());
+    await updateGame(slug, (x) => ({ ...x, kind: "link", url, updated: Date.now() }));
+    g.kind = "link"; g.url = url;
+  }
   const yes = (v: string | undefined, now?: boolean) => (v === undefined ? !!now : /^(yes|true|on|1)$/i.test(v));
   const form = new FormData();
   const set = { slug, title: sent.title ?? g.title, tagline: sent.tagline ?? g.tagline, genre: sent.genre ?? g.genre, tool: sent.made_with ?? g.tool, model: sent.model ?? g.model ?? "",

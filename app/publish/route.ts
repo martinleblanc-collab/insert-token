@@ -23,10 +23,13 @@ export async function POST(req: Request) {
     form.set("from", get("remix_of"));
     if (yes("works_on_phones")) form.set("touch", "on");
     if (yes("owns_rights")) form.set("rights", "on");
-    form.set("source", "file");
-    const file = sent.get("file");
-    if (!(file instanceof File) || !file.size) return reply(400, { error: "The game file is missing. Send it as file, either one .html file or a .zip with index.html at the top." });
-    form.set("file", file);
+    const file = sent.get("file"), url = get("url").trim();
+    const upload = file instanceof File && file.size > 0;
+    if (upload && url) return reply(400, { error: "Send either file or url, not both. Use url if the game is already online or needs its own server." });
+    if (!upload && !url) return reply(400, { error: "The game is missing. Send url if it's already online or needs its own server. Otherwise send file, either one .html file or a .zip with index.html at the top." });
+    form.set("source", upload ? "file" : "link");
+    if (upload) form.set("file", file);
+    else form.set("url", url);
     const run = async (user: User) => { const slug = await publishGame(user, form); return { slug, media: newTicket(user, slug) }; };
     const { slug, media } = await (isAgentKey(code) ? readAgentKey(code).then(run) : withTicket(code, run));
     return reply(201, { submitted: true, ...statusOf((await getGame(slug))!), about_review: REVIEW_NOTE, slug, page: `${origin}/games/${slug}`, next: "Now send the cover, screenshots and gameplay video.", media: mediaHelp(origin, media) });
