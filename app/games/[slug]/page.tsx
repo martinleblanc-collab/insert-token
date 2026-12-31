@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteComment, deleteReview } from "@/app/actions";
-import { Developer, GameCard, Stars, Stats } from "@/components/bits";
+import { Award, Developer, GameCard, Stars, Stats } from "@/components/bits";
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
 import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
@@ -67,10 +67,11 @@ export default async function GamePage({ params, searchParams }: Props) {
           {published && owner && !game.hidden && <p className="note note-good">Your game is live. Share this page and ask someone to play it.</p>}
           {game.hidden && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
           <div className="hero-media">
-            <p className="tags"><Link href={`/games?genre=${encodeURIComponent(game.genre)}`}><GenreIcon genre={game.genre} />{game.genre}</Link>{awards.map((a) => <Link key={a.label} className={a.label.includes("month") ? "tag-month" : "tag-pick"} href="/picks" title={a.note}>{a.label}</Link>)}</p>
+            <p className="tags"><Link href={`/games?genre=${encodeURIComponent(game.genre)}`}><GenreIcon genre={game.genre} />{game.genre}</Link></p>
             <Gallery slug={slug} title={game.title} cover={<Cover game={game} big />} shots={game.shots ?? []} clip={game.clip} video={game.video} />
           </div>
           <div className="hero-text">
+            {awards.map((a) => <Award key={a.label} label={a.label} href="/picks" note={a.note} />)}
             <h1>{game.title}</h1>
             <p className="lead">{game.tagline}</p>
             <Stats game={game} link />

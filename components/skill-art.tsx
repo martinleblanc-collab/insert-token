@@ -1,8 +1,8 @@
 // Small pixel pictures that show what each skill is about. Every picture is 32 by 18 pixels:
 // the first letter is the background, then one "color x,y,width,height" per block.
 const COLOR: Record<string, string> = {
-  k: "#2d2d2a", w: "#fcfcfb", s: "#9cc7f5", n: "#221d4a", g: "#4fa36c", d: "#2c6e47", b: "#8a5a2b", y: "#ffcf56", o: "#eb8f3a",
-  r: "#cb6d7c", i: "#5258b5", l: "#5c6aa0", a: "#acad96", e: "#c9c9c3", c: "#6fd3d6", p: "#f0f1f9", m: "#7d5bd0", h: "#494944",
+  k: "#2d2d2a", w: "#fcfcfb", s: "#7ebce6", n: "#28244f", g: "#3ba99c", d: "#21897e", b: "#bb999c", y: "#ffe74c", o: "#e88d67",
+  r: "#ff5964", i: "#8980f5", l: "#7b8cde", a: "#69d1c5", e: "#c9c9c3", c: "#69d1c5", p: "#f0effe", m: "#8980f5", h: "#494944",
 };
 const guy = (x: number, y: number, c = "r") => `${c}${x},${y},3,2 y${x},${y - 2},3,2 k${x + 2},${y - 1},1,1 k${x},${y + 2},1,1 k${x + 2},${y + 2},1,1`;
 const ART: Record<string, string> = {
