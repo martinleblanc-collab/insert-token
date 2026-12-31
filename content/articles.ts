@@ -56,6 +56,73 @@ Hand it over without explaining anything, and watch them play. If they ask what 
 [Submit it here](/submit). Paste the code, upload the file, and include your first prompt so the next person can learn from it.`,
   },
   {
+    kind: "guide", slug: "3d-racing-game", title: "How we made a 3D racing game with AI", builtIn: true, author: "Martin LeBlanc", date: Date.UTC(2026, 11, 31), next: ["prompts-that-work", "get-ready-to-upload"],
+    summary: "What I asked for, what went wrong, and prompts you can reuse.",
+    body: `Jet Stream 3000 is an anti-gravity racer that runs in the browser. I described it and Claude wrote the code. It took 83 published versions, and most of the improvements came from playing it and saying what felt wrong. The prompts below are tidied-up versions of how we worked, ready to copy.
+
+## 1. Get something you can drive
+
+Start with one track, one vehicle and no menus. If steering isn’t fun on a plain road, a better sky won’t save it.
+
+\`\`\`
+Make an anti-gravity racing game in three.js that runs in the browser.
+One track, one craft, keyboard controls. I steer, use turbo and brake.
+No menus yet. It should feel very fast but always readable.
+\`\`\`
+
+Publish it straight away and play that version. Every change after this gets tested by playing, not by reading code.
+
+## 2. Say what you feel, not what to code
+
+My best feedback was short and often came with a screenshot. You don’t have to know the cause.
+
+- **“I don’t feel there’s a need to brake on any tracks.”** The craft gripped perfectly at any speed. Now it slides wide if you go in too fast.
+- **“The intro movement when starting a race still jumps.”** The camera made hidden cuts. It became one unbroken flight past every craft on the grid.
+- **“Maybe right hand steers and left has all weapons?”** Each weapon got its own key, with presets for right- and left-handed players.
+- **“It’s very visible it’s a sprite.”** The big explosion had a dark edge. Smoke, sparks and a cleaner picture now hide it.
+
+## 3. Ask for the concept before the pictures
+
+A picture of a dull idea is still a dull idea. For every new track I asked for the concept first and the visuals second:
+
+\`\`\`
+Give me five ideas for a new track. For each one: the place, the one thing
+you only find on this track, and the moment players will talk about.
+Don't make any pictures yet. I'll pick one.
+\`\`\`
+
+The ice track has a missing piece of road you must jump. The waterfall track drops straight down a cliff. The city turns upside down and dives under the harbour.
+
+## 4. Send references when words fail
+
+“Make it more realistic” can mean anything. For the desert canyon I sent three photos and asked for the same calm, less saturated colours. If you can’t describe it, find a picture of it and say which part you want.
+
+## 5. Make the art, sound and voices the same way
+
+The models, textures, pictures, film clips, commentator and many of the sound effects were generated with Magnific, and Claude put them into the game. Two rules kept it together:
+
+- **Limit the colours.** The race display is only blue, turquoise and purple. Red means danger, so you notice it.
+- **Remove what looks generated.** Flat cut-outs, dark edges and empty-looking copies give it away. Ask for them to be found and fixed.
+
+## 6. Let the AI test it
+
+This saved the most time. Claude ran whole races without graphics after each big change, and compared different ways of driving with numbers.
+
+\`\`\`
+Run 12 full races without graphics, three difficulty levels on each track.
+Tell me if anyone gets stuck, who wins and by how much.
+Then compare driving flat out with braking for bends. Which is faster?
+\`\`\`
+
+When I said braking felt pointless, that test proved it. The same test showed when it was fixed.
+
+## What I’d do differently
+
+- **Polish later.** I tuned colours on parts that were later rebuilt.
+- **Decide the keys early.** I changed them several times, and players have to learn them again each time.
+- **Watch the size from day one.** The full game is over 100 MB. Fitting it into 4 MB for Insert Token meant smaller models, fewer sounds and three tracks out of four.`,
+  },
+  {
     kind: "guide", slug: "prompts-that-work", title: "Write prompts that produce playable games", builtIn: true, author: A, date: D,
     summary: "What to put in the first prompt, and what to say when the result is nearly right.",
     body: `Most disappointing results come from leaving out something the AI then had to guess. Five parts cover nearly everything.

@@ -14,6 +14,8 @@ export type Post = {
   date: number;
   /** Set for articles that ship with the code. They can't be edited in the admin page. */
   builtIn?: boolean;
+  /** Slugs to suggest at the end. Without it, the posts that follow. */
+  next?: string[];
 };
 
 /** Posts written in the admin page, followed by the articles in content/articles.ts. */
