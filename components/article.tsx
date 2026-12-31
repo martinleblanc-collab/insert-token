@@ -16,7 +16,7 @@ export async function Article({ kind, slug }: { kind: Post["kind"]; slug: string
   if (at < 0) notFound();
   const post = posts[at];
   const base = kind === "guide" ? "/guides" : "/blog";
-  const next = [...posts.slice(at + 1), ...posts.slice(0, at)].slice(0, 2);
+  const next = post.next ? post.next.flatMap((s) => posts.find((p) => p.slug === s) ?? []) : [...posts.slice(at + 1), ...posts.slice(0, at)].slice(0, 2);
   const mins = minutes(post.body);
   return (
     <div className="wrap page article">
