@@ -4,7 +4,7 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { same, sign, type User } from "./auth";
+import { isStaff, same, sign, type User } from "./auth";
 import { getDoc, updateDoc, UserError } from "./store";
 
 const MINUTE = 60_000, DAY = 86_400_000;
@@ -73,11 +73,12 @@ const idHash = (client: string) => createHash("sha256").update(client).digest("b
 export const approve = (r: AuthRequest, user: User, origin: string) =>
   returnTo(r, origin, {
     code: seal("code", {
-      id: randomUUID(), h: user.handle, s: user.session, c: idHash(r.client_id), r: r.redirect_uri, p: r.code_challenge, aud: origin, exp: Date.now() + 5 * MINUTE,
+      id: randomUUID(), h: user.handle, s: user.session, c: idHash(r.client_id), r: r.redirect_uri, p: r.code_challenge, ...(isStaff(user) ? { m: 1 as const } : {}), aud: origin, exp: Date.now() + 5 * MINUTE,
     }),
   });
 
-type Grant = { id: string; h: string; s: number; c: string; aud: string; r?: string; p?: string };
+/** `m` is set when a moderator or admin was told on the approval page that the app gets their tools too. */
+type Grant = { m?: 1; id: string; h: string; s: number; c: string; aud: string; r?: string; p?: string };
 const liveUser = async (g: Grant) => {
   const u = await getDoc<User>(`users/${g.h}`);
   return u && !u.banned && u.session === g.s ? u : null;
@@ -103,7 +104,7 @@ export async function exchange(form: URLSearchParams, origin: string) {
   else return { error: "unsupported_grant_type" };
   if (!grant || grant.aud !== origin || grant.c !== idHash(form.get("client_id") ?? "") || !(await liveUser(grant))) return { error: "invalid_grant" };
   if (!(await useOnce(grant.id, type === "refresh_token" ? 90 : 1))) return { error: "invalid_grant" };
-  const base = { h: grant.h, s: grant.s, c: grant.c, aud: origin };
+  const base = { h: grant.h, s: grant.s, c: grant.c, ...(grant.m ? { m: grant.m } : {}), aud: origin };
   return {
     access_token: seal("access", { ...base, id: randomUUID(), exp: Date.now() + ACCESS_SECONDS * 1000 }),
     token_type: "Bearer", expires_in: ACCESS_SECONDS, scope: "games",
@@ -113,7 +114,8 @@ export async function exchange(form: URLSearchParams, origin: string) {
 export async function userFromToken(header: string | null, origin: string) {
   const token = /^Bearer (.+)$/i.exec(header ?? "")?.[1];
   const grant = token ? open<Grant>("access", token) : null;
-  return grant && grant.aud === origin ? liveUser(grant) : null;
+  const user = grant && grant.aud === origin ? await liveUser(grant) : null;
+  return user && { user, staff: !!grant?.m && isStaff(user) };
 }
 
 export const OPEN = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id" };
