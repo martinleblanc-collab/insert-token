@@ -6,7 +6,9 @@ import { GENRES, SITE, TOOLS } from "@/lib/site";
 
 const snippet = (origin: string, code: string, from?: { slug: string; title: string }) => `Publish the game we made on ${SITE.name} (${origin}), a site for games made with AI.
 
-1. Get the game ready as one HTML file that runs on its own, or a zip with index.html at the top. No build step, 4 MB at most. It runs in a sandboxed iframe: localStorage works, but cookies, IndexedDB and pop-ups don't.
+1. First decide how it goes in:
+   - Is the game already online on its own site, or does it need its own server, such as for accounts, shared leaderboards or multiplayer? Then don't upload it. It goes in as a link, and the Play button opens that site.
+   - Otherwise, get the game ready as one HTML file that runs on its own, or a zip with index.html at the top. No build step, 4 MB at most. It runs in a sandboxed iframe: localStorage works, but cookies, IndexedDB and pop-ups don't.
 2. Make the images and video for the game page. Run the game in a browser, play it and capture real gameplay, not the menu:
    - a 16:9 cover, 1280x720 or larger
    - 4 to 6 screenshots in the same size, each showing something different
@@ -28,6 +30,8 @@ curl -sS -X POST ${origin}/publish \\
   --form-string "works_on_phones=YES ONLY IF IT HAS TOUCH CONTROLS, OTHERWISE NO" \\
   --form-string "allow_remixes=MY ANSWER, YES OR NO" \\${from ? `\n  --form-string "remix_of=${from.slug}" \\` : ""}
   --form-string "owns_rights=yes"
+
+For a link, leave out the file line and send this instead: --form-string "url=https://..."
 
 Genres: ${GENRES.join(", ")}
 Apps: ${TOOLS.join(", ")}
