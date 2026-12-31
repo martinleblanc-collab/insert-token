@@ -123,6 +123,94 @@ When I said braking felt pointless, that test proved it. The same test showed wh
 - **Watch the size from day one.** The full game is over 100 MB. Fitting it into 4 MB for Insert Token meant smaller models, fewer sounds and three tracks out of four.`,
   },
   {
+    kind: "guide", slug: "the-second-landing", title: "How The Second Landing was made", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["your-first-game", "prompts-that-work"],
+    summary: "A 3D real-time strategy game grown over six weeks of daily changes with AI: the working loop, the tools, and the habits that kept a big game from falling apart.",
+    body: `- **6 weeks:** 4 November to 16 December
+- **815 changes** on 39 days
+- **16,000 lines** of game code
+- **577** 3D model files
+- **298** automatic checks
+
+The Second Landing is a base-building strategy game: harvest biomass, build an army and break the Charter, an AI opponent. Nobody wrote its code by hand. The maker played, described what they saw, and Claude Code made the changes. The [first-game guide](/guides/your-first-game) still applies: one change at a time, play before you ask. What changes in a big game is that you need habits that stop it from breaking as it grows.
+
+## 1. Start from something that runs
+
+The game moved into its own project from an earlier prototype that already played. Day one went on what every later day depends on: menus, the camera, hosting, accounts, and a loading screen that says what it's loading. It also removed every name and reference borrowed from a famous film series, so the game's world is its own.
+
+Fifteen changes landed that first day, and none of them added a unit. A game you can open, save and share every day is worth more than a feature list.
+
+## 2. Play, then say exactly what you saw
+
+Almost every change began as a note written while playing, often with a screenshot. The notes describe the screen, not the code:
+
+> The way the flame trooper goes left and right looks like he's able to move the full frame back and forth. It's basically particles shooting out, so if he turns, only the newly emitted ones should be affected.
+
+That note says what's wrong and what right looks like. The fix took one change. A note like "the flamethrower looks weird" would have needed three tries.
+
+\`\`\`
+[Screenshot attached]
+What I see: [the problem, in one or two sentences].
+What it should look like: [the result you want].
+Change nothing else.
+\`\`\`
+
+## 3. Keep two versions: live and next
+
+Adding ?debug=1 to the address opens "the next version" of the game. Every new feature goes in there first, behind its own switch, and players never see it. When the maker has played it and likes it, they say "move to live" and it becomes the normal game. 86 features have gone through a switch like that.
+
+This made it safe to try bold things, like a new enemy AI or an air strike, without breaking the game for everyone playing that day.
+
+\`\`\`
+Add [feature] only when the URL has ?debug=1, behind its own switch.
+The normal game must not change at all.
+When I say "move it to live", remove the switch.
+\`\`\`
+
+## 4. Make art in one style, and fix the palette
+
+The 3D models, icons and the Advisor's voice lines came from Magnific. 3D models were generated, then cut down to about 8,000 triangles so a battle stays smooth in a browser.
+
+The lesson came the hard way. Generators invent new colours on every run, so the first repainted units didn't match. The fix was a written palette that every unit is snapped to after it's painted: sand armour, a few large panels in the team colour, dark metal. One rule sheet makes every unit look like part of one army.
+
+\`\`\`
+Write down our palette in a file: the base colour, the team colour and the metal colour, with hex codes, and where each one goes.
+Then check every unit against it and list the ones that don't match.
+\`\`\`
+
+## 5. Let checks remember every bug
+
+When a game gets big, fixing one thing quietly breaks another. Here, every fixed bug gets a check that proves it stays fixed. Now 143 checks run the rules without a screen (does a stuck factory ever finish? does the enemy attack?) and 155 more open the game in a browser and look.
+
+They run automatically before any large change goes online. They take time, but they are the reason a game this size still works.
+
+\`\`\`
+Fix this bug, then add an automatic check that fails if it ever comes back.
+Run all the checks before you say it's done.
+\`\`\`
+
+## 6. Give the AI opponent feedback, and read its games
+
+The Charter is two layers. Scripted code handles every second of the fight. A language model is the commander: it gets a short report on the war and picks a strategy. Real games are logged, and reading those logs is how it got better.
+
+The logs show what players only feel. When a player said the enemy did nothing, the logs explained it. In another game, the commander kept asking for a factory that a hidden limit refused, and it was never told why. Now every order gets an answer back, done or refused and why, so the model can change plan.
+
+\`\`\`
+Read the logs of the last ten games.
+Where did the enemy AI ask for the same thing again and again?
+For each one, tell me why it didn't happen, and what the AI was told.
+\`\`\`
+
+## 7. Ship small, every day
+
+Each change goes online by itself as soon as it's saved to the project, so players get fixes the same day. A What's New page lists what went live each day in plain words, at most five lines. It tells players the game is alive, and it keeps the maker honest about what actually changed.
+
+## What it adds up to
+
+None of these habits is clever. Notes describe the screen. New things wait in the next version. Art follows one palette. Every bug leaves a check behind. The AI is told when it fails. Together they let one person and an AI keep a large game playable for six weeks of daily changes.
+
+[Play The Second Landing](/games/the-second-landing)`,
+  },
+  {
     kind: "guide", slug: "prompts-that-work", title: "Write prompts that produce playable games", builtIn: true, author: A, date: D,
     summary: "What to put in the first prompt, and what to say when the result is nearly right.",
     body: `Most disappointing results come from leaving out something the AI then had to guess. Five parts cover nearly everything.

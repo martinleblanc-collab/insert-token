@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, Copy } from "@phosphor-icons/react/dist/ssr";
+import { Copy } from "@phosphor-icons/react/dist/ssr";
 
 /** What publishing from a chat looks like. */
 export function AgentChat() {
@@ -13,24 +13,30 @@ export function AgentChat() {
   );
 }
 
-/** The front page panel: what you say, what your AI does, and that it asks first. Violet is only on the button. */
+/** The snippet, shortened. The whole one is on the submit page. The classes color it: n for numbers, c for the command, f for flags, s for text in quotes. */
+const Snippet = () => (
+  <pre className="agent-code">
+    <b>Publish our game on Insert Token.</b>{"\n\n"}
+    <i className="n">1.</i> Make it one HTML file, or use its{"\n"}   link if it&apos;s already online.{"\n"}
+    <i className="n">2.</i> Make screenshots and a video.{"\n"}
+    <i className="n">3.</i> Write a title and a description.{"\n"}
+    <i className="n">4.</i> Wait for my OK, then send it.{"\n\n"}
+    <i className="c">curl</i> inserttoken.games/publish <i className="f">\</i>{"\n  "}
+    <i className="f">-F</i> <i className="s">&quot;file=@game.html&quot;</i> <i className="f">\</i>{"\n  "}
+    <i className="f">-F</i> <i className="s">&quot;title=...&quot;</i>
+  </pre>
+);
+
+/** The front page panel: one message on the left, the snippet on the right. Dark in both themes. */
 export function AgentPanel() {
   return (
     <section className="agent-big">
       <div className="agent-say">
         <h2>Let your AI publish your game</h2>
-        <p>Paste one snippet into Claude Code, Codex or Cursor. It prepares everything and asks you before it sends.</p>
+        <p>Paste this snippet into Claude Code, Codex or Cursor. Your AI does the rest and asks you before it sends.</p>
         <div className="row"><Link className="btn btn-lg" href="/submit"><Copy weight="fill" aria-hidden />Get the snippet</Link></div>
-        <p className="agent-alt">Using a chat app? <Link href="/connect">Connect it once</Link>.</p>
       </div>
-      <div className="agent-show">
-        <dl>
-          <dt>You</dt><dd className="agent-ask">Publish this game on Insert Token</dd>
-          <dt>Your AI</dt>
-          <dd><ul>{["Tested the game", "Made screenshots and a video", "Wrote the title and description"].map((t) => <li key={t}><Check weight="bold" aria-hidden />{t}</li>)}</ul><p>Everything is ready. Shall I send it?</p></dd>
-          <dt>You</dt><dd className="agent-ask">Yes, send it</dd>
-        </dl>
-      </div>
+      <Snippet />
     </section>
   );
 }
