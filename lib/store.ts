@@ -7,7 +7,7 @@ import { get, put, del, list, BlobPreconditionFailedError } from "@vercel/blob";
 import { attachDatabasePool } from "@vercel/functions";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 export class UserError extends Error {}
 
@@ -59,6 +59,7 @@ async function prepare(p: Pool) {
     const done = await c.query("select 1 from information_schema.tables where table_name = 'docs' and table_schema = current_schema()");
     if (done.rowCount && (await c.query("select 1 from docs where key = 'meta/moved'")).rowCount) {
       await c.query("delete from docs where expires < now()");
+      await updateOnce(c);
       return;
     }
     await c.query("begin");
@@ -85,6 +86,13 @@ async function prepare(p: Pool) {
   } finally {
     c.release();
   }
+}
+/** One-time updates of saved data. The note in meta/ makes sure that each runs only once. */
+async function updateOnce(c: PoolClient) {
+  // Martin's game runs on its own site. It was uploaded by mistake.
+  await c.query(`with first as (insert into docs (key, value) values ('meta/second-landing-link', $1::jsonb) on conflict do nothing returning key)
+    update docs set value = value || $2::jsonb, version = version + 1, updated = now() where key = 'games/the-second-landing' and exists (select 1 from first)`,
+    [toJson({ at: Date.now() }), toJson({ kind: "link", url: "https://thesecondlanding.com/", updated: Date.now() })]);
 }
 /** Everything except spam limits and used sign-in codes, which expire within days anyway. */
 async function oldKeys() {
