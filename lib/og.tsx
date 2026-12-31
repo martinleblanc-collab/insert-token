@@ -48,3 +48,19 @@ export const gameImage = async (game: { title: string; tagline: string; maker: s
       </div>
     </div>
   </div>, await options());
+
+/** The banner a developer puts in a game that won. Shown at 280 x 72, drawn at twice that. */
+export const awardImage = async (kind: "day" | "month", date: string) => new ImageResponse(
+  <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", color: "#fcfaff", fontFamily: "Chakra Petch" }}>
+    <svg width={560} height={144} viewBox="0 0 560 144" style={{ position: "absolute", left: 0, top: 0 }}>
+      <path fill="#fcfaff" d="M0 0H530L560 30V144H30L0 114z" />
+      <path fill="#0e022c" d="M4 4H528L556 32V140H32L4 112z" />
+      <path fill="#f9e600" d="M4 4H124V140H32L4 112z" />
+      <path fill="#0e022c" d="M40 32h48v8h12v28h-12v8h-8v8h-8v12h12v12H44V96h12V84h-8v-8h-8v-8H28V40h12zM36 48v12h4V48zM88 48v12h4V48z" />
+    </svg>
+    <div style={{ position: "absolute", left: 148, top: 0, height: 144, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
+      <div style={{ display: "flex", fontSize: 38, lineHeight: 1 }}>{`Game of the ${kind}`}</div>
+      <div style={{ display: "flex", fontSize: 23, lineHeight: 1, color: "#cdbcff" }}>{date}</div>
+      <Word width={168} color="#f9e600" />
+    </div>
+  </div>, { ...(await options()), width: 560, height: 144 });

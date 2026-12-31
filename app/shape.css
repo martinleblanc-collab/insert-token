@@ -104,3 +104,4 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .top .top-user a.account { padding: .375rem .625rem; } .top .top-user { gap: .375rem; } .top .top-user .bell { width: 2.25rem; height: 2.25rem; margin: 0; } .top .top-user .btn { margin-left: .5rem; }
 @media (max-width: 56rem) { .top .top-user .bell[href="/admin"] { display: none; } }
 .prose blockquote { margin-inline: 0; padding: .125rem 0 .125rem var(--s4); border-left: 3px solid var(--violet); color: var(--soft); }
+.award-banner { width: 17.5rem; max-width: 100%; height: auto; }
