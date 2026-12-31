@@ -59,3 +59,6 @@ export const hostOf = (url?: string) => { try { return new URL(url!).hostname.re
 
 /** Where a screenshot or gameplay video is. The starter games keep theirs in public/house, so those are already addresses. */
 export const mediaUrl = (kind: "s" | "v", slug: string, id: string) => (id.startsWith("/") ? id : `/${kind}/${slug}/${id}`);
+
+/** The same picture in several widths, for an <img>. `sizes` says how wide it's shown. On phones it says a bit less, because their screens are sharper than anyone can see. */
+export const picture = (src: string, sizes: string) => ({ src: `${src}?w=960`, srcSet: [240, 480, 720, 960, 1440].map((w) => `${src}?w=${w} ${w}w`).join(", "), sizes });

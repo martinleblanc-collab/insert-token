@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CaretLeft, CaretRight, Play } from "@phosphor-icons/react/dist/ssr";
-import { mediaUrl } from "@/lib/site";
+import { mediaUrl, picture } from "@/lib/site";
 import { embedOf } from "@/lib/video";
 
 type Item = { kind: "clip" | "video" | "shot"; src: string; label: string };
@@ -23,10 +23,10 @@ export function Gallery({ slug, title, cover, shots, clip, video }: { slug: stri
   return (
     <div className="gallery" onKeyDown={(e) => { if (now.kind !== "clip" && e.key === "ArrowRight") go(1); if (now.kind !== "clip" && e.key === "ArrowLeft") go(-1); }}>
       <div className="gallery-main">
-        {now.kind === "clip" ? <video key={now.src} ref={film} src={now.src} aria-label={`Gameplay video of ${title}`} muted loop playsInline controls preload="metadata" />
+        {now.kind === "clip" ? <video key={now.src} ref={film} src={now.src} aria-label={`Gameplay video of ${title}`} muted loop playsInline controls preload="metadata" poster={shots[0] ? `${mediaUrl("s", slug, shots[0])}?w=960` : undefined} />
           : now.kind === "video" ? <iframe key={now.src} src={now.src} title={`Trailer of ${title}`} allow="autoplay; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
           // eslint-disable-next-line @next/next/no-img-element
-          : <img key={now.src} className="page-fade" src={now.src} alt={`${now.label} of ${title}`} />}
+          : <img key={now.src} className="page-fade" {...picture(now.src, "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem")} alt={`${now.label} of ${title}`} />}
         {items.length > 1 && <>
           <button type="button" className="gallery-go" aria-label="Previous" onClick={() => go(-1)}><CaretLeft weight="bold" aria-hidden /></button>
           <button type="button" className="gallery-go is-next" aria-label="Next" onClick={() => go(1)}><CaretRight weight="bold" aria-hidden /></button>
@@ -35,7 +35,7 @@ export function Gallery({ slug, title, cover, shots, clip, video }: { slug: stri
       {items.length > 1 && <div className="gallery-row">{items.map((it, i) => (
         <button key={it.src} type="button" aria-pressed={it === now} aria-label={it.label} onClick={() => setAt(i)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {it.kind === "shot" ? <img src={it.src} alt="" loading="lazy" /> : <span className="gallery-video">{it.kind === "clip" && <video src={`${it.src}#t=0.5`} muted playsInline preload="metadata" />}<b><Play weight="fill" aria-hidden />{it.kind === "clip" ? "Video" : "Trailer"}</b></span>}
+          {it.kind === "shot" ? <img src={`${it.src}?w=240`} alt="" loading="lazy" /> : <span className="gallery-video">{shots[0] ? <img src={`${mediaUrl("s", slug, shots[0])}?w=240`} alt="" loading="lazy" /> : it.kind === "clip" && <video src={`${it.src}#t=0.5`} muted playsInline preload="metadata" />}<b><Play weight="fill" aria-hidden />{it.kind === "clip" ? "Video" : "Trailer"}</b></span>}
         </button>
       ))}</div>}
     </div>
