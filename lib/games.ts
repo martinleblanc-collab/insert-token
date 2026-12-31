@@ -3,6 +3,7 @@ import { cache } from "react";
 import { updateDoc, getDoc, listItems, updateItem, UserError } from "./store";
 import { MODELS, type Genre, type Sort } from "./site";
 import { HOUSE } from "./house";
+import { getHeld, isWaiting, notePlay, screen, type Held } from "./fair";
 
 export type Game = {
   slug: string;
@@ -42,6 +43,8 @@ export type Game = {
   from?: string;
   featured?: boolean;
   hidden?: boolean;
+  /** Set until a moderator approves a new game, which stays hidden meanwhile. `note` is the moderator's message to the developer. */
+  review?: { state: "waiting" | "changes" | "rejected"; note?: string; at: number };
 };
 export type Review = {
   handle: string;
@@ -85,12 +88,23 @@ export const getHeat = cache(async () => {
   const now = Date.now();
   return Object.fromEntries(Object.entries((await getDoc<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, cool(h, now)]));
 });
+/** How many different people have played each game. */
+export const getPlayers = cache(async () => (await getDoc<Record<string, number>>("players")) ?? {});
+/** Counts a play once a day per person. */
 export async function addPlay(slug: string) {
+  const { counts, first } = await notePlay(slug);
+  if (first) await updateDoc<Record<string, number>>("players", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 }));
+  if (!counts) return;
   const now = Date.now();
   await updateDoc<Record<string, number>>("plays", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 }));
   await updateDoc<Heat>("heat", (h) => ({ ...h, [slug]: { n: cool(h?.[slug], now) + 1, at: now } }));
 }
-export const getReviews = cache(async (slug: string) => (await getDoc<Review[]>(`reviews/${slug}`)) ?? []);
+/** Every review, also the ones waiting for a moderator. Only for moderators and the person who wrote it. */
+export const getAllReviews = cache(async (slug: string) => (await getDoc<Review[]>(`reviews/${slug}`)) ?? []);
+export const getReviews = cache(async (slug: string) => {
+  const held = await getHeld();
+  return (await getAllReviews(slug)).filter((r) => !isWaiting(held, slug, r.handle));
+});
 
 export const getComments = cache(async (slug: string) => (await getDoc<Comment[]>(`comments/${slug}`)) ?? []);
 
@@ -171,12 +185,18 @@ export function searchGames(games: Game[], q: string) {
   return games.map((g) => [rank(g), g] as const).filter(([r]) => r).sort((a, b) => b[0] - a[0]).map(([, g]) => g);
 }
 
-/** Recounts from the reviews themselves, inside the write, so the average can't drift. */
-export const refreshRating = (slug: string) =>
-  updateGame(slug, async (g) => {
-    const reviews = (await getDoc<Review[]>(`reviews/${slug}`)) ?? [];
+/** Recounts from the reviews themselves, inside the write, so the average can't drift. Ratings waiting for a moderator don't count. */
+export async function refreshRating(slug: string) {
+  const game = await getGame(slug), all = (await getDoc<Review[]>(`reviews/${slug}`)) ?? [];
+  if (game) await screen(game, all);
+  if ((await getDoc<Held[]>("held"))?.some((h) => h.slug === slug && !all.some((r) => r.handle === h.handle)))
+    await updateDoc<Held[]>("held", (list) => (list ?? []).filter((h) => h.slug !== slug || all.some((r) => r.handle === h.handle)));
+  await updateGame(slug, async (g) => {
+    const held = (await getDoc<Held[]>("held")) ?? [];
+    const reviews = ((await getDoc<Review[]>(`reviews/${slug}`)) ?? []).filter((r) => !isWaiting(held, slug, r.handle));
     return { ...g, ratingCount: reviews.length, ratingSum: reviews.reduce((s, r) => s + r.rating, 0) };
   });
+}
 
 export const refreshComments = (slug: string) =>
   updateGame(slug, async (g) => ({ ...g, commentCount: ((await getDoc<Comment[]>(`comments/${slug}`)) ?? []).filter((c) => !c.gone).length }));

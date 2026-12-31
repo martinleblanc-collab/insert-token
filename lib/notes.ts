@@ -4,11 +4,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { getInbox } from "./messages";
+import type { Held } from "./fair";
 import { getDoc, updateDoc } from "./store";
 
 export type Note = {
   id: string; at: number; seen?: boolean;
-  kind: "review" | "comment" | "reply" | "answer" | "remix" | "day" | "month" | "featured" | "skill";
+  kind: "review" | "comment" | "reply" | "answer" | "remix" | "day" | "month" | "featured" | "approved" | "changes" | "rejected" | "skill";
   /** The game it's about. For a remix, the new game. For a skill, the skill. */
   slug: string;
   /** Who did it. Empty for picks. */
@@ -25,6 +26,8 @@ export const unseenCount = async (handle: string) => (await getNotes(handle)).fi
 export async function notify(to: string, note: Omit<Note, "id" | "at" | "seen">) {
   if (!to || to === "house" || to === note.by) return;
   try {
+    // A review that waits for a moderator is announced when it's approved.
+    if (note.kind === "review" && (await getDoc<Held[]>("held"))?.some((h) => h.slug === note.slug && h.handle === note.by && !h.ok)) return;
     if (note.by && (await getInbox(to)).blocked.includes(note.by)) return;
     await updateDoc<Note[]>(`notes/${to}`, (all) => {
       // Five comments in a row from one person is one notification.

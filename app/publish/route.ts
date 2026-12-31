@@ -1,4 +1,5 @@
-import { mediaHelp, publishGame } from "@/lib/publish";
+import { mediaHelp, publishGame, REVIEW_NOTE, statusOf } from "@/lib/publish";
+import { getGame } from "@/lib/games";
 import { originOf } from "@/lib/oauth";
 import type { User } from "@/lib/auth";
 import { UserError } from "@/lib/store";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
     form.set("file", file);
     const run = async (user: User) => { const slug = await publishGame(user, form); return { slug, media: newTicket(user, slug) }; };
     const { slug, media } = await (isAgentKey(code) ? readAgentKey(code).then(run) : withTicket(code, run));
-    return reply(201, { published: true, slug, page: `${origin}/games/${slug}`, next: "Now send the cover, screenshots and gameplay video.", media: mediaHelp(origin, media) });
+    return reply(201, { submitted: true, ...statusOf((await getGame(slug))!), about_review: REVIEW_NOTE, slug, page: `${origin}/games/${slug}`, next: "Now send the cover, screenshots and gameplay video.", media: mediaHelp(origin, media) });
   } catch (e) {
     if (e instanceof UserError) return reply(400, { error: e.message });
     console.error("publish", e);
