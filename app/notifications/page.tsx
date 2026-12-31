@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Notifications", robots: { index: fal
 
 const WHAT: Record<Note["kind"], (title: string) => string> = {
   review: (t) => `reviewed ${t}`, comment: (t) => `commented on ${t}`, reply: (t) => `replied to your comment on ${t}`, answer: (t) => `replied to your review of ${t}`,
-  remix: (t) => `remixed your game into ${t}`, day: (t) => `${t} is game of the day`, month: (t) => `${t} is game of the month`, skill: (t) => `Your skill ${t} is now listed`,
+  remix: (t) => `remixed your game into ${t}`, day: (t) => `${t} is game of the day`, month: (t) => `${t} is game of the month`, featured: (t) => `We picked ${t} as a featured game. It now shows under Featured on the front page`, skill: (t) => `Your skill ${t} is now listed`,
 };
 const PLACE: Partial<Record<Note["kind"], string>> = { review: "#reviews", answer: "#reviews", comment: "#comments", reply: "#comments" };
 
