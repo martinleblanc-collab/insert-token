@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { AgentChat } from "@/components/agent";
 import { ConnectApps } from "@/components/connect";
 import { requestOrigin } from "@/lib/oauth";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Publish from your AI app", description: "Connect Claude, ChatGPT or a coding agent and publish your game by asking for it." };
+export const metadata = pageMeta({ title: "Publish from your AI app", description: "Connect Claude, ChatGPT or a coding agent to Insert Token, then publish and update your game by asking for it.", path: "/connect" });
 
 export default async function Connect() {
   const url = `${await requestOrigin()}/mcp`;
