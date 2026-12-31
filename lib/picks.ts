@@ -16,7 +16,7 @@ export const pickLabel = (key: string) =>
 
 /** Today's pick. Without one, the featured games take turns. */
 export const turns = (games: Game[]) => {
-  const pool = games.filter((g) => g.featured && g.kind !== "link").sort((a, b) => a.slug.localeCompare(b.slug));
+  const pool = games.filter((g) => g.featured).sort((a, b) => a.slug.localeCompare(b.slug));
   const day = Math.floor(Date.parse(today()) / 864e5) + 1;
   return pool.map((_, i) => pool[(day + i) % pool.length]);
 };
