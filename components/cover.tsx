@@ -1,5 +1,5 @@
 import type { Game } from "@/lib/games";
-import { mediaUrl } from "@/lib/site";
+import { mediaUrl, picture } from "@/lib/site";
 import { SCENES } from "./scenes";
 
 // background, main shape, accent. One quiet hue per cover.
@@ -45,7 +45,7 @@ export function Cover({ game, big }: { game: Pick<Game, "slug" | "genre" | "cove
   const image = game.cover ? `/c/${game.slug}/${game.cover}` : game.shots?.length && !Object.hasOwn(SCENES, game.slug) ? mediaUrl("s", game.slug, game.shots[0]) : null;
   if (image) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <div className={big ? "cover cover-big" : "cover"}><img src={image} alt="" loading={big ? "eager" : "lazy"} /></div>;
+    return <div className={big ? "cover cover-big" : "cover"}><img {...picture(image, big ? "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem" : "(max-width: 40rem) 66vw, 20rem")} alt="" loading={big ? "eager" : "lazy"} /></div>;
   }
   if (Object.hasOwn(SCENES, game.slug)) return <div className={big ? "cover cover-big" : "cover"} aria-hidden="true"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">{SCENES[game.slug]}</svg></div>;
   const seed = hash(game.slug);

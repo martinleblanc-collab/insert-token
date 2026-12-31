@@ -77,7 +77,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {game.hidden && !game.review && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
           <div className="hero-media">
             <p className="tags"><Link href={`/games?genre=${encodeURIComponent(game.genre)}`}><GenreIcon genre={game.genre} />{game.genre}</Link></p>
-            <Gallery slug={slug} title={game.title} cover={<Cover game={game} big />} shots={game.shots ?? []} clip={game.clip} video={game.video} />
+            <Gallery slug={slug} title={game.title} cover={game.clip || game.shots?.length || game.video ? null : <Cover game={game} big />} shots={game.shots ?? []} clip={game.clip} video={game.video} />
           </div>
           <div className="hero-text">
             {awards.map((a) => <Award key={a.label} label={a.label} href="/picks" note={a.note} />)}
