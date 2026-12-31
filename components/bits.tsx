@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowSquareOut, ChatCircle, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
-import { average, wasUpdated, type Game } from "@/lib/games";
+import { ArrowSquareOut, ChatCircle, GameController, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
+import { average, getPlays, wasUpdated, type Game } from "@/lib/games";
 import { ago, hostOf, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
 import { CardClip } from "./gallery";
@@ -17,7 +17,13 @@ export function Stars({ value }: { value: number }) {
   );
 }
 
-/** Rating and comments, the same on every card and at the top of the game page. */
+/** How often a game was played. It counts once a day per person. Long numbers are shortened: 1.2K. */
+export async function Plays({ slug }: { slug: string }) {
+  const n = (await getPlays())[slug] ?? 0;
+  return <span title={n >= 1000 ? `${n.toLocaleString("en-GB")} plays` : undefined}><GameController weight="fill" aria-hidden />{n.toLocaleString("en", { notation: "compact", maximumFractionDigits: 1 })} {n === 1 ? "play" : "plays"}</span>;
+}
+
+/** Rating and comments, the same on every card and at the top of the game page. The game page also shows plays, which cards have a line higher. */
 export function Stats({ game, link }: { game: Game; link?: boolean }) {
   const n = game.commentCount ?? 0;
   const rating = game.ratingCount
@@ -28,6 +34,7 @@ export function Stats({ game, link }: { game: Game; link?: boolean }) {
     <p className="stats">
       {link ? <a className={game.ratingCount ? "" : "off"} href="#reviews">{rating}</a> : <span className={game.ratingCount ? "" : "off"}>{rating}</span>}
       {link ? <a className={n ? "" : "off"} href="#comments">{comments}</a> : <span className={n ? "" : "off"}>{comments}</span>}
+      {link && <Plays slug={game.slug} />}
     </p>
   );
 }
@@ -61,7 +68,7 @@ export function GameCard({ game, label }: { game: Game; label?: string }) {
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
       {game.kind === "link" && <p className="card-away"><ArrowSquareOut weight="bold" aria-hidden /><span><span className="wide">Plays on </span>{hostOf(game.url)}</span></p>}
-      <p className="card-meta">{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
+      <p className="card-meta"><Plays slug={game.slug} />{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
       <div className="card-foot"><Stats game={game} /><PlayButton game={game} className="btn btn-secondary btn-sm" /></div>
     </article>
   );
