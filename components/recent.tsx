@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ArrowSquareOut, Play } from "@phosphor-icons/react/dist/ssr";
 import { recentSlugs } from "@/lib/fair";
 import { publicGames } from "@/lib/games";
 import { Cover } from "./cover";
@@ -10,11 +10,11 @@ export async function Recent({ max = 4 }: { max?: number }) {
   const games = slugs.flatMap((slug) => all.find((g) => g.slug === slug) ?? []).slice(0, max);
   if (!games.length) return null;
   return (
-    <section className="recent">
-      <h2>Play again</h2>
+    <div className="recent" role="group" aria-labelledby="recent">
+      <p id="recent">Play again</p>
       <ul>{games.map((g) => (
-        <li key={g.slug}><Cover game={g} /><h3><Link href={`/games/${g.slug}`}>{g.title}</Link></h3><PlayButton game={g} className="btn btn-secondary btn-sm" /></li>
+        <li key={g.slug}><PlayButton game={g} className="recent-game"><Cover game={g} /><strong>{g.title}</strong>{g.kind === "link" ? <ArrowSquareOut weight="bold" aria-hidden /> : <Play weight="fill" aria-hidden />}</PlayButton></li>
       ))}</ul>
-    </section>
+    </div>
   );
 }

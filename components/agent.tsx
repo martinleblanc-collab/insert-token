@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { PlugsConnected, UploadSimple } from "@phosphor-icons/react/dist/ssr";
-import type { Game } from "@/lib/games";
-import { Cover } from "./cover";
+import { Check, Copy } from "@phosphor-icons/react/dist/ssr";
 
 /** What publishing from a chat looks like. */
 export function AgentChat() {
@@ -15,18 +13,23 @@ export function AgentChat() {
   );
 }
 
-/** The front page panel. The chat ends with a real game from the site, so people see what they get. */
-export function AgentPanel({ game }: { game: Game }) {
+/** The front page panel: what you say, what your AI does, and that it asks first. Violet is only on the button. */
+export function AgentPanel() {
   return (
     <section className="agent-big">
       <div className="agent-say">
-        <h2>Tell your AI to publish your game</h2>
-        <p>It fills in the details, makes the screenshots and asks you before it sends anything. Or paste the code yourself. Both are free.</p>
-        <div className="row"><Link className="btn btn-lg" href="/submit"><UploadSimple weight="bold" aria-hidden />Submit a game</Link><Link className="btn btn-lg btn-secondary" href="/connect"><PlugsConnected weight="fill" aria-hidden />Connect your AI</Link></div>
+        <h2>Let your AI publish your game</h2>
+        <p>Paste one snippet into Claude Code, Codex or Cursor. It prepares everything and asks you before it sends.</p>
+        <div className="row"><Link className="btn btn-lg" href="/submit"><Copy weight="fill" aria-hidden />Get the snippet</Link></div>
+        <p className="agent-alt">Using a chat app? <Link href="/connect">Connect it once</Link>.</p>
       </div>
       <div className="agent-show">
-        <p className="agent-ask">Publish this game on Insert Token</p>
-        <Link className="agent-game" href={`/games/${game.slug}`}><Cover game={game} /><strong>{game.title}</strong><span>{game.tagline}</span></Link>
+        <dl>
+          <dt>You</dt><dd className="agent-ask">Publish this game on Insert Token</dd>
+          <dt>Your AI</dt>
+          <dd><ul>{["Tested the game", "Made screenshots and a video", "Wrote the title and description"].map((t) => <li key={t}><Check weight="bold" aria-hidden />{t}</li>)}</ul><p>Everything is ready. Shall I send it?</p></dd>
+          <dt>You</dt><dd className="agent-ask">Yes, send it</dd>
+        </dl>
       </div>
     </section>
   );
