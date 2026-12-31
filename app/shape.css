@@ -59,3 +59,5 @@ input[type=file]::file-selector-button { border: 0; background: var(--surface-2)
 .tags { position: relative; z-index: 1; margin-bottom: -2px; } .head h2, :is(.page, .game-main) > section:not(.panel):not(.snippet) > h2:first-child, .shelf-tabs { margin-top: -1px; } .shelf-tabs button:not([aria-selected=true]) { margin-top: 1px; }
 /* The footer stays at the bottom when a page is short. */
 body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex: 1 0 auto; width: 100%; } .foot { width: 100%; }
+/* Inside a panel a heading is plain text. A black tab next to a black button reads as a second button. */
+:is(.page, .game-main) > section.snippet:not(.panel) > h2:first-child { width: auto; margin: 0; padding: 0; background: none; color: inherit; clip-path: none; font: 600 1.25rem/1.3 var(--display); letter-spacing: -.01em; text-transform: none; }
