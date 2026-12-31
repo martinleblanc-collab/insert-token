@@ -63,7 +63,7 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 .stats, .card-meta, .card-away, .badge, .game-info dt, .review-by > .muted, .browse-top p, .spread, .gallery-video { font-family: var(--mono); font-size: .75rem; letter-spacing: 0; }
 .tags { display: flex; flex-wrap: wrap; } .tags > * { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .625rem; background: var(--ink); color: var(--bg); text-decoration: none; } .tags svg { width: .875rem; height: .875rem; } .tags a:hover { background: var(--violet); color: var(--on-main); } .award-tag { display: inline-flex; align-items: center; gap: .375rem; width: fit-content; padding: .375rem .875rem .375rem .625rem; background: var(--lemon); color: var(--on-color); font: 600 .75rem/1rem var(--mono); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; } .award-tag.is-month { background: var(--magenta); } .award-tag svg { width: .875rem; height: .875rem; } a.award-tag:hover { background: var(--ink); color: var(--bg); }
 .card-top .award-tag { position: absolute; left: 0; bottom: .625rem; } .tags .tag-quiet { background: var(--surface-2); color: var(--ink); }
-.tags + .card-top .cover, .tags + .gallery .gallery-main { border-top-left-radius: 0; } .card { gap: 0; } .card h3 { margin-bottom: .125rem; } .card-add { margin-top: 1.75rem; border-radius: var(--round-image); }
+.tags + .card-top .cover, .tags + .gallery .gallery-main { border-top-left-radius: 0; } .card { gap: 0; } .card h3 { margin-bottom: .125rem; } 
 .head, .shelf .shelf-top, :is(.page, .game-main) > section:not(.panel):has(> h2:first-child) { border-top: 2px solid var(--ink); } .head { align-items: center; } .head h2, :is(.page, .game-main) > section:not(.panel) > h2:first-child { width: fit-content; padding: .4375rem .75rem; background: var(--ink); color: var(--bg); } :is(.page, .game-main) > section:not(.panel) > h2:first-child { margin-bottom: var(--s2); }
 .columns { gap: var(--s5); }
 
@@ -90,7 +90,7 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); align-items: start; } .columns > section { display: grid; gap: var(--s2); }
 .shelf .shelf-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); } .shelf-top > a { flex: none; color: var(--soft); text-decoration: none; }
 .shelf-tabs { display: flex; overflow-x: auto; scrollbar-width: none; } .shelf-tabs button { flex: none; padding: .4375rem .75rem; border: 0; background: none; color: var(--soft); cursor: pointer; } .shelf-tabs button:hover { color: var(--ink); background: var(--surface-2); } .shelf-tabs [aria-selected=true], .shelf-tabs [aria-selected=true]:hover { background: var(--ink); color: var(--bg); }
-.page.home > .shelf { gap: var(--s3); } .shelf .grid { gap: var(--s5) var(--s4); padding-top: .5rem; } .card-add { padding: var(--s4); border-color: var(--edge); } .card-add:hover { border-color: var(--field); }
+.page.home > .shelf { gap: var(--s3); } .shelf .grid { gap: var(--s5) var(--s4); padding-top: .5rem; } 
 .picks-list a { text-decoration: none; } .picks-list p { overflow: hidden; color: var(--soft); font-size: var(--t-small); }
 
 /* ---------- Browse: title, one row of filters, games ---------- */

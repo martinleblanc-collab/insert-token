@@ -40,14 +40,6 @@
 .cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
 .card, .skill-grid li { --cut: 1.25rem; --cut-b: .75rem; } .card .cover::after { box-shadow: none; }
 /* The invitation to add a game: periwinkle, with a dark button. The picture sits under the text, or beside it when there's room. */
-.card-add { container-type: inline-size; position: relative; align-content: start; min-height: 18rem; border: 0; border-radius: 0; background: #e2d6ff; color: var(--on-color); clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 1.75rem 100%, 0 calc(100% - 1.75rem)); }
-.card-add > .add-text { position: relative; z-index: 1; } .card-add h3 { font: 600 1.375rem/1.2 var(--display, var(--font)); } .card-add p { color: inherit; } .card-add .btn { --b-bg: var(--on-color); --b-ink: #fcfaff; --b-hover: #270370; color: #fcfaff; }
-.card-add > .add-ground { position: absolute; inset: auto 0 0; height: 13.8%; background: linear-gradient(#a78bfa 25%, #6d40f6 0); }
-.add-art { position: absolute; right: 0; bottom: 0; height: auto; width: 100%; } .add-art .wide { display: none; }
-@container (min-width: 28rem) { .add-art { width: auto; height: 62%; } }
-@container (min-width: 46rem) { .add-art { height: 100%; } .add-art .wide { display: inline; } .card-add > .add-ground { height: 22.2%; } .card-add h3 { font-size: 2rem; } .card-add p { font-size: 1.0625rem; } }
-@container (max-width: 27.99rem) { .add-art { background: #e2d6ff; } }
-@media (max-width: 40rem) { .card-add { min-height: 21rem; padding: var(--s4); } }
 .agent, .panel, .snippet { --cut: 1.75rem; --cut-b: 1.75rem; } .choices li, .mega-tip, .skill-why > div, .empty { --cut: 1.25rem; } .note, .by-dev, .code, .code-box, .prose pre { --cut: .75rem; } .shots img { --cut: .5rem; --cut-b: 0rem; }
 
 /* A chat bubble is cut on the side it comes from. */
@@ -69,7 +61,7 @@ input[type=file]::file-selector-button { border: 0; background: var(--surface-2)
 body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex: 1 0 auto; width: 100%; } .foot { width: 100%; }
 /* Inside a panel a heading is plain text. A black tab next to a black button reads as a second button. */
 :is(.page, .game-main) > section.snippet:not(.panel) > h2:first-child { width: auto; margin: 0; padding: 0; background: none; color: inherit; clip-path: none; font: 600 1.25rem/1.3 var(--display); letter-spacing: -.01em; text-transform: none; }
-@media (min-width: 72rem) { .shelf .card-add { grid-column: span var(--span); } } .shelf .grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } @media (max-width: 40rem) { .shelf .grid { grid-template-columns: minmax(0, 1fr); } }
+.shelf .grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } @media (max-width: 40rem) { .shelf .grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Save a game ---------- */
 .save { position: absolute; right: .5rem; bottom: 1.125rem; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: rgb(14 2 44 / .72); color: #fcfaff; cursor: pointer; clip-path: polygon(0 0, calc(100% - .375rem) 0, 100% .375rem, 100% 100%, .375rem 100%, 0 calc(100% - .375rem)); }
@@ -105,6 +97,4 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 @media (max-width: 56rem) { .top .top-user .bell[href="/admin"] { display: none; } }
 .prose blockquote { margin-inline: 0; padding: .125rem 0 .125rem var(--s4); border-left: 3px solid var(--violet); color: var(--soft); }
 .award-banner { width: 17.5rem; max-width: 100%; height: auto; }
-/* On phones the publish panel comes right after the games, so the card would repeat it. */
-@media (max-width: 40rem) { .shelf .card-add { display: none; } }
 .card-meta svg { width: 1rem; height: 1rem; fill: var(--soft); }

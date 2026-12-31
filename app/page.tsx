@@ -1,5 +1,3 @@
-import { AddArt } from "@/components/add-art";
-import { UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { AgentPanel } from "@/components/agent";
 import { GameCard } from "@/components/bits";
@@ -33,11 +31,7 @@ export default async function Home() {
   const month = games.find((g) => g.slug === picks.month[today().slice(0, 7)]?.slug);
   const label = (g: Game) => (g === day ? "Game of the day" : g === month ? "Game of the month" : undefined);
   const SHOWN = 8;
-  // Empty places in the last row invite people to fill them. A full row gets no card, because the publish panel below says the same.
-  const add = games.length < SHOWN && games.length % 4 > 0 && (
-    <article key="add" className="card card-add" style={{ "--span": 4 - (games.length % 4) } as React.CSSProperties}><div className="add-text"><h3>Add your own game</h3><p>Made a game with AI? Publish it here for free.</p><Link className="btn" href="/submit"><UploadSimple weight="bold" aria-hidden />Submit a game</Link></div><span className="add-ground" /><AddArt /></article>
-  );
-  const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}{add}</>;
+  const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}</>;
   const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g);
   const { ranked } = rankModels(games, plays);
