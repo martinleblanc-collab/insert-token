@@ -3,9 +3,10 @@
 :root {
   /* Color, as light and dark. Never pure white or pure black. A part that stays the same in both sets its own color-scheme. */
   color-scheme: light dark;
-  --bg: light-dark(#fcfcfb, #161615); --ink: light-dark(#2d2d2a, #ecece8); --ink-hover: light-dark(#494944, #cdcdc8); --soft: light-dark(#686865, #a3a39d);
-  --surface: light-dark(#f5f5f3, #1f1f1e); --surface-2: light-dark(#ececea, #2a2a28); --line: light-dark(#e6e6e3, #2e2e2c); --edge: light-dark(#d8d8d4, #3f3f3c); --field: light-dark(#92928e, #75756f);
-  --bad: light-dark(#b3261e, #f08a80); --bad-hover: light-dark(#8f1d17, #f5a79f); --bad-bg: light-dark(#fbeceb, #3a2220); --good-bg: light-dark(#eaf4ec, #1f3226);
+  --bg: light-dark(#fcfaff, #0e022c); --ink: light-dark(#0e022c, #f1eaff); --soft: light-dark(#645a80, #b3a3da);
+  --surface: light-dark(#f5f0ff, #1a0b42); --surface-2: light-dark(#ece4ff, #281558); --line: light-dark(#e8dfff, #2a1a58); --edge: light-dark(#d6c8fa, #45308a); --field: light-dark(#9c8cc6, #7f68c4);
+  --main: #6d40f6; --main-hover: light-dark(#270370, #8660ff); --on-main: #fcfaff;
+  --bad: light-dark(#b3261e, #ff8f80); --bad-hover: light-dark(#8f1d17, #ffb0a5); --bad-bg: light-dark(#ffe9e2, #3d1330); --good-bg: light-dark(#dcfbfc, #0b2a4a);
 
   /* Type. Four sizes, two weights. */
   --font: "Inter Variable", system-ui, sans-serif; --mono: ui-monospace, Menlo, Consolas, monospace;
@@ -57,7 +58,7 @@ table { border-collapse: collapse; width: 100%; } th, td { text-align: left; pad
 /* ---------- Button ----------
    .btn is the primary button: one per view. Add one variant (secondary, inverse, danger) and one size (sm, lg). */
 .btn {
-  --b-bg: var(--ink); --b-ink: var(--bg); --b-edge: var(--ink); --b-hover: var(--ink-hover);
+  --b-bg: var(--main); --b-ink: var(--on-main); --b-edge: var(--b-bg); --b-hover: var(--main-hover);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
   min-height: 2.875rem; padding: 0 1.375rem; border: 1px solid var(--b-edge); border-radius: var(--pill);
   background: var(--b-bg); color: var(--b-ink); font-size: var(--t-body); font-weight: 500; line-height: 1.2; letter-spacing: -.01em;
@@ -139,7 +140,7 @@ input[type=checkbox] { width: 1.25rem; height: 1.25rem; margin: .175rem 0 0; acc
 .home-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s4) var(--s6); align-items: center; } .home-top .chips { grid-column: 1 / -1; }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card-label { position: absolute; top: .75rem; left: .75rem; padding: .25rem .75rem; border-radius: var(--pill); background: var(--ink); color: var(--bg); font-size: var(--t-small); font-weight: 500; }
-.card-add { grid-column: span var(--span); min-height: 17rem; align-content: center; padding: var(--s5); border: 1px dashed var(--field); border-radius: var(--round); } .card-add > div { max-width: 24rem; display: grid; gap: .75rem; justify-items: start; } .card-add p { color: var(--soft); }
+.card-add { min-height: 17rem; align-content: center; padding: var(--s5); border: 1px dashed var(--field); border-radius: var(--round); } .card-add > div { max-width: 24rem; display: grid; gap: .75rem; justify-items: start; } .card-add p { color: var(--soft); }
 .home-learn { margin-top: var(--s5); color: var(--soft); } .home-learn a { color: var(--ink); }
 .page > .split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--s6); }
 .search, .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; } .search input { flex: 1 1 12rem; width: auto; } .search { max-width: var(--column); } .filters select { width: auto; }
