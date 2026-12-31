@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteComment, deletePost, deleteReview, moderate, removeModerator, removePick } from "@/app/actions";
+import { setFeatured } from "@/app/staff-actions";
 import { ClaimForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
 import { isStaff, requireUser } from "@/lib/auth";
 import { allGames, getComments, getPlays, getReviews, type Report } from "@/lib/games";
@@ -68,12 +69,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </section>}
       <section>
         <h2>Games</h2>
-        {user.admin && <p>Featured games take turns as game of the day when you haven&apos;t picked one.</p>}
+        {user.admin && <p>Featured games take turns as game of the day when you haven&apos;t picked one. The developer gets a notification when you feature their game.</p>}
         <div className="scroll"><table>
           <thead><tr><th>Game</th><th>Maker</th><th>Rating</th><th>Plays</th><th>Actions</th></tr></thead>
           <tbody>{[...games].sort((a, b) => b.created - a.created).map((g) => (
             <tr key={g.slug}><td><Link href={`/games/${g.slug}`}>{g.title}</Link>{g.hidden && " (hidden)"}</td><td>{g.maker}</td><td>{g.ratingCount ? `${(g.ratingSum / g.ratingCount).toFixed(1)} (${g.ratingCount})` : "None"}</td><td>{plays[g.slug] ?? 0}</td>
-              <td><div className="row small"><Act act={g.hidden ? "show" : "hide"} slug={g.slug} label={g.hidden ? "Show" : "Hide"} />{user.admin && g.kind !== "link" && <Act act={g.featured ? "unfeature" : "feature"} slug={g.slug} label={g.featured ? "Stop featuring" : "Feature"} />}{user.admin && <Link href={`/games/${g.slug}/edit`}>Edit</Link>}</div></td></tr>
+              <td><div className="row small"><Act act={g.hidden ? "show" : "hide"} slug={g.slug} label={g.hidden ? "Show" : "Hide"} />{user.admin && <form action={setFeatured}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.featured ? "" : "1"} /><button className="link">{g.featured ? "Stop featuring" : "Feature"}</button></form>}{user.admin && <Link href={`/games/${g.slug}/edit`}>Edit</Link>}</div></td></tr>
           ))}</tbody>
         </table></div>
       </section>
