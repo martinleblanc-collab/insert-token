@@ -48,6 +48,7 @@ export function AgentSnippet({ origin, code, from }: { origin: string; code: str
       <p className="small" aria-live="polite">{state === "copied" ? "Now paste it into your AI." : state === "failed" ? "Your browser blocked copying. Open the snippet below and copy it by hand." : <>By copying it you confirm that the game is yours to share and follows <Link href="/rules" target="_blank">the rules</Link>.</>}</p>
       <details className="inline-form"><summary>See the snippet</summary><pre className="code">{text}</pre></details>
       <p className="small">It publishes by itself in Claude Code, Codex, Cursor and other agents that can reach the internet. A chat app will usually hand you the code to paste in below, unless you <Link href="/connect">connect it once</Link>. The snippet works for one game and 24 hours. Keep it to yourself, because it publishes in your name.</p>
+      <p className="small">Planning updates? Get the <Link href="/skills/insert-token">Insert Token skill</Link>. Your agent can then publish the game and keep it updated, without a new snippet each time.</p>
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { SCENES } from "./scenes";
 
 // background, main shape, accent. One quiet hue per cover.
 const SETS: [string, string, string][] = [
-  ["#e3e1fb", "#b7b2f8", "#8980f5"], ["#e1eef8", "#b1d6ef", "#7ebce6"], ["#d2eae7", "#88cac3", "#3ba99c"], ["#f8e4dc", "#f0baa3", "#e88d67"], ["#fdd8db", "#fe9aa1", "#ff5964"], ["#fdf8d6", "#fef093", "#ffe74c"], ["#e0e4f6", "#afb9ea", "#7b8cde"], ["#dcf3f0", "#a4e2db", "#69d1c5"],
+  ["#e0d7fc", "#ae95f9", "#6d40f6"], ["#fdd2fd", "#fc88fe", "#fb28fe"], ["#fdded3", "#fea88b", "#ff632d"], ["#fcf8ca", "#fbf072", "#f9e600"], ["#cafafc", "#72f6fa", "#00f0f8"], ["#270370", "#4a1fc0", "#fb28fe"], ["#270370", "#6d40f6", "#00f0f8"], ["#0e022c", "#6d40f6", "#f9e600"],
 ];
 const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 const hexagon = (x: number, y: number, r: number) =>

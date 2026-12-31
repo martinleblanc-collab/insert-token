@@ -1,7 +1,8 @@
 import { mediaHelp, publishGame } from "@/lib/publish";
 import { originOf } from "@/lib/oauth";
+import type { User } from "@/lib/auth";
 import { UserError } from "@/lib/store";
-import { newTicket, withTicket } from "@/lib/ticket";
+import { isAgentKey, newTicket, readAgentKey, withTicket } from "@/lib/ticket";
 
 /** Where the snippet on the submit page sends a game. Field names match the publish_game tool in app/mcp. */
 export async function POST(req: Request) {
@@ -25,8 +26,9 @@ export async function POST(req: Request) {
     const file = sent.get("file");
     if (!(file instanceof File) || !file.size) return reply(400, { error: "The game file is missing. Send it as file, either one .html file or a .zip with index.html at the top." });
     form.set("file", file);
-    const { slug, media } = await withTicket(code, async (user) => { const slug = await publishGame(user, form); return { slug, media: newTicket(user, slug) }; });
-    return reply(201, { published: true, page: `${origin}/games/${slug}`, next: "Now send the cover, screenshots and gameplay video.", media: mediaHelp(origin, media) });
+    const run = async (user: User) => { const slug = await publishGame(user, form); return { slug, media: newTicket(user, slug) }; };
+    const { slug, media } = await (isAgentKey(code) ? readAgentKey(code).then(run) : withTicket(code, run));
+    return reply(201, { published: true, slug, page: `${origin}/games/${slug}`, next: "Now send the cover, screenshots and gameplay video.", media: mediaHelp(origin, media) });
   } catch (e) {
     if (e instanceof UserError) return reply(400, { error: e.message });
     console.error("publish", e);
