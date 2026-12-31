@@ -26,6 +26,10 @@ export type User = {
   /** Shows "Open to building together" on the profile. */
   collab?: boolean;
   dmsOff?: boolean;
+  /** Games this person saved, newest first. Only they can see the list. */
+  saved?: string[];
+  /** The current key for this person's agents. A new one replaces it. */
+  agentKey?: string;
 };
 
 export const isStaff = (u: User | null) => !!u && !!(u.admin || u.mod);
