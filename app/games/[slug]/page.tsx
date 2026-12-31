@@ -21,7 +21,8 @@ import { requestOrigin } from "@/lib/oauth";
 import { newTicket } from "@/lib/ticket";
 import { getPicks, pastPicks, pickLabel } from "@/lib/picks";
 import { canRemix, familyTree } from "@/lib/remix";
-import { ago, hostOf, when } from "@/lib/site";
+import { getPosts } from "@/lib/posts";
+import { ago, hostOf, jsonLd, mediaUrl, siteUrl, when } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ published?: string }> };
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGame((await params).slug);
   if (!game || game.hidden) return { title: "Game not found", robots: { index: false } };
   return {
-    title: game.title, description: game.tagline, alternates: { canonical: `/games/${game.slug}` },
+    title: `${game.title}: free ${game.genre === "Tech demo" ? "tech demo" : `${game.genre.toLowerCase()} game`} made with AI`, description: game.tagline, alternates: { canonical: `/games/${game.slug}` },
     openGraph: { title: game.title, description: game.tagline}, twitter: { card: "summary_large_image" },
   };
 }
@@ -53,7 +54,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const played = plays[slug] ?? 0, people = players[slug] ?? 0;
   const ld = {
     "@context": "https://schema.org", "@type": "VideoGame", name: game.title, description: game.tagline, genre: game.genre,
-    author: { "@type": "Person", name: game.makerName }, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any",
+    author: { "@type": "Person", name: game.makerName }, url: `${siteUrl()}/games/${slug}`, datePublished: new Date(game.created).toISOString(), dateModified: new Date(game.updated).toISOString(), isAccessibleForFree: true, image: game.shots?.length ? game.shots.map((s) => siteUrl() + mediaUrl("s", slug, s)) : `${siteUrl()}/games/${slug}/opengraph-image`, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any",
     ...(game.ratingCount ? { aggregateRating: { "@type": "AggregateRating", ratingValue: average(game).toFixed(1), ratingCount: game.ratingCount } } : {}),
   };
   const note = (c: Comment) => c.gone ? <p className="muted">This comment was removed.</p> : (
@@ -67,10 +68,11 @@ export default async function GamePage({ params, searchParams }: Props) {
       </div>
     </div>
   );
+  const story = (await getPosts("guide")).find((p) => p.game === slug);
   const threads = comments.filter((c) => !c.parent).reverse().slice(0, 200);
   return (
     <div className="game">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <div className="hero">
         <div className="wrap hero-in">
           {game.hidden && game.review && owner && (game.review.state === "waiting" ? <div className="note review-note"><strong>Under review</strong><p>{published ? "Thanks for submitting. " : ""}Your game isn&apos;t public yet. Only you and the moderators can see this page. A moderator looks at every new game, and you get a notification when it&apos;s decided. You can still update it and add images.</p></div>
@@ -116,6 +118,7 @@ export default async function GamePage({ params, searchParams }: Props) {
         <div className="game-main">
           {origin && !game.hidden && <AwardBanner origin={origin} code={game.kind === "link" ? "" : newTicket(user!, slug)} slug={slug} title={game.title} award={awards[0].label.replace(/^G/, "g")} image={`${origin}/badge/${slug}/${awards[0].key}`} hosted={game.kind !== "link"} />}
           {game.description && <section><h2>About this game</h2><p className="pre">{game.description}</p></section>}
+          {story && <section><h2>How it was made</h2><p><Link href={`/guides/${story.slug}`}>{story.title}</Link>. {story.summary}</p></section>}
           {game.prompt && (
             <section className="panel">
               <h2>The prompt that started it</h2>
