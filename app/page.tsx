@@ -5,6 +5,7 @@ import { AgentPanel } from "@/components/agent";
 import { GameCard } from "@/components/bits";
 import { GenreIcon } from "@/components/icons";
 import { Shelf } from "@/components/shelf";
+import { Recent } from "@/components/recent";
 import { Search } from "@/components/search";
 import { getHeat, getPlays, publicGames, rankModels, sortGames, type Game } from "@/lib/games";
 import { gameOfDay, getPicks, today, turns } from "@/lib/picks";
@@ -39,6 +40,8 @@ export default async function Home() {
   const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g) => <GameCard key={g.slug} game={g} label={label(g)} />)}{add}</>;
   const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g);
+  // A member's game with real pictures if there is one, otherwise a starter game.
+  const sample = sortGames(games, "featured", plays).find((g) => g.maker !== "house" && (g.cover || g.shots?.length)) ?? games.find((g) => g.slug === "soft-landing") ?? games[0];
   const { ranked } = rankModels(games, plays);
   return (
     <div className="wrap page home">
@@ -48,11 +51,12 @@ export default async function Home() {
         <nav className="chips" aria-label="Genres"><Link href="/games">All games</Link>{GENRES.filter((g) => games.some((x) => x.genre === g)).map((g) => <Link key={g} href={`/games?genre=${g}`}><GenreIcon genre={g} />{g}</Link>)}</nav>
       </header>
 
+      <Recent />
       <Shelf tabs={[
         { label: "Featured", href: "/games?sort=featured", games: shelf(featured) }, { label: "Trending", href: "/games?sort=hot", games: by("hot") }, { label: "Popular", href: "/games?sort=played", games: by("played") },
         { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
       ]} />
-      <AgentPanel />
+      {sample && <AgentPanel game={sample} />}
       <div className="columns">
         <Picks title="Skills" href="/skills" items={["game-loop", "game-feel", "web-game-playtest"].flatMap((slug) => LIBRARY_SKILLS.filter((s) => s.slug === slug)).map((s) => ({ href: `/skills#${s.slug}`, title: s.title, text: s.summary }))} />
         <Picks title="Guides" href="/guides" items={guides.slice(0, 3).map((p) => ({ href: `/guides/${p.slug}`, title: p.title, text: p.summary }))} />

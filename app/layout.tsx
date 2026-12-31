@@ -12,7 +12,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
-import { Bell, BookmarkSimple, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users } from "@phosphor-icons/react/dist/ssr";
+import { Bell, BookmarkSimple, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { queueCount } from "@/lib/queue";
 import { SOCIAL } from "@/components/social";
 import { Logo } from "@/components/logo";
 import { GameCard } from "@/components/bits";
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name}: play, rate and share games made with AI`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website" },
+  twitter: { card: "summary_large_image", creator: "@martinleblanc" },
 };
 /** What the visitor chose, or undefined to follow their device. */
 const getTheme = async () => { const v = (await cookies()).get("theme")?.value; return v === "light" || v === "dark" ? v : undefined; };
@@ -75,7 +77,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [unread, fresh] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle)]) : [0, 0];
+  const [unread, fresh, queue] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle), isStaff(user) ? queueCount() : 0]) : [0, 0, 0];
   return (
     <html lang="en" data-theme={await getTheme()} suppressHydrationWarning>
       <body>
@@ -83,11 +85,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <header className="top">
           <div className="wrap top-in">
             <Link className="logo" href="/"><Logo /></Link>
-            <Mega menus={await menus()} unread={user ? unread : null} account={<>{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
+            <Mega menus={await menus()} unread={user ? unread : null} account={<>{isStaff(user) && <Link href="/admin">Moderation{queue > 0 && ` (${queue})`}</Link>}{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
             <div className="top-user">
               <ThemeToggle />
               <Link className="account" href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>
-              {user && <Link className="bell" href="/saved" aria-label="Saved games" title="Saved games"><BookmarkSimple weight="fill" aria-hidden /></Link>}
+              {isStaff(user) && <Link className="bell" href="/admin" aria-label={queue ? `Moderation, ${queue} waiting` : "Moderation"} title="Moderation"><ShieldCheck weight="fill" aria-hidden />{queue > 0 && <span className="badge" aria-hidden="true">{queue > 9 ? "9+" : queue}</span>}</Link>}
+              {user && <Link className="account to-saved" href="/saved" title="Saved games"><BookmarkSimple weight="fill" aria-hidden />Saved</Link>}
               {user && <Link className="bell" href="/notifications" aria-label={fresh ? `Notifications, ${fresh} new` : "Notifications"}><Bell weight="fill" aria-hidden />{fresh > 0 && <span className="badge" aria-hidden="true">{fresh > 9 ? "9+" : fresh}</span>}</Link>}
               <Link className="btn btn-sm" href="/submit">Submit a game</Link>
             </div>
