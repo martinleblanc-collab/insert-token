@@ -57,6 +57,7 @@ Hand it over without explaining anything, and watch them play. If they ask what 
   },
   {
     kind: "guide", slug: "3d-racing-game", title: "How we made a 3D racing game with AI", builtIn: true, author: "Martin LeBlanc", date: Date.UTC(2026, 11, 31), next: ["prompts-that-work", "get-ready-to-upload"], game: "jet-stream-3000",
+    description: "How the browser racer Jet Stream 3000 was made with Claude in 83 versions: what I asked for, what went wrong, and prompts to copy for your own 3D racing game.",
     summary: "What I asked for, what went wrong, and prompts you can reuse.",
     body: `[Jet Stream 3000](/games/jet-stream-3000) is an anti-gravity racer that runs in the browser. I described it and [Claude](https://claude.com) wrote the code. It took 83 published versions, and most of the improvements came from playing it and saying what felt wrong. The prompts below are tidied-up versions of how we worked, ready to copy.
 
@@ -209,6 +210,106 @@ Each change goes online by itself as soon as it's saved to the project, so playe
 None of these habits is clever. Notes describe the screen. New things wait in the next version. Art follows one palette. Every bug leaves a check behind. The AI is told when it fails. Together they let one person and an AI keep a large game playable for six weeks of daily changes.
 
 [Play The Second Landing](/games/the-second-landing)`,
+  },
+  {
+    kind: "guide", slug: "what-is-a-vibe-coded-game", title: "What is a vibe coded game?", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["your-first-game", "where-to-publish"],
+    summary: "What the word means, how these games are made, and how to find good ones.",
+    description: "A vibe coded game is made by describing it to an AI, which writes the code. What the word means, how it works, what goes wrong and examples to play.",
+    body: `A vibe coded game is a game that someone made by describing it to an AI. The AI writes the code. The person plays the result, says what should change, and repeats that until the game is good.
+
+You may also see "AI-made game" or "game made with AI". People mostly mean the same thing.
+
+## Where the word comes from
+
+AI researcher Andrej Karpathy came up with "vibe coding" in February 2025, for a way of programming where you say what you want and leave the code to the AI. Collins Dictionary made it the word of the year for 2025. [Unity's glossary](https://unity.com/en/glossary/vibe-coding) has a short history.
+
+## How one is made
+
+1. You describe a small game to an AI such as Claude, ChatGPT or Gemini.
+2. It gives you a file that runs in your browser.
+3. You play it and say what feels wrong: too slow, too hard, or "I didn't see what hit me".
+4. The AI changes it, and you play again.
+
+The first version often takes minutes. A good one takes much longer, because most of the work is playing and deciding. Two games on this site show the range: [Jet Stream 3000](/guides/3d-racing-game) took 83 published versions, and [The Second Landing](/guides/the-second-landing) took six weeks and 815 changes.
+
+## Is it still your game?
+
+You choose the idea, the rules, the look and when it's done. The AI writes the code. Think of a director who doesn't hold the camera. How much of a game was made by hand differs a lot, so many developers say which AI and which services they used. Here, that's on the game's page.
+
+## What usually goes wrong
+
+- **The idea is too big.** Ten half-working parts are worse than one that works.
+- **Nobody else tried it.** The person who made a game already knows what to do. Everyone else doesn't.
+- **It looks like other AI games.** The same gradients and fonts come back unless you ask for something else.
+- **One change breaks another.** Save a copy each time the game gets better, so you can go back.
+
+The guides on [prompts](/guides/prompts-that-work) and [fixing a broken game](/guides/fix-a-broken-game) help with these.
+
+## How to find good ones
+
+Look for a game that starts quickly, explains itself while you play and has been updated more than once. On Insert Token you can sort by [rating](/games?sort=top) or by [genre](/genres), and there's a [game of the day](/picks). People have to play a game here before they can rate it.
+
+## Make one yourself
+
+You don't need to know how to code. [Your first game](/guides/your-first-game) takes you from an idea to a finished file, with prompts you can copy.`,
+  },
+  {
+    kind: "guide", slug: "where-to-publish", title: "Where to publish a game you made with AI", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["get-ready-to-upload", "phones-and-touch"],
+    summary: "Five places for a browser game, what each one says about AI, and which to pick.",
+    description: "Where to publish a browser game made with AI: Insert Token, itch.io, CrazyGames, Poki or your own site. What each says about AI and which to pick.",
+    body: `Most games made with AI run in a browser, so you can put them online for free today. Where you should do it depends on what you want: feedback, money or full control. You can often use more than one, but check if a site asks for exclusive rights.
+
+We checked the rules below on 31 December 2026. They change often, so follow the links before you upload.
+
+| Place | Good for | About AI |
+| --- | --- | --- |
+| **Insert Token** | Players and reviews for games made with AI | Made for it |
+| **itch.io** | A page of your own, donations | Allowed, and they ask you to label it |
+| **CrazyGames** | Earning from ads | AI tools are fine, clones aren't |
+| **Poki** | Polished games | Allowed, if you can show how you made it |
+| **Your own site** | Full control | Your rules |
+
+## Insert Token
+
+This is our site, so we're not neutral. The games here are made with AI, so nobody will ask you to defend that. You get a page with screenshots, a video, ratings and reviews. It's free, and you keep all rights. A moderator looks at each new game before it's public.
+
+We host games up to 4 MB as one HTML file or a zip. A bigger game, or one that needs its own server, goes in as a link to your site. [Submit a game](/submit), or [let your AI do it](/connect).
+
+## itch.io
+
+A home for independent games of every kind. You upload one HTML file or a zip with \`index.html\` in it, up to 500 MB when unpacked. Browser games can take donations. To set a price, you have to offer a download instead.
+
+itch.io asks you to use its AI Disclosure section if the game contains anything made by generative AI, and it may remove mass-produced pages from its lists. Say in the description what you did yourself. Read the [upload guide](https://itch.io/docs/creators/html5) and the [quality rules](https://itch.io/docs/creators/quality-guidelines).
+
+## CrazyGames
+
+A game site that shares its ad money with developers. People test each game before it goes out to a small group of players, and the games that do well can get a full launch. They turn down clones. You don't have to publish only there.
+
+To earn money you add their code to your game, and they pay out once you've earned 100 euros. Their [FAQ](https://docs.crazygames.com/faq/) says AI can help with code, art and sound.
+
+## Poki
+
+Poki is picky. Trying out ideas with AI is fine, but they want to see your own work on top before a game goes further. They may ask which tools you used and to see your prompts, so keep them. They also ask you to remove leftover prompt text and AI watermarks. Read their [page about AI](https://developers.poki.com/guide/content-player-safety).
+
+## Your own site
+
+A single HTML file runs on almost any web host, and many have a free plan. You decide everything and can use a server for accounts or multiplayer. The hard part is getting people to find it, so list it in places where they already look for games.
+
+## Which one to pick
+
+- **You just finished your first game:** Insert Token or itch.io.
+- **You want to know if it's good:** somewhere people write reviews, and one friend who hasn't seen it.
+- **You want to earn money:** look at CrazyGames, and at Poki when the game is polished.
+- **It needs a server:** your own site, with a link from the others.
+
+## Before you upload
+
+- Check that you may use every picture, sound and font. Some AI services limit commercial use or want credit.
+- Play it on a phone. [This guide](/guides/phones-and-touch) shows how to add touch controls.
+- Take screenshots of real play, not of the menu.
+- Write one sentence that says what you do in the game.
+
+[Get your game ready to upload](/guides/get-ready-to-upload) has the full list.`,
   },
   {
     kind: "guide", slug: "prompts-that-work", title: "Write prompts that produce playable games", builtIn: true, author: A, date: D,

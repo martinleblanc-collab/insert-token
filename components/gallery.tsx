@@ -26,7 +26,7 @@ export function Gallery({ slug, title, cover, shots, clip, video }: { slug: stri
         {now.kind === "clip" ? <video key={now.src} ref={film} src={now.src} aria-label={`Gameplay video of ${title}`} muted loop playsInline controls preload="metadata" poster={shots[0] ? `${mediaUrl("s", slug, shots[0])}?w=960` : undefined} />
           : now.kind === "video" ? <iframe key={now.src} src={now.src} title={`Trailer of ${title}`} allow="autoplay; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
           // eslint-disable-next-line @next/next/no-img-element
-          : <img key={now.src} className="page-fade" {...picture(now.src, "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem")} alt={`${now.label} of ${title}`} />}
+          : <img key={now.src} className="page-fade" {...picture(now.src, "(max-width: 40rem) 66vw, (max-width: 56rem) 100vw, 45rem")} alt={`${now.label} of ${title}`} fetchPriority={at ? undefined : "high"} />}
         {items.length > 1 && <>
           <button type="button" className="gallery-go" aria-label="Previous" onClick={() => go(-1)}><CaretLeft weight="bold" aria-hidden /></button>
           <button type="button" className="gallery-go is-next" aria-label="Next" onClick={() => go(1)}><CaretRight weight="bold" aria-hidden /></button>

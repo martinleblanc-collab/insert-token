@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { DownloadSimple, Toolbox, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import { LIBRARY, LIBRARY_SKILLS, SOURCES } from "@/content/library";
@@ -7,7 +7,7 @@ import { SkillArt } from "@/components/skill-art";
 import { siteUrl } from "@/lib/site";
 import { allSkills } from "@/lib/skills";
 
-export const metadata: Metadata = { title: "Skills for making games", description: "Free skills that teach your AI how to make better games. Download them for Claude, ChatGPT, Codex, Cursor and other AI apps.", alternates: { canonical: "/skills" } };
+export const metadata = pageMeta({ title: "Skills for making games", description: "Free skills that teach your AI how to make better games. Download them for Claude, ChatGPT, Codex, Cursor and other AI apps.", path: "/skills" });
 
 function Card({ slug, title, summary, href, by }: { slug: string; title: string; summary: string; href: string; by: string }) {
   const away = href.startsWith("https:");

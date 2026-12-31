@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { SocialButtons } from "@/components/social";
 
-export const metadata: Metadata = { title: "About", description: "Insert Token is a free place to play, rate and publish browser games made with AI.", alternates: { canonical: "/about" } };
+export const metadata = pageMeta({ title: "About", description: "Insert Token is a free place to play, rate and publish browser games made with AI. Read why it exists and who makes it.", path: "/about" });
 
 export default function About() {
   return (

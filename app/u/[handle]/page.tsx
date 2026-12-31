@@ -7,6 +7,7 @@ import { getUser, type User } from "@/lib/auth";
 import { allGames, getPlays, getReviews, makerStats } from "@/lib/games";
 import { validHandle } from "@/lib/messages";
 import { getPicks, pastPicks } from "@/lib/picks";
+import { NOINDEX, pageMeta } from "@/lib/seo";
 import { when } from "@/lib/site";
 import { getDoc } from "@/lib/store";
 
@@ -18,7 +19,11 @@ const load = async (props: Props) => {
 };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const u = await load(props);
-  return u ? { title: u.name, description: u.bio || `See the games and reviews by ${u.name}.` } : { title: "Profile not found" };
+  if (!u) return { title: "Profile not found" };
+  const games = (await allGames()).filter((g) => g.maker === u.handle && !g.hidden);
+  const some = `${games.slice(0, 3).map((g) => g.title).join(", ")}${games.length > 3 ? " and more" : ""}`;
+  // Profiles without a game stay out of search engines, so nobody makes an account only to be found there.
+  return { ...pageMeta({ title: `Games by ${u.name}`, description: games.length ? `Play ${some}, made with AI by ${u.name}. Free in your browser.` : `See the reviews by ${u.name}.`, path: `/u/${u.handle}` }), ...(games.length ? {} : { robots: NOINDEX }) };
 }
 
 export default async function Profile(props: Props) {

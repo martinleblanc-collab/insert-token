@@ -12,6 +12,9 @@ import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
 import { WhenBack } from "@/components/refresher";
+import { Crumbs } from "@/components/crumbs";
+import { genreHref } from "@/content/genres";
+import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
 import { PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
@@ -29,10 +32,11 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ publis
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGame((await params).slug);
   if (!game || game.hidden) return { title: "Game not found", robots: { index: false } };
-  return {
-    title: `${game.title}: free ${game.genre === "Tech demo" ? "tech demo" : `${game.genre.toLowerCase()} game`} made with AI`, description: game.tagline, alternates: { canonical: `/games/${game.slug}` },
-    openGraph: { title: game.title, description: game.tagline}, twitter: { card: "summary_large_image" },
-  };
+  const kind = game.genre === "Tech demo" ? "tech demo" : `${game.genre.toLowerCase()} game`;
+  // The short description alone doesn't say what the page is, so search results get a sentence more.
+  const pitch = /[.!?]$/.test(game.tagline) ? game.tagline : `${game.tagline}.`;
+  const meta = pageMeta({ title: `${game.title}: free ${kind} made with AI`, description: `${pitch} Free ${kind} for your browser, made with ${game.tool === "Other" ? "AI" : game.tool} by ${game.makerName}.`, path: `/games/${game.slug}`, ownImage: true });
+  return { ...meta, openGraph: { ...meta.openGraph, title: game.title, description: game.tagline } };
 }
 
 export default async function GamePage({ params, searchParams }: Props) {
@@ -73,6 +77,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   return (
     <div className="game">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      <Crumbs quiet items={[["Games", "/games"], [game.genre, genreHref(game.genre)]]} here={game.title} />
       <div className="hero">
         <div className="wrap hero-in">
           {game.hidden && game.review && owner && (game.review.state === "waiting" ? <div className="note review-note"><strong>Under review</strong><p>{published ? "Thanks for submitting. " : ""}Your game isn&apos;t public yet. Only you and the moderators can see this page. A moderator looks at every new game, and you get a notification when it&apos;s decided. You can still update it and add images.</p></div>
@@ -82,7 +87,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {published && owner && !game.hidden && <p className="note note-good">Your game is live. Share this page and ask someone to play it.</p>}
           {game.hidden && !game.review && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
           <div className="hero-media">
-            <p className="tags"><Link href={`/games?genre=${encodeURIComponent(game.genre)}`}><GenreIcon genre={game.genre} />{game.genre}</Link></p>
+            <p className="tags"><Link href={genreHref(game.genre)}><GenreIcon genre={game.genre} />{game.genre}</Link></p>
             <Gallery slug={slug} title={game.title} cover={game.clip || game.shots?.length || game.video ? null : <Cover game={game} big />} shots={game.shots ?? []} clip={game.clip} video={game.video} />
           </div>
           <div className="hero-text">
@@ -105,7 +110,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           <dl>
             <dt>Developer</dt><dd>{game.maker === "house" ? game.makerName : <><Link href={`/u/${game.maker}`}>{game.makerName}</Link>{!owner && <> (<Link href={`/messages/${game.maker}`}>send a message</Link>)</>}</>}</dd>
             {game.from && <><dt>Remixed from</dt><dd>{parent ? <><Link href={`/games/${parent.slug}`}>{parent.title}</Link> by {parent.makerName}</> : "A game that is no longer here"}</dd></>}
-            <dt>Made with</dt><dd><Link href={`/games?tool=${game.tool}`}>{game.tool === "Other" ? "Another AI" : game.tool}</Link></dd>
+            <dt>Made with</dt><dd><Link href={game.tool === "Other" ? "/games?tool=Other" : `/made-with/${game.tool.toLowerCase()}`}>{game.tool === "Other" ? "Another AI" : game.tool}</Link></dd>
             {game.model && <><dt>Model</dt><dd><Link href={`/games?model=${encodeURIComponent(game.model)}`}>{game.model}</Link></dd></>}
             {!!game.services?.length && <><dt>Services</dt><dd>{game.services.map((s, i) => <span key={s}>{i > 0 && ", "}<Link href={`/games?q=${encodeURIComponent(s)}`}>{s}</Link></span>)}</dd></>}
             <dt>Phones</dt><dd>{game.touch ? "Works on phones" : "Best on a computer"}</dd>

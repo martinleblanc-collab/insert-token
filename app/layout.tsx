@@ -25,12 +25,13 @@ import { publicGames } from "@/lib/games";
 import { unreadCount } from "@/lib/messages";
 import { unseenCount } from "@/lib/notes";
 import { gameOfDay, getPicks } from "@/lib/picks";
-import { GENRES, SITE, siteUrl } from "@/lib/site";
+import { genreHref } from "@/content/genres";
+import { GENRES, HOME_TITLE, SITE, siteUrl } from "@/lib/site";
 import { logOut } from "./account-actions";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE.name}: play free vibe coded games made with AI`, template: `%s | ${SITE.name}` },
+  title: { default: HOME_TITLE, template: `%s | ${SITE.name}` },
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website" },
   twitter: { card: "summary_large_image", creator: "@martinleblanc" },
@@ -51,7 +52,7 @@ async function menus(): Promise<Menu[]> {
       { title: "Find a game", items: [
         { href: "/games", label: "All games", icon: <SquaresFour weight="fill" />, text: "Search and filter everything" }, { href: "/games?sort=featured", label: "Featured", icon: <Star weight="fill" />, text: "Games we recommend" }, { href: "/games?sort=hot", label: "Trending", icon: <Fire weight="fill" />, text: "Most played right now" }, { href: "/games?sort=played", label: "Popular", icon: <TrendUp weight="fill" />, text: "Most played of all time" },
         { href: "/games?sort=top", label: "Top rated", icon: <Trophy weight="fill" />, text: "Best ratings from players" } ] },
-      { title: "Genres", chips: true, items: GENRES.map((g) => ({ href: `/games?genre=${g}`, label: g, icon: <GenreIcon genre={g} /> })) },
+      { title: "Genres", chips: true, items: GENRES.map((g) => ({ href: genreHref(g), label: g, icon: <GenreIcon genre={g} /> })) },
     ] },
     { label: "Developers", groups: [
       { title: "Publish your game", items: [
@@ -70,7 +71,7 @@ async function menus(): Promise<Menu[]> {
 }
 
 const FOOT: { title: string; links: [string, string][] }[] = [
-  { title: "Games", links: [["All games", "/games"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
+  { title: "Games", links: [["All games", "/games"], ["Genres", "/genres"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
   { title: "Developers", links: [["Submit a game", "/submit"], ["Publish from your AI app", "/connect"], ["Skills", "/skills"], ["Guides", "/guides"]] },
   { title: "Insert Token", links: [["About", "/about"], ["Blog", "/blog"], ["Rules and privacy", "/rules"]] },
 ];
@@ -101,8 +102,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <div className="wrap">
             <div className="foot-top"><Link className="foot-logo" href="/"><Logo /></Link><p>{SITE.tagline}. Free to play and free to publish.</p><Link className="btn btn-lg" href="/submit">Submit a game</Link></div>
             <nav aria-label="Footer">
-              {FOOT.map((g) => <div key={g.title}><h2>{g.title}</h2><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}{g.title === "Insert Token" && SOCIAL.map(({ name, href, Icon }) => <li key={href}><a className="foot-social" href={href} target="_blank" rel="noreferrer"><Icon weight="fill" aria-hidden />{name}</a></li>)}</ul></div>)}
-              <div><h2>Account</h2><ul>{user ? <>
+              {FOOT.map((g) => <div key={g.title}><p className="foot-title">{g.title}</p><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}{g.title === "Insert Token" && SOCIAL.map(({ name, href, Icon }) => <li key={href}><a className="foot-social" href={href} target="_blank" rel="noreferrer"><Icon weight="fill" aria-hidden />{name}</a></li>)}</ul></div>)}
+              <div><p className="foot-title">Account</p><ul>{user ? <>
                 <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/saved">Saved games</Link></li><li><Link href="/settings">Settings</Link></li>
                 {isStaff(user) && <li><Link href="/admin">{user.admin ? "Admin" : "Moderation"}</Link></li>}
                 <li><form action={logOut}><button className="link">Sign out</button></form></li>
