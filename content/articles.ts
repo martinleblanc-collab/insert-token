@@ -243,6 +243,7 @@ Uploaded games run in a sandbox that keeps them apart from players' accounts.
 - **Works:** canvas, WebGL, sound, keyboard, touch, full screen, and scripts from public CDNs.
 - **Works:** \`localStorage\`, up to 200 KB per game. Saves stay in the player's browser.
 - **Doesn't work:** cookies, IndexedDB, pop-ups, and links that leave the page.
+- **Games with their own server:** if your game has accounts, shared leaderboards or multiplayer, submit it as a link instead. It then opens on your own site, where everything works.
 - **Be careful:** never put an API key in a game. Anyone can read the code.
 
 ## Before you submit

@@ -53,7 +53,7 @@ export function Player({ slug, title, src }: { slug: string; title: string; src:
       </div>
       <div ref={stage} className="play-stage">
         {name !== null && <iframe key={round} ref={frame} name={name} src={src} title={title} allow="fullscreen; autoplay; gamepad"
-          sandbox="allow-scripts allow-pointer-lock allow-orientation-lock allow-modals" onLoad={() => frame.current?.focus()} />}
+          sandbox="allow-scripts allow-forms allow-pointer-lock allow-orientation-lock allow-modals" onLoad={() => frame.current?.focus()} />}
       </div>
     </div>
   );

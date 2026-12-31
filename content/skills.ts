@@ -24,6 +24,7 @@ A moderator looks at every new game before it's public. Updates to a public game
 ## Get the game ready
 - One HTML file that runs on its own, or a .zip of the finished build with index.html at the top and relative paths. 4 MB at most.
 - It runs in a sandboxed frame. localStorage works. Cookies, IndexedDB, pop-ups and links that leave the page don't.
+- Does the game call its own server, such as for accounts, leaderboards or multiplayer? Then don't upload it. Ask the user to submit it as a link at https://www.inserttoken.games/submit, so it opens on their own site. If they still want a copy here, the server must allow requests from any origin.
 - Play one full round before you send it: start, lose, restart. Fix every error in the console.
 - No API keys or passwords in the game. Anyone can read its code.
 

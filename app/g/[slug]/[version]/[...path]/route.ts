@@ -9,7 +9,7 @@ import { typeOf } from "@/lib/upload";
 // Everything a player uploads is untrusted. The sandbox (without allow-same-origin) gives it a throwaway
 // origin, even when opened directly, so it can never read this site's cookies or act as the player.
 const SANDBOX = {
-  "Content-Security-Policy": "sandbox allow-scripts allow-pointer-lock allow-orientation-lock allow-modals; frame-ancestors 'self'",
+  "Content-Security-Policy": "sandbox allow-scripts allow-forms allow-pointer-lock allow-orientation-lock allow-modals; frame-ancestors 'self'",
   "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Origin": "*",
   "Referrer-Policy": "no-referrer",
