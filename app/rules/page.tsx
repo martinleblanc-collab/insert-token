@@ -13,6 +13,12 @@ export default function Rules() {
         <li>No sexual content, hate, harassment, or graphic violence. Nothing that harms or sexualizes children, ever.</li>
         <li>Name the AI you used honestly. You keep all rights to your game, and you let this site store and show it until you delete it.</li>
       </ul>
+      <h2>Games we add ourselves</h2>
+      <ul>
+        <li>We sometimes add a game that its developer shared on X. The page says so, names them, and links to the post and to their game. We never copy the game itself.</li>
+        <li>The developer can claim the game and take over its page. If they don&apos;t want it here, a report on the game&apos;s page is enough, and we&apos;ll remove it.</li>
+        <li>Until it&apos;s claimed we store their name and username on X, and nothing else about them.</li>
+      </ul>
       <h2>Remixes</h2>
       <ul>
         <li>When you allow remixes, you let anyone copy your game&apos;s code, change it and publish the result here or elsewhere, as long as they credit you.</li>

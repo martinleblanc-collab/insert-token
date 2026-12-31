@@ -43,6 +43,8 @@ export type Game = {
   from?: string;
   featured?: boolean;
   hidden?: boolean;
+  /** The post on X that an admin added this game from. */
+  post?: string;
   /** Set until a moderator approves a new game, which stays hidden meanwhile. `note` is the moderator's message to the developer. */
   review?: { state: "waiting" | "changes" | "rejected"; note?: string; at: number };
 };
