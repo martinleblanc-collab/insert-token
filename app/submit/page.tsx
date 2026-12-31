@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowsClockwise, ImageSquare } from "@phosphor-icons/react/dist/ssr";
 import { GameForm } from "@/components/forms";
 import { AgentSnippet } from "@/components/snippet";
 import { getUser } from "@/lib/auth";
-import { getGame, modelNames, publicGames } from "@/lib/games";
+import { allGames, getGame, modelNames, publicGames } from "@/lib/games";
 import { requestOrigin } from "@/lib/oauth";
 import { canRemix } from "@/lib/remix";
 import { newTicket } from "@/lib/ticket";
@@ -15,11 +16,23 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
   const original = remix ? await getGame(String(remix)) : null;
   const from = canRemix(original) ? original : null;
   const words = String(idea ?? "").slice(0, 600);
+  const mine = user && !from ? (await allGames()).filter((g) => g.maker === user.handle).sort((a, b) => b.updated - a.updated) : [];
   const next = encodeURIComponent(from ? `/submit?${new URLSearchParams({ remix: from.slug, ...(words ? { idea: words } : {}) })}` : "/submit");
   return (
     <div className="wrap page narrow">
       <h1>{from ? "Publish your remix" : "Submit a game"}</h1>
       {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. It&apos;s free, and people can play it right away.</p>}
+      {mine.length > 0 && (
+        <section className="own-games">
+          <h2>Update a game you&apos;ve published</h2>
+          <ul>{mine.map((g) => (
+            <li key={g.slug}><Link href={`/games/${g.slug}`}><strong>{g.title}</strong></Link><div className="row">
+              <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit#media`}><ImageSquare weight="fill" aria-hidden />Add images and video</Link>
+              <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit`}><ArrowsClockwise weight="bold" aria-hidden />Update the game</Link>
+            </div></li>
+          ))}</ul>
+        </section>
+      )}
       {user ? <>
         <AgentSnippet origin={await requestOrigin()} code={newTicket(user)} from={from ? { slug: from.slug, title: from.title } : undefined} />
         <h2 className="or">Or do it yourself</h2>

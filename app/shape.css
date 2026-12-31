@@ -39,12 +39,14 @@
 /* ---------- Images, cards and panels ---------- */
 .cover, .card-clip, .skill-art { --cut: 1rem; --cut-b: 0rem; } .gallery-main { --cut: 1.75rem; --cut-b: 0rem; } .gallery:has(.gallery-row) .gallery-main { --cut: 1.25rem; } .gallery-main .cover { clip-path: none; }
 .card, .skill-grid li { --cut: 1.25rem; --cut-b: .75rem; } .card .cover::after { box-shadow: none; }
-/* The invitation to add a game: magenta, with a black button. The picture sits under the text, or beside it when there's room. */
-.card-add { container-type: inline-size; position: relative; align-content: start; min-height: 18rem; border: 0; border-radius: 0; background: var(--magenta); color: var(--on-color); clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 1.75rem 100%, 0 calc(100% - 1.75rem)); }
-.card-add > div { position: relative; z-index: 1; } .card-add h3 { font: 600 1.375rem/1.2 var(--display, var(--font)); } .card-add p { color: inherit; } .card-add .btn { --b-bg: var(--on-color); --b-ink: #fcfaff; --b-hover: #270370; color: #fcfaff; }
+/* The invitation to add a game: periwinkle, with a dark button. The picture sits under the text, or beside it when there's room. */
+.card-add { container-type: inline-size; position: relative; align-content: start; min-height: 18rem; border: 0; border-radius: 0; background: #e2d6ff; color: var(--on-color); clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 1.75rem 100%, 0 calc(100% - 1.75rem)); }
+.card-add > .add-text { position: relative; z-index: 1; } .card-add h3 { font: 600 1.375rem/1.2 var(--display, var(--font)); } .card-add p { color: inherit; } .card-add .btn { --b-bg: var(--on-color); --b-ink: #fcfaff; --b-hover: #270370; color: #fcfaff; }
+.card-add > .add-ground { position: absolute; inset: auto 0 0; height: 13.8%; background: linear-gradient(#a78bfa 25%, #6d40f6 0); }
 .add-art { position: absolute; right: 0; bottom: 0; height: auto; width: 100%; } .add-art .wide { display: none; }
-@container (min-width: 32rem) { .add-art { width: auto; height: 100%; } .add-art .wide { display: inline; } }
-.card-add::before { content: ""; position: absolute; inset: auto 0 0; height: 22.2%; background: linear-gradient(var(--violet) 25%, #270370 0); } @container (max-width: 31.99rem) { .add-art { background: var(--magenta); } }
+@container (min-width: 28rem) { .add-art { width: auto; height: 62%; } }
+@container (min-width: 46rem) { .add-art { height: 100%; } .add-art .wide { display: inline; } .card-add > .add-ground { height: 22.2%; } }
+@container (max-width: 27.99rem) { .add-art { background: #e2d6ff; } }
 @media (max-width: 40rem) { .card-add { min-height: 21rem; padding: var(--s4); } }
 .agent, .panel, .snippet { --cut: 1.75rem; --cut-b: 1.75rem; } .choices li, .mega-tip, .skill-why > div, .empty { --cut: 1.25rem; } .note, .by-dev, .code, .code-box, .prose pre { --cut: .75rem; } .shots img { --cut: .5rem; --cut-b: 0rem; }
 
@@ -75,3 +77,15 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 @media (hover: hover) { .save[aria-pressed=false] { opacity: 0; } .card:hover .save, .save:focus-visible { opacity: 1; } }
 .code, .code-box, .mono, .prose pre { font-variant-ligatures: none; }
 .foot .foot-social { display: inline-flex; align-items: center; gap: .5rem; }
+
+/* ---------- The publish panel on the front page. Looks the same in light and dark ---------- */
+.page > .agent-big { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5) var(--s6); align-items: center; margin-top: var(--s6); padding: var(--s6); background: #270370; color: #fcfaff; clip-path: polygon(0 0, calc(100% - 2.5rem) 0, 100% 2.5rem, 100% 100%, 2.5rem 100%, 0 calc(100% - 2.5rem)); }
+.agent-say { display: grid; gap: var(--s3); justify-items: start; } .agent-big h2 { font: 600 clamp(1.625rem, 3.2vw, 2.375rem)/1.12 var(--display); text-wrap: balance; } .agent-say p { max-width: 27rem; color: #cdbcff; font-size: 1.0625rem; } .agent-say .row { margin-top: var(--s2); }
+.agent-big .btn { --b-bg: #f9e600; --b-edge: #f9e600; --b-hover: #fff27a; --b-ink: #0e022c; color: #0e022c; } .agent-big .btn-line { --b-bg: #270370; --b-edge: #8660ff; --b-hover: #3f16a0; --b-ink: #fcfaff; color: #fcfaff; } .agent-big :focus-visible { outline-color: #f9e600; }
+.agent-show { display: grid; gap: .75rem; width: min(100%, 28rem); justify-self: end; } .agent-ask { justify-self: end; padding: .625rem 1rem; background: #6d40f6; font-weight: 500; clip-path: polygon(0 0, calc(100% - .625rem) 0, 100% .625rem, 100% 100%, 0 100%); }
+.agent-game { position: relative; justify-self: start; display: grid; width: min(100%, 25rem); padding-bottom: .875rem; background: #fcfaff; color: #0e022c; font-size: .875rem; text-decoration: none; clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 1.25rem 100%, 0 calc(100% - 1.25rem)); } .agent-game:hover { background: #e2d6ff; color: #0e022c; } .agent-game img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: .75rem; }
+.agent-game > strong, .agent-game > span:last-child { padding-inline: 1.25rem; } .agent-game strong { font-size: 1rem; font-weight: 600; } .agent-live { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: .375rem; padding: .375rem .875rem .375rem .625rem; background: #00f0f8; font-weight: 600; clip-path: polygon(0 0, 100% 0, 100% calc(100% - .5rem), calc(100% - .5rem) 100%, 0 100%); }
+@media (max-width: 52rem) { .page > .agent-big { grid-template-columns: minmax(0, 1fr); padding: var(--s5) 1.25rem; } }
+
+/* Your own games on the submit page, so an update is as easy to find as a first release. */
+.page > .own-games { display: grid; gap: .75rem; } .own-games ul { display: grid; } .own-games li { display: flex; flex-wrap: wrap; gap: .5rem var(--s3); align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--line); } .own-games li > a { text-decoration: none; } .own-games li > a:hover { text-decoration: underline; }
