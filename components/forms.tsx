@@ -1,98 +1,12 @@
 "use client";
-import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Copy } from "@phosphor-icons/react/dist/ssr";
-import type { FormState } from "@/app/actions";
 import * as act from "@/app/actions";
-import { GENRES, MAX_SHOTS, MAX_UPLOAD, mediaUrl, SERVICES, TOOLS } from "@/lib/site";
+import { cropImage, Field, Message, useForm } from "./form-kit";
 
-type Action = (prev: FormState, form: FormData) => Promise<FormState>;
+export { Field } from "./form-kit";
+export { ClaimForm, DeleteAccountForm, LogInForm, PasswordForm, RecoverForm, SignUpForm } from "./account-forms";
 
-/** Keeps what people typed when the server returns an error, which React's form actions would clear. */
-function useForm(action: Action) {
-  const [state, run, pending] = useActionState(action, {});
-  const [local, setLocal] = useState("");
-  const onSubmit = (e: FormEvent<HTMLFormElement>, prepare?: (f: FormData) => Promise<string | void>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    setLocal("");
-    void (async () => {
-      const problem = await prepare?.(form);
-      if (problem) return setLocal(problem);
-      startTransition(() => run(form));
-    })();
-  };
-  return { state, pending, onSubmit, error: local || state.error, fail: setLocal };
-}
-const Message = ({ error, ok }: { error?: string; ok?: string }) => (
-  <div aria-live="polite">{error ? <p className="note note-bad">{error}</p> : ok ? <p className="note note-good">{ok}</p> : null}</div>
-);
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return <label className="field"><span className="field-label">{label}</span>{hint && <span className="hint">{hint}</span>}{children}</label>;
-}
-
-/* ---------- Accounts ---------- */
-
-function RecoveryCode({ code, next, lead }: { code: string; next: string; lead: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="stack">
-      <h1>{lead}</h1>
-      <p>Save this recovery code. It&apos;s the only way back in if you forget your password, and we can&apos;t show it again.</p>
-      <p className="code-box">{code}</p>
-      <div className="row">
-        <button className="btn btn-secondary" onClick={() => navigator.clipboard.writeText(code).then(() => setCopied(true))}>{copied ? "Copied" : "Copy code"}</button>
-        <Link className="btn" href={next}>I&apos;ve saved it</Link>
-      </div>
-    </div>
-  );
-}
-const Username = () => <input name="handle" required minLength={3} maxLength={20} autoComplete="username" autoCapitalize="none" spellCheck={false} />;
-
-export function SignUpForm({ next }: { next: string }) {
-  const { state, pending, onSubmit, error } = useForm(act.signUp);
-  if (state.code) return <RecoveryCode code={state.code} next={next} lead="You're in" />;
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <h1>Create an account</h1>
-      <Field label="Username" hint="3 to 20 letters, numbers or underscores. Everyone can see it."><Username /></Field>
-      <Field label="Password" hint="At least 8 characters."><input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
-      <label className="check"><input type="checkbox" name="agree" required /> <span>I accept the <Link href="/rules" target="_blank">rules and privacy notes</Link>.</span></label>
-      <Message error={error} />
-      <button className="btn" disabled={pending}>{pending ? "Creating account" : "Create account"}</button>
-      <p>Already have one? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></p>
-    </form>
-  );
-}
-export function LogInForm({ next }: { next: string }) {
-  const { pending, onSubmit, error } = useForm(act.logIn);
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <h1>Sign in</h1>
-      <input type="hidden" name="next" value={next} />
-      <Field label="Username"><Username /></Field>
-      <Field label="Password"><input name="password" type="password" required autoComplete="current-password" /></Field>
-      <Message error={error} />
-      <button className="btn" disabled={pending}>{pending ? "Signing in" : "Sign in"}</button>
-      <p>New here? <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>. <Link href="/recover">Forgot your password?</Link></p>
-    </form>
-  );
-}
-export function RecoverForm() {
-  const { state, pending, onSubmit, error } = useForm(act.recover);
-  if (state.code) return <RecoveryCode code={state.code} next="/" lead="Password changed" />;
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <h1>Reset your password</h1>
-      <p>Use the recovery code you got when you created your account.</p>
-      <Field label="Username"><Username /></Field>
-      <Field label="Recovery code"><input name="code" required autoComplete="off" autoCapitalize="characters" spellCheck={false} /></Field>
-      <Field label="New password" hint="At least 8 characters."><input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
-      <Message error={error} />
-      <button className="btn" disabled={pending}>{pending ? "Changing password" : "Change password"}</button>
-    </form>
-  );
-}
 export function ProfileForm({ user }: { user: { name: string; bio: string; link: string; collab: boolean; dms: boolean } }) {
   const { state, pending, onSubmit, error } = useForm(act.saveProfile);
   return (
@@ -108,149 +22,8 @@ export function ProfileForm({ user }: { user: { name: string; bio: string; link:
     </form>
   );
 }
-export function PasswordForm() {
-  const { state, pending, onSubmit, error } = useForm(act.changePassword);
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <Field label="Current password"><input name="current" type="password" required autoComplete="current-password" /></Field>
-      <Field label="New password" hint="At least 8 characters."><input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
-      <Message error={error} ok={state.ok} />
-      <button className="btn" disabled={pending}>Change password</button>
-    </form>
-  );
-}
-export function DeleteAccountForm() {
-  const { pending, onSubmit, error } = useForm(act.deleteAccount);
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <p>This removes your account, your games and your reviews. It can&apos;t be undone.</p>
-      <Field label="Your password"><input name="current" type="password" required autoComplete="current-password" /></Field>
-      <Message error={error} />
-      <button className="btn btn-danger" disabled={pending}>Delete my account</button>
-    </form>
-  );
-}
+/* ---------- Games. The form for a game itself is in game-form.tsx ---------- */
 
-/* ---------- Games ---------- */
-
-/** Replaces the picked image in the form with a small, cropped copy. Returns a message if it can't be read. */
-async function cropImage(form: FormData, key: string, w: number, h: number) {
-  const f = form.get(key);
-  form.delete(key);
-  if (!(f instanceof File) || !f.size) return;
-  try { form.set(key, await shrink(f, w, h), "image.jpg"); } catch { return "That image couldn't be read. Try a JPG or PNG."; }
-}
-/** Makes every new screenshot small enough to send, in its own proportions. */
-async function shrinkShots(form: FormData) {
-  const list = form.getAll("shots").filter((f): f is File => f instanceof File && f.size > 0);
-  form.delete("shots");
-  if (list.length > MAX_SHOTS) return `Choose up to ${MAX_SHOTS} screenshots.`;
-  for (const f of list) {
-    try {
-      const img = await createImageBitmap(f);
-      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
-      form.append("shots", await shrink(f, Math.round(img.width * s), Math.round(img.height * s)), "shot.jpg");
-    } catch { return "One of the screenshots couldn't be read. Try JPG or PNG images."; }
-  }
-}
-async function shrink(file: File, w: number, h: number): Promise<Blob> {
-  const img = await createImageBitmap(file);
-  const s = Math.max(w / img.width, h / img.height);
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  c.getContext("2d")!.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no()), "image/jpeg", 0.85));
-}
-
-type Editable = {
-  slug: string; title: string; tagline: string; description: string; controls: string; prompt: string;
-  genre: string; tool: string; touch: boolean; kind: string; url?: string; remix?: boolean; model?: string; shots?: string[]; video?: string; clip?: string; services?: string;
-};
-type Source = "file" | "paste" | "link";
-
-/** What a remix starts with: the original's facts and the idea typed on the remix page. */
-type From = { slug: string; title: string; genre: string; controls: string; touch: boolean; idea: string };
-
-export function GameForm({ game, from, models }: { game?: Editable; from?: From; models: string[] }) {
-  const { pending, onSubmit, error } = useForm(game ? act.editGame : act.submitGame);
-  const [source, setSource] = useState<Source>(game?.kind === "link" ? "link" : game ? "file" : "paste");
-  const [busy, setBusy] = useState(false);
-  const options: [Source, string][] = game
-    ? game.kind === "hosted" ? [["file", "Upload a file"], ["paste", "Paste code"]] : []
-    : [["paste", "Paste code"], ["file", "Upload a file"], ...(from ? [] : [["link", "Link to it"] as [Source, string]])];
-
-  const prepare = async (form: FormData) => {
-    const f = form.get("file");
-    if (f instanceof File && f.size > MAX_UPLOAD) return "The file is larger than 4 MB. Host it elsewhere and submit a link instead.";
-    setBusy(true);
-    try {
-      const problem = (await cropImage(form, "cover", 960, 540)) || (await shrinkShots(form));
-      const total = [...form.values()].reduce((n, v) => n + (v instanceof File ? v.size : 0), 0);
-      return problem || (total > 4.3e6 ? "The game and the images are too big to send together. Publish the game first, then add the images and video under Edit." : undefined);
-    } finally { setBusy(false); }
-  };
-  return (
-    <form className="stack game-form" onSubmit={(e) => onSubmit(e, prepare)}>
-      {game && <input type="hidden" name="slug" value={game.slug} />}
-      <input type="hidden" name="source" value={source} />
-      {from && <input type="hidden" name="from" value={from.slug} />}
-      <fieldset>
-        <legend>{game ? (game.kind === "link" ? "The link" : "Replace the game file (optional)") : from ? "Your version" : "Your game"}</legend>
-        {options.length > 0 && (
-          <div className="tabs" role="radiogroup" aria-label="How to add the game">
-            {options.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={source === k} onClick={() => setSource(k)}>{l}</button>)}
-          </div>
-        )}
-        {source === "paste" && game?.kind !== "house" && (
-          <Field label="Game code" hint="Paste the whole HTML file your AI gave you."><textarea name="code" rows={8} className="mono" spellCheck={false} required={!game} placeholder="<!doctype html>…" /></Field>
-        )}
-        {source === "file" && game?.kind !== "house" && (
-          <Field label="Game file" hint="One .html file, or a .zip with index.html inside. Up to 4 MB."><input type="file" name="file" accept=".html,.htm,.zip" required={!game} /></Field>
-        )}
-        {source === "link" && (
-          <Field label="Link" hint="The game opens on your site in a new tab."><input name="url" inputMode="url" placeholder="https://" defaultValue={game?.url} required maxLength={300} /></Field>
-        )}
-        {!game && <p className="hint">Not sure what you have? See <Link href="/guides/get-ready-to-upload" target="_blank">how to get your game ready</Link>.</p>}
-      </fieldset>
-      <fieldset>
-        <legend>About it</legend>
-        <Field label="Title" hint={from && `Pick a new name. ${from.title} is taken.`}><input name="title" defaultValue={game?.title} required maxLength={40} /></Field>
-        <Field label="Short description" hint="What the player does, in one sentence."><input name="tagline" defaultValue={game?.tagline} required maxLength={90} /></Field>
-        <div className="two">
-          <Field label="Genre"><select name="genre" defaultValue={game?.genre ?? from?.genre ?? ""} required><option value="" disabled>Choose one</option>{GENRES.map((g) => <option key={g}>{g}</option>)}</select></Field>
-          <Field label="AI you used"><select name="tool" defaultValue={game?.tool ?? ""} required><option value="" disabled>Choose one</option>{TOOLS.map((t) => <option key={t}>{t}</option>)}</select></Field>
-        </div>
-        <Field label="Model (optional)" hint="The one that wrote most of the code. It counts toward the model leaderboard."><input name="model" list="models" defaultValue={game?.model} maxLength={40} placeholder="Claude Opus 5.6" autoComplete="off" /></Field>
-        <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
-        <Field label="Other services you used (optional)" hint="For art, music, voices or 3D models. Separate them with commas."><input name="services" defaultValue={game?.services} maxLength={400} placeholder={SERVICES.slice(0, 3).join(", ")} /></Field>
-        <Field label="How to play" hint="Keys, taps and the goal."><textarea name="controls" rows={2} defaultValue={game?.controls ?? from?.controls} required maxLength={300} /></Field>
-        <Field label="More about the game (optional)"><textarea name="description" rows={4} defaultValue={game?.description} maxLength={3000} /></Field>
-        <label className="check"><input type="checkbox" name="touch" defaultChecked={game?.touch ?? from?.touch} /> <span>It works on phones</span></label>
-      </fieldset>
-      <fieldset>
-        <legend>Extras</legend>
-        {source !== "link" && (
-          <Field label="Can others remix it?" hint="If yes, anyone can take the code and publish their own version. Yours is always credited.">
-            <select name="remix" required defaultValue={game ? (game.remix ? "yes" : "no") : ""}><option value="" disabled>Choose one</option><option value="yes">Yes, with credit to me</option><option value="no">No</option></select>
-          </Field>
-        )}
-        <Field label="The prompt that started it (optional)" hint="Players love seeing this, and it helps the next maker."><textarea name="prompt" rows={5} defaultValue={game?.prompt ?? from?.idea} maxLength={6000} /></Field>
-        <Field label="Cover image (optional)" hint="We crop it to 16:9. Without one, we draw a cover for you."><input type="file" name="cover" accept="image/png,image/jpeg,image/webp" /></Field>
-        {!!game?.shots?.length && <div className="field"><span className="field-label">Your screenshots</span><span className="hint">Tick the ones you want to remove.</span><span className="shots">{game.shots.map((id, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <label key={id}><img src={mediaUrl("s", game.slug, id)} alt={`Screenshot ${i + 1}`} /><input type="checkbox" name="drop" value={id} aria-label={`Remove screenshot ${i + 1}`} /></label>
-        ))}</span></div>}
-        <Field label={game?.shots?.length ? "Add screenshots (optional)" : "Screenshots (optional)"} hint={`Up to ${MAX_SHOTS} in total. They show on the game's page.`}><input type="file" name="shots" multiple accept="image/png,image/jpeg,image/webp" /></Field>
-        <Field label="Gameplay video (optional)" hint="MP4 or WebM, up to 4 MB. 10 to 30 seconds works best. It plays without sound."><input type="file" name="clip" accept="video/mp4,video/webm" /></Field>
-        {game?.clip && <label className="check"><input type="checkbox" name="drop_clip" /> <span>Remove the current gameplay video</span></label>}
-        <Field label="Or a link to a video (optional)" hint="YouTube or Vimeo."><input name="video" inputMode="url" maxLength={300} defaultValue={game?.video} placeholder="https://youtu.be/..." /></Field>
-      </fieldset>
-      {!game && <label className="check"><input type="checkbox" name="rights" required /> <span>{from ? "My changes are mine to share, and it follows" : "I made this or have the right to share it, and it follows"} <Link href="/rules" target="_blank">the rules</Link>.</span></label>}
-      <Message error={error} />
-      <button className="btn" disabled={pending || busy}>{pending || busy ? (game ? "Saving" : "Publishing") : game ? "Save changes" : "Publish game"}</button>
-    </form>
-  );
-}
 export function DeleteGameForm({ slug, title }: { slug: string; title: string }) {
   const { pending, onSubmit, error } = useForm(act.deleteGame);
   return (
@@ -420,18 +193,6 @@ export function CopyLine({ text }: { text: string }) {
 
 /* ---------- Admin ---------- */
 
-export function ClaimForm() {
-  const { pending, onSubmit, error } = useForm(act.claimAdmin);
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <h1>Admin</h1>
-      <p>Enter the admin key to give this account admin rights. You only do this once.</p>
-      <Field label="Admin key"><input name="key" type="password" required autoComplete="off" /></Field>
-      <Message error={error} />
-      <button className="btn" disabled={pending}>Make me an admin</button>
-    </form>
-  );
-}
 export function PickForm({ games, day }: { games: { slug: string; title: string; maker: string }[]; day: string }) {
   const { state, pending, onSubmit, error } = useForm(act.savePick);
   const [kind, setKind] = useState<"day" | "month">("day");

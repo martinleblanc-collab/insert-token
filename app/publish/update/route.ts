@@ -1,17 +1,17 @@
 import { originOf } from "@/lib/oauth";
 import { patchGame } from "@/lib/publish";
 import { UserError } from "@/lib/store";
-import { readAgentKey } from "@/lib/ticket";
+import { isAgentKey, readAgentKey, readMediaTicket } from "@/lib/ticket";
 
 const FIELDS = ["title", "tagline", "genre", "made_with", "model", "controls", "description", "prompt", "services", "url", "allow_remixes", "works_on_phones"];
 
-/** Changes a game the key's owner has published. Send slug and only what should change. */
+/** Changes a published game. Works with a personal key, or with the code from a game's Edit page, which is only for that game. */
 export async function POST(req: Request) {
   const reply = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
   try {
-    const user = await readAgentKey(/^Bearer (\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1] ?? "");
+    const code = /^Bearer (\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1] ?? "";
     const sent = await req.formData().catch(() => null);
-    const slug = String(sent?.get("slug") ?? "");
+    const { user, slug } = isAgentKey(code) ? { user: await readAgentKey(code), slug: String(sent?.get("slug") ?? "") } : await readMediaTicket(code);
     if (!sent || !slug) return reply(400, { error: "Send a multipart form with slug and what should change." });
     const file = sent.get("file");
     const upload = file instanceof File && file.size ? file : undefined;

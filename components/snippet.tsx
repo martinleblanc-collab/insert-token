@@ -57,35 +57,52 @@ export function AgentSnippet({ origin, code, from }: { origin: string; code: str
   );
 }
 
-const media = (title: string, origin: string, code: string, slug: string) => `Make the images and video for ${title}, the game we made. Its page is ${origin}/games/${slug}
+const update = (title: string, origin: string, code: string, slug: string) => `Update ${title}, the game we made, on ${SITE.name}. Its page is ${origin}/games/${slug}
 
-1. Run the game in a browser, play it and capture real gameplay, not the menu:
-   - a 16:9 cover, 1280x720 or larger, JPG, PNG or WebP under 2 MB
-   - 4 to 6 screenshots in the same format, each showing something different
-   - a 10 to 30 second gameplay video, 16:9, MP4 (H.264) or WebM, under 4 MB. It plays without sound.
-2. Look at every image. Drop the ones that are blurry, empty or show an error.
-3. Show me what you picked and wait for my OK.
-4. Send the files one by one. type is cover, screenshot or video. The code only works for this game and for 24 hours, so don't save it.
+Ask me what I want to do, and do only that. Show me what you'll send and wait for my OK. The code only works for this game and for 24 hours, so don't save it.
+
+A. Open the game on its own site instead of the copy on ${SITE.name}. Do this if the game is already online, or if it needs its own server, such as for accounts, shared leaderboards or multiplayer.
+
+curl -sS -X POST ${origin}/publish/update \\
+  -H "Authorization: Bearer ${code}" \\
+  --form-string "url=https://..."
+
+B. Send a new version of the game, as one HTML file or a zip with index.html at the top, 4 MB at most.
+
+curl -sS -X POST ${origin}/publish/update \\
+  -H "Authorization: Bearer ${code}" \\
+  -F "file=@game.html"
+
+C. Change the text. Send only what changes, with the same command and one or more of these: title, tagline (the short description), genre, controls, description, model, services. For example --form-string "tagline=..."
+
+D. Make the images and video.
+   1. Run the game in a browser, play it and capture real gameplay, not the menu:
+      - a 16:9 cover, 1280x720 or larger, JPG, PNG or WebP under 2 MB
+      - 4 to 6 screenshots in the same format, each showing something different
+      - a 10 to 30 second gameplay video, 16:9, MP4 (H.264) or WebM, under 4 MB. It plays without sound.
+   2. Look at every image. Drop the ones that are blurry, empty or show an error.
+   3. Send the files one by one. type is cover, screenshot or video.
 
 curl -sS -X POST ${origin}/publish/media \\
   -H "Authorization: Bearer ${code}" \\
   -F "type=screenshot" \\
   -F "file=@shot-1.jpg"
 
-Add -F "replace=yes" to the first screenshot if the page already has some.
+   Add -F "replace=yes" to the first screenshot if the page already has some.
 
-5. Open the page and check that everything shows up.`;
+When you're done, open the page and check that everything is right.`;
 
+/** On a game's Edit page: everything an agent needs to change that game. */
 export function MediaSnippet({ origin, code, slug, title }: { origin: string; code: string; slug: string; title: string }) {
   const [done, setDone] = useState(false);
-  const text = media(title, origin, code, slug);
+  const text = update(title, origin, code, slug);
   return (
     <section id="media" className="snippet">
-      <h2>Let your AI make the screenshots and video</h2>
-      <p>Paste this where you made the game. Your AI plays it, captures the best moments and adds them to the page.</p>
+      <h2>Let your AI update it</h2>
+      <p>Paste this where you made the game. Your AI can send a new version, change the text or the address, and make screenshots and a video. It asks you first.</p>
       <div className="row"><button type="button" className="btn" onClick={() => navigator.clipboard.writeText(text).then(() => setDone(true))}><Copy weight="fill" aria-hidden />{done ? "Copied" : "Copy snippet"}</button></div>
       <details className="inline-form"><summary>See the snippet</summary><pre className="code">{text}</pre></details>
-      <p className="small">For agents that can run a browser, such as Claude Code, Codex and Cursor. It works for 24 hours and only for this game.</p>
+      <p className="small">For agents that can reach the internet, such as Claude Code, Codex and Cursor. It works for 24 hours and only for this game. Keep it to yourself, because it changes the game in your name.</p>
     </section>
   );
 }

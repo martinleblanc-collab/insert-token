@@ -1,6 +1,6 @@
 // One-time publishing codes. A member copies a snippet with a code in it, and their agent publishes one game with it.
 // The code can't do anything else, stops working after a day, and dies when the password changes.
-// A code made for a game that already exists (`g`) can only send images and video for that game, any number of times.
+// A code made for a game that already exists (`g`) can only change that game and send its images and video, any number of times.
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { same, sign, type User } from "./auth";
@@ -26,7 +26,7 @@ function read(code: string): Ticket | null {
 export async function withTicket<T>(code: string, fn: (user: User) => Promise<T>): Promise<T> {
   const spent = new UserError("This publishing code has been used or is too old. Copy a new snippet from the submit page.");
   const t = read(code);
-  if (t?.g) throw new UserError("This code only sends images and video. Copy a new snippet from the submit page to publish a game.");
+  if (t?.g) throw new UserError("This code only changes a game that is already here. Copy a new snippet from the submit page to publish a game.");
   const user = t && (await getDoc<User>(`users/${t.h}`));
   if (!t || !user || user.banned || user.session !== t.s) throw spent;
   await updateDoc<number>(`used/${t.id}`, (at) => { if (at) throw spent; return Date.now(); }, { ttlDays: 2 });
@@ -42,7 +42,7 @@ export async function withTicket<T>(code: string, fn: (user: User) => Promise<T>
 export async function readMediaTicket(code: string) {
   const t = read(code);
   const user = t?.g ? await getDoc<User>(`users/${t.h}`) : null;
-  if (!t?.g || !user || user.banned || user.session !== t.s) throw new UserError("This media code is wrong or too old. Copy a new one from the Edit page of the game.");
+  if (!t?.g || !user || user.banned || user.session !== t.s) throw new UserError("This code is wrong or too old. Copy a new one from the Edit page of the game.");
   return { user, slug: t.g };
 }
 
