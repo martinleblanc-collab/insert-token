@@ -6,6 +6,7 @@ import { resubmitGame } from "@/app/staff-actions";
 import { Award, Developer, Save, GameCard, Stars, Stats } from "@/components/bits";
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
 import { DecideForm } from "@/components/decide";
+import { AwardBanner } from "@/components/award-banner";
 import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
@@ -16,6 +17,8 @@ import { PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
 import { average, getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, publicGames, score, type Comment } from "@/lib/games";
 import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
+import { requestOrigin } from "@/lib/oauth";
+import { newTicket } from "@/lib/ticket";
 import { getPicks, pastPicks, pickLabel } from "@/lib/picks";
 import { canRemix, familyTree } from "@/lib/remix";
 import { ago, hostOf, when } from "@/lib/site";
@@ -40,6 +43,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const [reviews, everyReview, comments, plays, players, all, picks, held, tried] = await Promise.all([getReviews(slug), getAllReviews(slug), getComments(slug), getPlays(), getPlayers(), publicGames(), getPicks(), getHeld(), hasPlayed(slug)]);
   const awards = (["month", "day"] as const).flatMap((kind) =>
     pastPicks(picks, kind).filter((p) => p.slug === slug).slice(0, 1).map((p) => ({ ...p, label: `Game of the ${kind}, ${pickLabel(p.key)}` })));
+  const origin = owner && awards.length ? await requestOrigin() : "";
   const mine = everyReview.find((r) => r.handle === user?.handle);
   const waiting = !!mine && isWaiting(held, slug, mine.handle);
   const more = all.filter((g) => g.slug !== slug)
@@ -110,6 +114,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {!owner && <div className="small"><ReportForm slug={slug} /></div>}
         </aside>
         <div className="game-main">
+          {origin && !game.hidden && <AwardBanner origin={origin} code={game.kind === "link" ? "" : newTicket(user!, slug)} slug={slug} title={game.title} award={awards[0].label.replace(/^G/, "g")} image={`${origin}/badge/${slug}/${awards[0].key}`} hosted={game.kind !== "link"} />}
           {game.description && <section><h2>About this game</h2><p className="pre">{game.description}</p></section>}
           {game.prompt && (
             <section className="panel">
