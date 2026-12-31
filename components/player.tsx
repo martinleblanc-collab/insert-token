@@ -24,12 +24,14 @@ export function Player({ slug, title, src }: { slug: string; title: string; src:
   }, [slug, round]);
   useEffect(() => {
     setCanFill(!!document.fullscreenEnabled);
-    try {
-      if (!sessionStorage.getItem(`played:${slug}`)) {
-        sessionStorage.setItem(`played:${slug}`, "1");
-        void countPlay(slug).catch(() => {});
-      }
-    } catch {}
+    // Opening a game isn't playing it. It counts after ten seconds in view.
+    let left = 10;
+    const clock = setInterval(() => {
+      if (document.hidden || --left > 0) return;
+      clearInterval(clock);
+      try { if (sessionStorage.getItem(`played:${slug}`)) return; sessionStorage.setItem(`played:${slug}`, "1"); } catch {}
+      void countPlay(slug).catch(() => {});
+    }, 1000);
     const onMessage = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || e.data?.omp !== "save") return;
       try {
@@ -38,7 +40,7 @@ export function Player({ slug, title, src }: { slug: string; title: string; src:
       } catch {}
     };
     addEventListener("message", onMessage);
-    return () => removeEventListener("message", onMessage);
+    return () => { removeEventListener("message", onMessage); clearInterval(clock); };
   }, [slug]);
 
   return (

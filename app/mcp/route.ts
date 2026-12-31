@@ -4,7 +4,7 @@ import type { User } from "@/lib/auth";
 import { allGames, average, getComments, getGame, getPlays, getReviews, publicGames, searchGames, type Game } from "@/lib/games";
 import { OPEN, originOf, userFromToken } from "@/lib/oauth";
 import { canRemix, readCode } from "@/lib/remix";
-import { mediaHelp, ownGame, patchGame, publishGame } from "@/lib/publish";
+import { mediaHelp, ownGame, patchGame, publishGame, REVIEW_NOTE, statusOf } from "@/lib/publish";
 import { GENRES, SITE, TOOLS } from "@/lib/site";
 import { UserError } from "@/lib/store";
 import { newTicket } from "@/lib/ticket";
@@ -55,7 +55,7 @@ function build(user: User, origin: string) {
 
   server.registerTool("publish_game", {
     title: "Publish a game",
-    description: "Publishes the user's game so anyone can play it right away. Send either html (hosted here) or url (a link to a game that is already online), not both.",
+    description: "Sends the user's game to Insert Token. A moderator looks at every new game before it's public. Send either html (hosted here) or url (a link to a game that is already online), not both.",
     inputSchema: z.object({
       ...fields, html: html.optional(), url: z.string().max(300).optional().describe("https link, only for games hosted elsewhere"),
       remix_of: z.string().max(60).optional().describe("Slug of the game this is a remix of"),
@@ -67,7 +67,7 @@ function build(user: User, origin: string) {
     const slug = await publishGame(user, toForm({
       ...a, tool: a.made_with, touch: a.works_on_phones, rights: a.owns_rights, remix: a.allow_remixes ? "yes" : "no", from: a.remix_of, code: a.html, source: a.html ? "paste" : "link",
     }));
-    return { published: true, page: `${origin}/games/${slug}`, slug, next: "Send a cover, screenshots and a gameplay video.", media: mediaHelp(origin, newTicket(user, slug)) };
+    return { submitted: true, ...statusOf((await getGame(slug))!), about_review: REVIEW_NOTE, page: `${origin}/games/${slug}`, slug, next: "Send a cover, screenshots and a gameplay video.", media: mediaHelp(origin, newTicket(user, slug)) };
   }));
 
   server.registerTool("update_game", {
@@ -88,10 +88,10 @@ function build(user: User, origin: string) {
   }, ({ slug }) => reply(async () => mediaHelp(origin, newTicket(user, (await ownGame(slug, user)).slug))));
 
   const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-  server.registerTool("my_games", { title: "List my games", description: "Lists the games the user has published, with ratings and plays.", inputSchema: z.object({}), annotations: readOnly },
+  server.registerTool("my_games", { title: "List my games", description: "Lists the user's games with status, ratings and plays. If a status is changes_needed, moderator_message says what to fix, and update_game sends it to review again.", inputSchema: z.object({}), annotations: readOnly },
     () => reply(async () => {
       const plays = await getPlays();
-      return (await allGames()).filter((g) => g.maker === user.handle).map((g) => ({ ...show(g), plays: plays[g.slug] ?? 0, hidden_by_moderators: !!g.hidden }));
+      return (await allGames()).filter((g) => g.maker === user.handle).map((g) => ({ ...show(g), ...statusOf(g), plays: plays[g.slug] ?? 0 }));
     }));
   server.registerTool("game_reviews", { title: "Read reviews and comments", description: "Reads the newest reviews and comments of a game. Useful for deciding what to improve.", inputSchema: z.object({ slug: z.string().max(60) }), annotations: readOnly },
     ({ slug }) => reply(async () => {

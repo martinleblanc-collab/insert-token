@@ -231,7 +231,7 @@ Stop fixing. Go back to your last good copy, start a new chat, and paste only th
 
 ## How it works
 
-Games play right on the page. Anyone can play. With a free account you can rate, review and submit your own.
+Games play right on the page. Anyone can play. With a free account you can rate, review and submit your own. A moderator looks at every new game before it's public.
 
 **Prompts are part of the game page.** Makers can share their first prompt. If you like a game, you can see how it began and try something of your own.
 
