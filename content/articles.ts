@@ -695,6 +695,49 @@ Then remove the leaks and change nothing else.
 Stop fixing. Go back to your last good copy, start a new chat, and paste only that file and one request. If you have no good copy, ask the AI to list what the game does now, correct the list yourself, and have it rebuild the game from the list.`,
   },
   {
+    kind: "blog", slug: "finding-players", title: "Anyone can make a game now. Finding players is the hard part", builtIn: true, author: A, date: Date.UTC(2027, 0, 2),
+    summary: "The head of Xbox says discovery is breaking. Steam's numbers for 2026 show why, and what it means if you make games with AI.",
+    description: "Xbox CEO Asha Sharma says it's getting harder to find players as AI makes games easier to create. What Steam's 2026 numbers show, and what small developers can do.",
+    next: ["small-games-win", "hello"],
+    body: `On New Year's Day, Xbox CEO Asha Sharma [wrote on X](https://x.com/asha_shar/status/2139075911681179776) that more games may have been made in December than in all the years before 2026 put together. She gave no numbers, and nobody can really count them. But we think she's right about what comes next: making games gets easier, and getting them played gets harder.
+
+## What the numbers show
+
+Steam is one place where you can count. In 2026 it got [36,144 new games](https://zero1gaming.io/news/steam-36144-game-releases-2026-record), 71% more than the year before. Almost half of them say they used generative AI.
+
+Players didn't follow. New games got [10% of the time people spent on Steam](https://www.talkesport.com/news/steam-replay-2026-new-games-playtime/), down from 14% in 2025. So there are many more new games, sharing a smaller part of people's time.
+
+And that's only Steam. Many games made with AI never get that far. They're a link in a chat or a post that's gone the next day.
+
+## More games is still good news
+
+Sharma expects games for people the industry never reached, and games made for just a few friends. We like that part best. A game your family plays on a Sunday doesn't need a million players to be worth making.
+
+But if you do want strangers to play, someone has to help them find it. She calls it a shared duty to "help great games find their players". That's the reason Insert Token exists.
+
+## What we do about it
+
+- **A person looks at every new game** before it's public.
+- **We pick a game of the day by hand**, so a small game can be the first thing people see.
+- **Players rate and review games**, and the developer hears about it.
+- **Every game gets its own page**, with a link you can share and no install.
+- **You can see what happens after someone presses Play**: how long they stay, and where they stop. [See how it works](/guides/game-stats).
+
+We're new and small, so we can't promise you a crowd. We can promise that someone will look at your game.
+
+## What you can do
+
+1. **Make the first ten seconds count.** People have plenty of other games to try. Let them play right away, and explain later.
+2. **Show the game moving.** A short video says more than a description.
+3. **Find your first five players yourself.** Send the link to people you know, and watch where they get stuck.
+4. **Fix the place where most people stop** before you add anything new.
+5. **Play other people's games and review them.** It's the kindest way to get noticed.
+
+Making the game used to be the hard part. Now it's getting someone to care about it, and that still takes people.
+
+[Play a game](/games), or [submit yours](/submit).`,
+  },
+  {
     kind: "blog", slug: "hello", title: "What Insert Token is and how it works", builtIn: true, author: A, date: D,
     summary: "Play games made with AI, rate them and publish your own.",
     body: `Insert Token is a website for games made with AI, also called vibe coded games. Many people now make games by describing them to an AI such as Claude or ChatGPT, but it's hard to get those games seen. Here you can publish them for free, and anyone can find, play and rate them.
