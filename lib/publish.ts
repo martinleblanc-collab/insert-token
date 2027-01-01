@@ -8,7 +8,7 @@ import { tellFans } from "./fans";
 import { dropUpload, takeUpload } from "./incoming";
 import { notify } from "./notes";
 import { canRemix, readCode } from "./remix";
-import { GENRES, MAX_SHOTS, TOOLS, type Genre } from "./site";
+import { GENRES, MAX_GAME_MB, MAX_SHOTS, TOOLS, type Genre } from "./site";
 import { deleteFiles, UserError } from "./store";
 import { readGameFiles, removeAllFiles, removeVersion, saveCover, saveClip, saveGameFiles, saveImage, saveShot } from "./upload";
 import { tellTeam } from "./team";
@@ -24,9 +24,17 @@ export const file = (form: FormData, key: string) => {
   const f = form.get(key);
   return f instanceof File && f.size ? f : null;
 };
-/** The game file, sent with the form or uploaded before it. */
-const gameFile = async (user: User, form: FormData) => { const id = String(form.get("upload") ?? ""); return id ? takeUpload(user, id) : file(form, "file"); };
-const done = async (user: User, form: FormData) => { const id = String(form.get("upload") ?? ""); if (id) await dropUpload(user, id); };
+/** Files that were uploaded before the form, as "field:id". Agents send the game's id as "upload". */
+const uploads = (form: FormData) => [...form.getAll("sent").map((v) => String(v).split(":")), ...(form.get("upload") ? [["file", String(form.get("upload"))]] : [])]
+  .filter(([field]) => ["file", "clip", "cover", "shots"].includes(field)).slice(0, MAX_SHOTS + 3);
+/** Puts those files in the form, as if they came with it. */
+async function collect(user: User, form: FormData) {
+  for (const [field, id] of uploads(form)) {
+    if (field !== "shots") form.delete(field);
+    form.append(field, await takeUpload(user, id));
+  }
+}
+const done = (user: User, form: FormData) => Promise.all(uploads(form).map(([, id]) => dropUpload(user, id)));
 export const link = (v: string) => {
   if (!v) return "";
   try {
@@ -101,7 +109,8 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
   if (form.get("rights") !== "on") throw new UserError("Confirm that the game is yours to share.");
   const asLink = form.get("source") === "link";
   const url = asLink ? link(text(form, "url", 300, "Link")) : undefined;
-  const files = asLink ? null : await readGameFiles(await gameFile(user, form), form.get("source") === "paste" ? String(form.get("code") ?? "") : "");
+  await collect(user, form);
+  const files = asLink ? null : await readGameFiles(file(form, "file"), form.get("source") === "paste" ? String(form.get("code") ?? "") : "");
   const from = String(form.get("from") ?? "");
   if (from) {
     const original = await getGame(from);
@@ -160,7 +169,8 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   const asLink = form.get("source") === "link";
   if (asLink) Object.assign(patch, { kind: "link", url: link(text(form, "url", 300, "Address of your game")) });
   const code = form.get("source") === "paste" ? String(form.get("code") ?? "") : "";
-  const upload = form.get("source") === "file" ? await gameFile(user, form) : null;
+  await collect(user, form);
+  const upload = form.get("source") === "file" ? file(form, "file") : null;
   const replace = !!(code.trim() || upload);
   if (game.kind === "link" && !asLink && !replace) throw new UserError("Add the game file, or choose Open my own site.");
   if (replace) {
@@ -184,7 +194,8 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   // Saving a game that was sent back puts it in line again.
   await updateGame(slug, (g) => ({ ...g, ...patch, ...(g.review?.state === "changes" ? { review: { ...g.review, state: "waiting" as const, at: Date.now() } } : {}) }));
   if (game.review?.state === "changes") tellTeam(`${patch.title} by ${game.makerName} has been changed and is waiting for review again.`, user.handle);
-  if (replace) { await removeVersion(slug, game.version); await done(user, form); }
+  if (replace) await removeVersion(slug, game.version);
+  await done(user, form);
   if (news) tellFans(game, "update");
   return slug;
 }
@@ -213,7 +224,7 @@ export async function addMedia(user: User, slug: string, type: string, f: File, 
   await limit("media", 60, 60, user.handle);
   if (type === "cover") {
     const cover = (game.cover ?? 0) + 1;
-    await saveImage(`covers/${slug}/${cover}`, f, 2);
+    await saveImage(`covers/${slug}/${cover}`, f);
     await updateGame(slug, (g) => ({ ...g, cover }));
   } else if (type === "screenshot") {
     const old = replace ? [] : game.shots ?? [];
@@ -231,10 +242,11 @@ export async function addMedia(user: User, slug: string, type: string, f: File, 
 }
 /** What an agent needs to send media for one game. */
 export const mediaHelp = (origin: string, code: string) => ({
-  cover: "One 16:9 image, 1280x720 or larger, JPG, PNG or WebP under 2 MB.",
+  cover: "One 16:9 image, 1280x720 or larger, JPG, PNG or WebP.",
   screenshots: `Up to ${MAX_SHOTS}, same format, one per request, best first.`,
-  video: "One gameplay video, 10 to 30 seconds, 16:9, MP4 (H.264) or WebM under 4 MB. It plays without sound.",
+  video: `One gameplay video, 10 to 30 seconds, 16:9, MP4 (H.264) or WebM, ${MAX_GAME_MB} MB at most. Under 20 MB starts faster. It plays without sound.`,
   send_each_file_with: `curl -sS -X POST ${origin}/publish/media -H "Authorization: Bearer ${code}" -F "type=screenshot" -F "file=@shot-1.jpg"`,
+  files_over_4_mb: `One request carries about 4 MB. For a bigger file, get a link first: curl -sS -X POST ${origin}/publish/file -H "Authorization: Bearer ${code}" --form-string "name=video.mp4". Send the file as the answer explains, then use --form-string "upload=THE ID" instead of the file line above.`,
   types: "cover, screenshot or video. Add -F \"replace=yes\" to the first screenshot to remove the old ones.",
 });
 

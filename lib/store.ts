@@ -311,6 +311,27 @@ export async function getFile(name: string): Promise<ReadableStream<Uint8Array> 
   }
 }
 
+const PART = 4e6;
+/** Part of a big file, such as a video, so that it can start playing before it's all there. `range` is what the browser asked for. */
+export async function getPart(name: string, range: string | null) {
+  const ask = /^bytes=(\d*)-(\d*)$/.exec(range ?? ""), from = Number(ask?.[1] || 0);
+  const tail = ask && !ask[1] && ask[2], most = ask && !tail ? Math.min(ask[2] ? Number(ask[2]) : Infinity, from + PART - 1) : 0;
+  if (ask && !tail && most < from) return { body: null, size: 0 };
+  if (useBlob()) {
+    const res = await get(`files/${name}`, { access: "private", ...(ask && { headers: { range: tail ? `bytes=-${ask[2]}` : `bytes=${from}-${most}` } }) }).catch((e) => { if (/ 416 /.test(String(e.message))) return "past" as const; throw e; });
+    if (res === "past") return { body: null, size: 0 };
+    if (res?.statusCode !== 200) return null;
+    const got = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
+    return { body: res.stream, size: Number(got?.[3] ?? res.blob.size), type: res.blob.contentType, ...(got && { from: Number(got[1]), to: Number(got[2]) }) };
+  }
+  const all = await fs.readFile(local(`files/${name}`)).catch(() => null);
+  if (!all) return null;
+  const type = all[0] === 0x1a ? "video/webm" : "video/mp4";
+  if (!ask) return { body: new Uint8Array(all), size: all.length, type };
+  const start = tail ? Math.max(0, all.length - Number(ask[2])) : from, end = tail ? all.length - 1 : Math.min(most, all.length - 1);
+  return start > end ? { body: null, size: all.length } : { body: new Uint8Array(all.subarray(start, end + 1)), size: all.length, type, from: start, to: end };
+}
+
 /** Names inside a folder, relative to it. */
 export async function listFiles(folder: string): Promise<string[]> {
   if (!useBlob()) {
