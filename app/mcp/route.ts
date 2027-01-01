@@ -1,7 +1,7 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { User } from "@/lib/auth";
-import { allGames, average, getComments, getGame, getPlays, getReviews, publicGames, searchGames, type Game } from "@/lib/games";
+import { allGames, loved, loves, getComments, getGame, getPlays, getReviews, publicGames, searchGames, type Game } from "@/lib/games";
 import { OPEN, originOf, userFromToken } from "@/lib/oauth";
 import { canRemix, readCode } from "@/lib/remix";
 import { mediaHelp, ownGame, patchGame, publishGame, REVIEW_NOTE, statusOf } from "@/lib/publish";
@@ -52,7 +52,7 @@ function build(user: User, isStaff: boolean, origin: string) {
   };
   const show = (g: Game) => ({
     slug: g.slug, title: g.title, tagline: g.tagline, genre: g.genre, made_with: g.tool, maker: g.maker, page: `${origin}/games/${g.slug}`,
-    can_remix: canRemix(g), remix_of: g.from, rating: g.ratingCount ? Number(average(g).toFixed(1)) : null, reviews: g.ratingCount,
+    can_remix: canRemix(g), remix_of: g.from, loved_percent: g.ratingCount ? Math.round(loved(g) * 100) : null, reviews: g.ratingCount,
   });
 
   server.registerTool("publish_game", {
@@ -100,7 +100,7 @@ function build(user: User, isStaff: boolean, origin: string) {
       const g = await getGame(slug);
       if (!g || (g.maker !== user.handle && !(isStaff && user.admin))) throw new UserError("You can only see the stats of your own games.");
       const s = await gameStats(g, days ?? 30);
-      return { title: g.title, last_days: days ?? 30, visits: s.visits, plays: s.plays, new_players: s.fresh, ratings: s.ratings, comments: s.comments, all_time: { ...s.all, average_rating: g.ratingCount ? Number(average(g).toFixed(1)) : null },
+      return { title: g.title, last_days: days ?? 30, visits: s.visits, plays: s.plays, new_players: s.fresh, ratings: s.ratings, comments: s.comments, all_time: { ...s.all, loved_percent: g.ratingCount ? Math.round(loved(g) * 100) : null },
         visitors_came_from: Object.fromEntries(s.from), per_day: s.days.filter((d) => d.visits || d.plays).map(({ day, visits, plays, fresh }) => ({ day, visits, plays, new_players: fresh })),
         note: `Counting per day started on ${COUNTING_SINCE}. A person counts once a day. Plays can come from cards too, so there can be more plays than visits.`, page: `${origin}/games/${slug}/stats` };
     }));
@@ -108,7 +108,7 @@ function build(user: User, isStaff: boolean, origin: string) {
     ({ slug }) => reply(async () => {
       const g = await getGame(slug);
       if (!g || (g.hidden && g.maker !== user.handle && !isStaff)) throw new UserError("There is no game with that slug.");
-      return { game: show(g), reviews: (await getReviews(g.slug)).slice(0, 50).map((r) => ({ by: r.handle, rating: r.rating, text: r.text, reply: r.reply?.text })),
+      return { game: show(g), reviews: (await getReviews(g.slug)).slice(0, 50).map((r) => ({ by: r.handle, verdict: loves(r) ? "love_it" : "needs_work", text: r.text, reply: r.reply?.text })),
         comments: (await getComments(g.slug)).filter((c) => !c.gone).slice(-50).reverse().map((c) => ({ ...(isStaff ? { id: c.id } : {}), by: c.handle, developer: !!c.dev, text: c.text })) };
     }));
   server.registerTool("get_game_code", {

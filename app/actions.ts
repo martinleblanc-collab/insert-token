@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { editUser, gamesBy, guard, ignore, member, refresh, type Action, type FormState } from "@/lib/action-kit";
 import { getUser, limit } from "@/lib/auth";
 import { mark } from "@/lib/pulse";
-import { addPlay, getGame, isDeveloper, refreshComments, refreshRating, updateGame, type Comment, type Report, type Review } from "@/lib/games";
+import { addPlay, getAllReviews, getGame, isDeveloper, LOVE, loves, refreshComments, refreshRating, updateGame, WORK, type Comment, type Report, type Review } from "@/lib/games";
+import { hasPlayed } from "@/lib/fair";
 import { notify } from "@/lib/notes";
 import { approve, readAuthRequest, requestOrigin } from "@/lib/oauth";
 import { getThread, sendMessage, setBlocked, validHandle } from "@/lib/messages";
@@ -66,21 +67,18 @@ export async function countPlay(slug: string) {
 
 /* ---------- Reviews ---------- */
 
-export const saveReview: Action = async (_, form) => guard(async () => {
-  const user = await member();
-  const slug = String(form.get("slug"));
-  const game = await getGame(slug);
+/** `body` is left out when someone only taps a button, so what they wrote before stays. */
+async function putReview(slug: string, love: boolean, body?: string) {
+  const user = await member(), game = await getGame(slug);
   if (!game || game.hidden) throw new UserError("That game is no longer here.");
-  if (game.maker === user.handle) throw new UserError("You can't review your own game.");
-  const rating = Number(form.get("rating"));
-  if (![1, 2, 3, 4, 5].includes(rating)) throw new UserError("Pick a rating from 1 to 5.");
-  const body = text(form, "text", 1500);
-  await limit("review", 40, 60, user.handle);
+  if (game.maker === user.handle) throw new UserError("You can't rate your own game.");
+  if (!(await getAllReviews(slug)).some((r) => r.handle === user.handle) && !(await hasPlayed(slug))) throw new UserError("Play for ten seconds first, then rate it.");
+  await limit("review", 60, 60, user.handle);
   let first = true;
   await updateDoc<Review[]>(`reviews/${slug}`, (all) => {
     const old = all?.find((r) => r.handle === user.handle);
     first = !old;
-    const next: Review = { handle: user.handle, name: user.name, rating, text: body, at: Date.now(), ...(old?.reply ? { reply: old.reply } : {}) };
+    const next: Review = { handle: user.handle, name: user.name, rating: old && loves(old) === love ? old.rating : love ? LOVE : WORK, text: body ?? old?.text ?? "", at: Date.now(), ...(old?.reply ? { reply: old.reply } : {}) };
     return [next, ...(all ?? []).filter((r) => r.handle !== user.handle)];
   });
   await mark(["r"]);
@@ -88,7 +86,15 @@ export const saveReview: Action = async (_, form) => guard(async () => {
   if (!user.reviewed.includes(slug)) await editUser(user.handle, (u) => ({ ...u, reviewed: [...new Set([...u.reviewed, slug])] }));
   if (first) await notify(game.maker, { kind: "review", slug, by: user.handle });
   refresh();
-  return { ok: "Review posted" };
+}
+/** One tap. Returns what went wrong, if anything. */
+export async function rate(slug: string, love: boolean): Promise<string | undefined> {
+  try { await putReview(String(slug), love === true); } catch (e) { if (e instanceof UserError) return e.message; throw e; }
+}
+export const saveReview: Action = async (_, form) => guard(async () => {
+  const body = text(form, "text", 1500);
+  await putReview(String(form.get("slug")), form.get("love") === "yes", body);
+  return { ok: body ? "Review posted" : "Saved" };
 });
 
 export async function deleteReview(form: FormData) {

@@ -37,6 +37,8 @@ export type Game = {
   video?: string;
   ratingSum: number;
   ratingCount: number;
+  /** How many of the ratings say "Love it". */
+  loveCount?: number;
   commentCount?: number;
   /** The developer lets others take the code and publish their own version. */
   remix?: boolean;
@@ -127,14 +129,19 @@ export async function getGame(slug: string) {
   return (await allGames()).find((g) => g.slug === slug) ?? null;
 }
 
-/** Pulls games with few reviews toward the middle, so a single 5-star review can't top the chart. */
-export const score = (g: Game) => (g.ratingCount ? (g.ratingSum + 3 * 3) / (g.ratingCount + 3) : 0);
-export const average = (g: Game) => (g.ratingCount ? g.ratingSum / g.ratingCount : 0);
+/** Ratings are "Love it" or "Needs work", saved as 5 and 2. Before that they were 1 to 5 stars, which are kept as they were. */
+export const LOVE = 5, WORK = 2;
+export const loves = (r: Pick<Review, "rating">) => r.rating >= 4;
+/** Pulls games with few ratings toward the middle, so a single "Love it" can't top the chart. */
+export const score = (g: Game) => (g.ratingCount ? ((g.loveCount ?? 0) + 1.5) / (g.ratingCount + 3) : 0);
+/** The share that loves it, from 0 to 1. */
+export const loved = (g: Game) => (g.ratingCount ? (g.loveCount ?? 0) / g.ratingCount : 0);
+export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export function makerStats(games: Game[], plays: Record<string, number> = {}) {
   const ratings = games.reduce((n, g) => n + g.ratingCount, 0);
   return {
-    games: games.length, ratings, average: ratings ? games.reduce((n, g) => n + g.ratingSum, 0) / ratings : 0,
+    games: games.length, ratings, loved: ratings ? games.reduce((n, g) => n + (g.loveCount ?? 0), 0) / ratings : 0,
     plays: games.reduce((n, g) => n + (plays[g.slug] ?? 0), 0),
   };
 }
@@ -150,10 +157,10 @@ export const RANK_GAMES = 2, RANK_RATINGS = 5;
 export function rankModels(games: Game[], plays: Record<string, number>) {
   const rows = [...Map.groupBy(games.filter((g) => g.model), (g) => g.model!)].map(([model, list]) => {
     const stats = makerStats(list, plays);
-    const sum = list.reduce((n, g) => n + g.ratingSum, 0);
+    const sum = list.reduce((n, g) => n + (g.loveCount ?? 0), 0);
     const best = [...list].sort((a, b) => score(b) - score(a) || (plays[b.slug] ?? 0) - (plays[a.slug] ?? 0))[0];
     // The same pull toward the middle as single games get, so a few kind ratings don't win.
-    return { model, ...stats, best, score: (sum + 3 * 5) / (stats.ratings + 5), ranked: list.length >= RANK_GAMES && stats.ratings >= RANK_RATINGS };
+    return { model, ...stats, best, score: (sum + 2.5) / (stats.ratings + 5), ranked: list.length >= RANK_GAMES && stats.ratings >= RANK_RATINGS };
   });
   return {
     ranked: rows.filter((r) => r.ranked).sort((a, b) => b.score - a.score || b.ratings - a.ratings),
@@ -202,7 +209,7 @@ export async function refreshRating(slug: string) {
   await updateGame(slug, async (g) => {
     const held = (await getDoc<Held[]>("held")) ?? [];
     const reviews = ((await getDoc<Review[]>(`reviews/${slug}`)) ?? []).filter((r) => !isWaiting(held, slug, r.handle));
-    return { ...g, ratingCount: reviews.length, ratingSum: reviews.reduce((s, r) => s + r.rating, 0) };
+    return { ...g, ratingCount: reviews.length, ratingSum: reviews.reduce((s, r) => s + r.rating, 0), loveCount: reviews.filter(loves).length };
   });
 }
 
