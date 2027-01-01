@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { DiscordLogo, GithubLogo, GoogleLogo, XLogo } from "@phosphor-icons/react/dist/ssr";
 import * as act from "@/app/login-actions";
+import { confirmWeekly } from "@/app/weekly-actions";
 import type { Action } from "@/lib/action-kit";
 import { Field, Message, useForm } from "./form-kit";
 
@@ -55,12 +56,13 @@ export function EmailForm({ email, waiting, locked }: { email?: string; waiting?
     </form>
   );
 }
-export function MailKindsForm({ kinds }: { kinds: { k: string; group: string; label: string; on: boolean }[] }) {
+export function MailKindsForm({ kinds, weekly }: { kinds: { k: string; group: string; label: string; on: boolean }[]; weekly: boolean }) {
   const { state, pending, onSubmit, error } = useForm(act.saveMailKinds);
   return (
     <form className="stack" onSubmit={(e) => onSubmit(e)}>
       <p>Email me when something happens. You get one email, and no more like it until you&apos;ve looked at your notifications.</p>
       {[...Map.groupBy(kinds, (x) => x.group)].map(([group, list]) => <fieldset key={group} className="mail-kinds"><legend className="field-label">{group}</legend>{list.map(({ k, label, on }) => <label key={k} className="check"><input type="checkbox" name={k} defaultChecked={on} /> <span>{label}</span></label>)}</fieldset>)}
+      <fieldset className="mail-kinds"><legend className="field-label">Every Friday</legend><label className="check"><input type="checkbox" name="weekly" defaultChecked={weekly} /> <span>Send me the best new games of the week</span></label></fieldset>
       <Message error={error} ok={state.ok} />
       <button className="btn btn-secondary" disabled={pending}>Save choices</button>
     </form>
@@ -90,9 +92,10 @@ export function NewPasswordForm({ token }: { token: string }) {
     </form>
   );
 }
-const PRESS: Record<"confirm" | "stop", { act: Action; title: string; label: string }> = {
+const PRESS: Record<"confirm" | "stop" | "weekly", { act: Action; title: string; label: string }> = {
   confirm: { act: act.confirmEmail, title: "Confirm your email", label: "Confirm my email" },
   stop: { act: act.stopMail, title: "Turn these emails off", label: "Turn them off" },
+  weekly: { act: confirmWeekly, title: "New games every Friday", label: "Send me the games" },
 };
 /** One button for links in emails, because some mail programs open links by themselves. */
 export function PressForm({ what, token }: { what: keyof typeof PRESS; token: string }) {
@@ -103,7 +106,7 @@ export function PressForm({ what, token }: { what: keyof typeof PRESS; token: st
       <h1>{title}</h1>
       <input type="hidden" name="t" value={token} />
       <Message error={error} ok={state.ok} />
-      {state.ok ? <p><Link href="/settings">Open settings</Link></p> : <button className="btn" disabled={pending}>{label}</button>}
+      {state.ok ? <p><Link href={what === "weekly" ? "/games?sort=new" : "/settings"}>{what === "weekly" ? "Play something now" : "Open settings"}</Link></p> : <button className="btn" disabled={pending}>{label}</button>}
     </form>
   );
 }

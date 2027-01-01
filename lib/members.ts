@@ -3,6 +3,7 @@ import "server-only";
 import { editUser } from "./action-kit";
 import { limit, sign, type User } from "./auth";
 import { text } from "./publish";
+import { leaveWeekly } from "./weekly";
 import { deleteDoc, getDoc, updateDoc, UserError } from "./store";
 
 const RESERVED = ["admin", "house", "moderator", "support", "inserttoken", "insert_token", "staff", "official"];
@@ -39,7 +40,7 @@ export async function setEmail(handle: string, email: string) {
   if (old && old.toLowerCase() !== email.toLowerCase()) await deleteDoc(mailKey(old));
 }
 export async function dropEmail(user: User) {
-  if (user.email) await deleteDoc(mailKey(user.email));
+  if (user.email) { await deleteDoc(mailKey(user.email)); await leaveWeekly(user.email); }
 }
 
 /* ---------- Logins from other sites ---------- */

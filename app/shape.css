@@ -122,3 +122,4 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .login-list { display: grid; } .login-list li { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; border-bottom: 1px solid var(--line); } .login-list li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .login-list svg { width: 1.25rem; height: 1.25rem; flex: none; }
 .top .account { white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
 .mail-kinds { display: grid; gap: .5rem; padding: 0; border: 0; } .mail-kinds legend { margin-bottom: .5rem; } .game-info dd.follow { grid-column: 2; }
+.weekly-top { display: grid; gap: var(--s4); max-width: 32rem; }
