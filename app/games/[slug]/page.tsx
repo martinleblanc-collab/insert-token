@@ -7,6 +7,7 @@ import { Award, Developer, Save, GameCard, Stars, Stats } from "@/components/bit
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
 import { DecideForm } from "@/components/decide";
 import { AwardBanner } from "@/components/award-banner";
+import { FollowButton } from "@/components/follow";
 import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
@@ -115,6 +116,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           <h3>Details</h3>
           <dl>
             <dt>Developer</dt><dd>{game.maker === "house" ? game.makerName : <><Link href={`/u/${game.maker}`}>{game.makerName}</Link>{!owner && !isUnclaimed(game.maker) && <> (<Link href={`/messages/${game.maker}`}>send a message</Link>)</>}</>}</dd>
+            {!owner && game.maker !== "house" && !isUnclaimed(game.maker) && <dd className="follow"><FollowButton handle={game.maker} name={game.makerName} on={!!user?.following?.includes(game.maker)} member={!!user} small /></dd>}
             {game.post && <><dt>Found on</dt><dd><a href={game.post} target="_blank" rel="noopener noreferrer nofollow">X</a></dd></>}
             {game.from && <><dt>Remixed from</dt><dd>{parent ? <><Link href={`/games/${parent.slug}`}>{parent.title}</Link> by {parent.makerName}</> : "A game that is no longer here"}</dd></>}
             <dt>Made with</dt><dd><Link href={game.tool === "Other" ? "/games?tool=Other" : `/made-with/${game.tool.toLowerCase()}`}>{game.tool === "Other" ? "Another AI" : game.tool}</Link></dd>

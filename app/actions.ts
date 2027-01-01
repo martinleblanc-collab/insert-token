@@ -50,10 +50,12 @@ export const deleteGame: Action = async (_, form) => guard(async () => {
 });
 
 export async function countPlay(slug: string) {
-  if (!(await getGame(slug))) return;
+  const game = await getGame(slug);
+  if (!game) return;
   try {
     await limit(`play-${slug.slice(0, 40)}`, 3, 60);
-    await addPlay(slug);
+    const people = await addPlay(slug);
+    if (/^([15]0+)$/.test(String(people))) await notify(game.maker, { kind: "milestone", slug, n: people });
   } catch (e) {
     if (!(e instanceof UserError)) console.error("countPlay", e);
   }

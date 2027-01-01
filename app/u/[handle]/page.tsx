@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { Grid, Stars } from "@/components/bits";
+import { FollowButton } from "@/components/follow";
 import { getUser, type User } from "@/lib/auth";
+import { followers } from "@/lib/fans";
 import { allGames, getPlays, getReviews, makerStats } from "@/lib/games";
 import { validHandle } from "@/lib/messages";
 import { getPicks, pastPicks } from "@/lib/picks";
@@ -45,10 +47,12 @@ export default async function Profile(props: Props) {
     const review = game && (await getReviews(slug)).find((r) => r.handle === u.handle);
     return game && review ? { game, review } : null;
   }))).filter((x) => x !== null);
+  const fans = u.unclaimed ? 0 : (await followers(u.handle)).length;
   const role = u.admin ? "Admin" : u.mod ? "Moderator" : null;
   const facts: [string, string][] = [
     ...(visible.length ? [["Games", String(stats.games)], ["Plays", stats.plays.toLocaleString("en-GB")], ["Average rating", stats.average ? stats.average.toFixed(1) : "None yet"]] as [string, string][] : []),
     ...(u.unclaimed ? [] : [["Reviews written", String(u.reviewed.length)] as [string, string]]),
+    ...(fans ? [["Followers", fans.toLocaleString("en-GB")] as [string, string]] : []),
     ...(wins ? [["Games of the day or month", String(wins)] as [string, string]] : []),
   ];
   return (
@@ -65,7 +69,7 @@ export default async function Profile(props: Props) {
           {u.collab && <p><span className="badge">Open to building together</span></p>}
           <div className="row">
             {u.unclaimed ? <Link className="btn" href={`/claim/${u.unclaimed.toLowerCase()}`}>Is this you? Claim it</Link> : own ? <><Link className="btn btn-secondary" href="/settings">Edit profile</Link>{games.length > 0 && <Link className="btn btn-secondary" href="/stats">Your stats</Link>}<Link className="btn btn-secondary" href="/messages">Messages</Link></>
-              : !u.dmsOff && <Link className="btn" href={`/messages/${u.handle}`}>Message {u.name}</Link>}
+              : <><FollowButton handle={u.handle} name={u.name} on={!!me?.following?.includes(u.handle)} member={!!me} />{!u.dmsOff && <Link className="btn btn-secondary" href={`/messages/${u.handle}`}>Message {u.name}</Link>}</>}
           </div>
         </div>
       </div>

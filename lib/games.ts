@@ -44,6 +44,8 @@ export type Game = {
   from?: string;
   featured?: boolean;
   hidden?: boolean;
+  /** When the people who saved it last heard about a new version. */
+  told?: number;
   /** The post on X that an admin added this game from. */
   post?: string;
   /** Set until a moderator approves a new game, which stays hidden meanwhile. `note` is the moderator's message to the developer. */
@@ -94,15 +96,16 @@ export const getHeat = cache(async () => {
 });
 /** How many different people have played each game. */
 export const getPlayers = cache(async () => (await getDoc<Record<string, number>>("players")) ?? {});
-/** Counts a play once a day per person. */
+/** Counts a play once a day per person. Returns how many people have played, when this was a new one. */
 export async function addPlay(slug: string) {
   const { counts, first } = await notePlay(slug);
-  if (first) await updateDoc<Record<string, number>>("players", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 }));
-  if (!counts) return;
+  const people = first ? (await updateDoc<Record<string, number>>("players", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 })))[slug] : 0;
+  if (!counts) return people;
   const now = Date.now();
   await updateDoc<Record<string, number>>("plays", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 }));
   await updateDoc<Heat>("heat", (h) => ({ ...h, [slug]: { n: cool(h?.[slug], now) + 1, at: now } }));
   await countPlayDay(slug, first);
+  return people;
 }
 /** Every review, also the ones waiting for a moderator. Only for moderators and the person who wrote it. */
 export const getAllReviews = cache(async (slug: string) => (await getDoc<Review[]>(`reviews/${slug}`)) ?? []);

@@ -5,13 +5,30 @@ import { after } from "next/server";
 import type { User } from "./auth";
 import { seal } from "./sealed";
 import { SITE, siteUrl } from "./site";
-import { getDoc } from "./store";
+import { getDoc, updateDoc } from "./store";
 
 const KEY = process.env.RESEND_API_KEY, FROM = process.env.EMAIL_FROM;
 const API = process.env.VERCEL ? "https://api.resend.com/emails" : process.env.RESEND_TEST ?? "https://api.resend.com/emails";
 export const emailOn = () => !!KEY && !!FROM;
-export const MAIL_KINDS = { messages: "Someone sends me a private message", games: "Something happens with my games, reviews or comments" } as const;
+/** What people choose from in Settings. `why` ends every email of that kind. */
+export const MAIL_KINDS = {
+  messages: { group: "Messages and replies", label: "Someone sends me a private message", why: "you have messages turned on" },
+  replies: { group: "Messages and replies", label: "Someone replies to my comment or review", why: "someone replied to you" },
+  reviews: { group: "My games", label: "Someone reviews or comments on my game", why: "it's about your game" },
+  remixes: { group: "My games", label: "Someone remixes my game", why: "it's about your game" },
+  milestones: { group: "My games", label: "My game reaches 10, 50, 100 or more players", why: "it's about your game" },
+  status: { group: "My games", label: "My game is approved, needs changes, or wins an award", why: "it's about your game" },
+  followers: { group: "My games", label: "Someone follows me", why: "someone followed you" },
+  releases: { group: "What I follow", label: "A developer I follow publishes a game", why: "you follow this developer" },
+  updates: { group: "What I follow", label: "A game I saved gets a new version", why: "you saved this game" },
+} as const;
 export type MailKind = keyof typeof MAIL_KINDS;
+export const isMailKind = (k: unknown): k is MailKind => typeof k === "string" && Object.hasOwn(MAIL_KINDS, k);
+/** There used to be one choice, "games", for everything about someone's games. Turning that off still counts. */
+const OLD: MailKind[] = ["replies", "reviews", "remixes", "milestones", "status", "followers"];
+export const wantsMail = (user: User, kind: MailKind) => !user.mailOff?.includes(kind) && !(OLD.includes(kind) && user.mailOff?.includes("games"));
+/** The free plan sends 100 emails a day. Alerts stop before that, so password resets always get through. The alert is on the site either way. */
+const ALERTS_A_DAY = Number(process.env.EMAIL_ALERTS_A_DAY) || 80;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 type Mail = { to: string; subject: string; lines: string[]; button: [string, string]; /** Alerts can be turned off. Emails that someone asked for can't. */ off?: { handle: string; kind: MailKind } };
@@ -20,25 +37,33 @@ async function send({ to, subject, lines, button: [label, path], off }: Mail) {
   const url = path.startsWith("http") ? path : siteUrl() + path;
   const token = off && seal("mail-off", { h: off.handle, k: off.kind }, 60 * 24 * 365);
   const stop = token && `${siteUrl()}/email/unsubscribe?t=${token}`;
-  const foot = off ? `You get this because you asked for emails from ${SITE.name}.` : `If you didn't ask for this, you can ignore it.`;
-  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fcfaff;color:#0e022c;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:480px;margin:0 auto"><p style="font-weight:700;font-size:18px;margin:0 0 24px">${SITE.name}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join("")}<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#6d40f6;color:#fcfaff;text-decoration:none;font-weight:600">${esc(label)}</a></p><p style="margin:32px 0 0;color:#5d5478;font-size:13px">${esc(foot)}${stop ? ` <a href="${esc(stop)}" style="color:#5d5478">Turn these emails off</a>` : ""}</p></div></body></html>`;
-  const res = await fetch(API, {
+  const foot = off ? `You get this because ${MAIL_KINDS[off.kind].why}.` : `If you didn't ask for this, you can ignore it.`;
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fcfaff;color:#0e022c;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:480px;margin:0 auto"><p style="font-weight:700;font-size:18px;margin:0 0 24px">${SITE.name}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join("")}<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#6d40f6;color:#fcfaff;text-decoration:none;font-weight:600">${esc(label)}</a></p><p style="margin:32px 0 0;color:#5d5478;font-size:13px">${esc(foot)}${stop ? ` <a href="${esc(stop)}" style="color:#5d5478">Turn off emails like this</a> or <a href="${siteUrl()}/settings#email" style="color:#5d5478">choose your emails</a>.` : ""}</p></div></body></html>`;
+  if (off) {
+    const sent = await updateDoc<number>(`limits/alerts-${new Date().toISOString().slice(0, 10)}`, (n) => (n ?? 0) + 1, { ttlDays: 2 });
+    if (sent > ALERTS_A_DAY) { if (sent === ALERTS_A_DAY + 1) console.warn("email: today's alerts are used up"); return; }
+  }
+  const post = () => fetch(API, {
     method: "POST", signal: AbortSignal.timeout(15_000), headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, text: `${lines.join("\n\n")}\n\n${label}: ${url}\n\n${foot}${stop ? `\nTurn these emails off: ${stop}` : ""}`, ...(stop ? { headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, text: `${lines.join("\n\n")}\n\n${label}: ${url}\n\n${foot}${stop ? `\nTurn off emails like this: ${stop}\nChoose your emails: ${siteUrl()}/settings#email` : ""}`, ...(stop ? { headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}) }),
   });
+  let res = await post();
+  // Resend takes a few emails a second.
+  for (let i = 1; res.status === 429 && i < 4; i++) { await new Promise((r) => setTimeout(r, i * 1000)); res = await post(); }
   if (!res.ok) console.error("email", res.status, (await res.text()).slice(0, 300));
 }
-/** Sends once the page has answered. A failed email never breaks what someone was doing. */
+let line: Promise<unknown> = Promise.resolve();
+/** Sends once the page has answered, one email at a time. A failed email never breaks what someone was doing. */
 export function mail(m: Mail) {
   if (!emailOn()) return;
-  const job = () => send(m).catch((e) => console.error("email", e));
+  const job = () => (line = line.then(() => send(m)).catch((e) => console.error("email", e)));
   try { after(job); } catch { void job(); }
 }
 /** An alert, if this member has a confirmed address and wants this kind. */
 export async function alert(handle: string, kind: MailKind, m: Pick<Mail, "subject" | "lines" | "button">) {
   if (!emailOn()) return;
   const user = await getDoc<User>(`users/${handle}`);
-  if (user?.email && !user.banned && !user.mailOff?.includes(kind)) mail({ ...m, to: user.email, off: { handle, kind } });
+  if (user?.email && !user.banned && wantsMail(user, kind)) mail({ ...m, to: user.email, off: { handle, kind } });
 }
 
 export const askToConfirm = (handle: string, email: string) => mail({

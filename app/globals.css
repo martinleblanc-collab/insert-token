@@ -3,10 +3,10 @@
 :root {
   /* Color, as light and dark. Never pure white or pure black. A part that stays the same in both sets its own color-scheme. */
   color-scheme: light dark;
-  --bg: light-dark(#fcfaff, #0e022c); --ink: light-dark(#0e022c, #f1eaff); --soft: light-dark(#645a80, #b3a3da);
-  --surface: light-dark(#f5f0ff, #1a0b42); --surface-2: light-dark(#ece4ff, #281558); --line: light-dark(#e8dfff, #2a1a58); --edge: light-dark(#d6c8fa, #45308a); --field: light-dark(#9c8cc6, #7f68c4);
+  --bg: light-dark(#fcfaff, #0b0a0d); --ink: light-dark(#0e022c, #f3f1f7); --soft: light-dark(#645a80, #a8a3b3);
+  --surface: light-dark(#f5f0ff, #151418); --surface-2: light-dark(#ece4ff, #201e25); --line: light-dark(#e8dfff, #26232b); --edge: light-dark(#d6c8fa, #3a3641); --field: light-dark(#9c8cc6, #77717f);
   --main: #6d40f6; --main-hover: light-dark(#270370, #8660ff); --on-main: #fcfaff;
-  --bad: light-dark(#b3261e, #ff8f80); --bad-hover: light-dark(#8f1d17, #ffb0a5); --bad-bg: light-dark(#ffe9e2, #3d1330); --good-bg: light-dark(#dcfbfc, #0b2a4a);
+  --bad: light-dark(#b3261e, #ff8f80); --bad-hover: light-dark(#8f1d17, #ffb0a5); --bad-bg: light-dark(#ffe9e2, #341613); --good-bg: light-dark(#dcfbfc, #0d2426);
 
   /* Type. Four sizes, two weights. */
   --font: "Inter Variable", system-ui, sans-serif; --mono: ui-monospace, Menlo, Consolas, monospace;
@@ -98,7 +98,7 @@ input[type=checkbox] { width: 1.25rem; height: 1.25rem; margin: .175rem 0 0; acc
 .tabs button { min-height: 2.5rem; padding: 0 1.125rem; border: 0; border-radius: var(--pill); background: none; font-size: var(--t-small); font-weight: 500; cursor: pointer; } .tabs button:hover { background: var(--surface-2); } .tabs [aria-checked=true], .tabs [aria-checked=true]:hover { background: var(--ink); color: var(--bg); }
 .note { padding: var(--s3) 1.25rem; border-radius: var(--round-sm); background: var(--surface); } .note-bad { background: var(--bad-bg); } .note-good { background: var(--good-bg); }
 .code-box { padding: var(--s3) 1.25rem; border-radius: var(--round-sm); background: var(--surface); font: 500 var(--t-body)/1.6 var(--mono); overflow-wrap: anywhere; }
-.avatar { flex: none; display: grid; place-items: center; border-radius: 50%; object-fit: cover; font-weight: var(--strong); }
+.avatar { flex: none; display: grid; place-items: center; border-radius: 50%; object-fit: cover; font-weight: var(--strong); color: #0e022c; }
 .stars { position: relative; display: inline-block; width: 5.4em; height: 1.05em; vertical-align: -.16em; background: var(--edge); -webkit-mask: var(--star) left center / 20% auto repeat-x; mask: var(--star) left center / 20% auto repeat-x; }
 .stars span { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
 .rating { white-space: nowrap; color: var(--ink); }

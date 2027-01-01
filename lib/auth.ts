@@ -29,6 +29,8 @@ export type User = {
   dmsOff?: boolean;
   /** Games this person saved, newest first. Only they can see the list. */
   saved?: string[];
+  /** Developers this person follows, newest first. Only they can see the list. */
+  following?: string[];
   /** The current key for this person's agents. A new one replaces it. */
   agentKey?: string;
   /** The username on X of the person this account was made for. Nobody can sign in to it. See lib/unclaimed.ts. */

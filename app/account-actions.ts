@@ -2,9 +2,11 @@
 import { redirect } from "next/navigation";
 import { editUser, gamesBy, guard, member, refresh, type Action } from "@/lib/action-kit";
 import { checkPassword, endSession, hashCode, hashPassword, limit, newRecoveryCode, same, startSession, type User } from "@/lib/auth";
+import { dropFans, dropSavers } from "@/lib/fans";
 import { updateGame } from "@/lib/games";
 import { eraseMessages } from "@/lib/messages";
-import { createMember, dropWaysIn } from "@/lib/members";
+import { cleanEmail, createMember, dropWaysIn } from "@/lib/members";
+import { askToConfirm, emailOn } from "@/lib/email";
 import { text } from "@/lib/publish";
 import { dropSkills } from "@/lib/skills";
 import { dropComments, dropReview } from "@/lib/staff";
@@ -25,8 +27,11 @@ const safeNext = (v: unknown) => {
 
 export const signUp: Action = async (_, form) => guard(async () => {
   const password = newPassword(form), code = newRecoveryCode();
-  await startSession(await createMember(form, { password: await hashPassword(password), recovery: hashCode(code) }));
-  return { ok: "Account created", code };
+  const email = emailOn() && String(form.get("email") ?? "").trim() ? cleanEmail(String(form.get("email"))) : "";
+  const user = await createMember(form, { password: await hashPassword(password), recovery: hashCode(code), ...(email ? { newEmail: email } : {}) });
+  if (email) askToConfirm(user.handle, email);
+  await startSession(user);
+  return { ok: email ? `We sent a link to ${email}. Open it to confirm your address.` : "", code };
 });
 
 export const logIn: Action = async (_, form) => guard(async () => {
@@ -85,10 +90,12 @@ export const deleteAccount: Action = async (_, form) => guard(async () => {
     await deleteDoc(`reviews/${g.slug}`);
     await deleteDoc(`comments/${g.slug}`);
     await deleteDoc(statsKey(g.slug));
+    await dropSavers(g.slug);
   }
   for (const slug of user.reviewed) await dropReview(slug, user.handle);
   for (const slug of user.commented ?? []) await dropComments(slug, (c) => c.handle === user.handle);
   if (user.mod) await updateDoc<string[]>("team", (t) => (t ?? []).filter((h) => h !== user.handle));
+  await dropFans(user);
   await dropWaysIn(user);
   await eraseMessages(user.handle);
   await deleteDoc(`notes/${user.handle}`);
