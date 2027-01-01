@@ -21,6 +21,8 @@ import { GameCard } from "@/components/bits";
 import { GenreIcon } from "@/components/icons";
 import { Mega, PageFade, type Menu } from "@/components/mega";
 import { ThemeToggle } from "@/components/theme";
+import { EmailAsk } from "@/components/email-ask";
+import { emailOn } from "@/lib/email";
 import { getUser, isStaff } from "@/lib/auth";
 import { publicGames } from "@/lib/games";
 import { unreadCount } from "@/lib/messages";
@@ -112,6 +114,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             </nav>
           </div>
         </footer>
+        {user && emailOn() && <EmailAsk ask={!user.email && !user.newEmail && !(await cookies()).has("noemail")} locked={!!user.password} />}
         <Analytics />
         <Pulse />
       </body>

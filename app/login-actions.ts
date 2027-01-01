@@ -54,7 +54,7 @@ export const saveEmail: Action = async (_, form) => guard(async () => {
   const email = cleanEmail(given);
   if (email === user.email) return { ok: "That's already your address." };
   await editUser(user.handle, (u) => ({ ...u, newEmail: email }));
-  askToConfirm(user.handle, email);
+  askToConfirm(user.handle, email, form.get("weekly") === "on");
   refresh();
   return { ok: `We sent a link to ${email}. Open it to finish.` };
 });
@@ -66,11 +66,12 @@ export const saveMailKinds: Action = async (_, form) => guard(async () => {
   return { ok: "Saved" };
 });
 export const confirmEmail: Action = async (_, form) => guard(async () => {
-  const t = unseal<{ h: string; e: string }>("mail-confirm", form.get("t")), user = t && (await getDoc<User>(`users/${t.h}`));
+  const t = unseal<{ h: string; e: string; w?: boolean }>("mail-confirm", form.get("t")), user = t && (await getDoc<User>(`users/${t.h}`));
   if (!t || !user || user.banned || user.newEmail !== t.e) throw new UserError(user && user.email === t?.e ? "This address is already confirmed." : OLD);
   const before = user.email, weekly = !!before && (await getsWeekly(before));
   await setEmail(user.handle, t.e);
-  if (weekly) { await leaveWeekly(before); await joinWeekly(t.e); }
+  if (weekly) await leaveWeekly(before);
+  if (weekly || t.w) await joinWeekly(t.e);
   if (before) mail({ to: before, subject: "Your email address was changed", lines: [`Your account, ${user.handle}, now uses another email address. If that wasn't you, sign in and change your password.`], button: ["Open settings", "/settings"] });
   return { ok: "Your email address is confirmed." };
 });

@@ -78,8 +78,9 @@ export async function alert(handle: string, kind: MailKind, m: Pick<Mail, "subje
   if (user?.email && !user.banned && wantsMail(user, kind)) mail({ ...m, to: user.email, off: { handle, kind } });
 }
 
-export const askToConfirm = (handle: string, email: string) => mail({
-  to: email, subject: `Confirm your email for ${SITE.name}`, lines: [`Press the button to use this address for your account, ${handle}. The link works for a day.`], button: ["Confirm my email", `/email/confirm?t=${seal("mail-confirm", { h: handle, e: email }, 60 * 24)}`],
+/** `weekly` also puts them on the list for the weekly email, once the address is confirmed. */
+export const askToConfirm = (handle: string, email: string, weekly?: boolean) => mail({
+  to: email, subject: `Confirm your email for ${SITE.name}`, lines: [`Press the button to use this address for your account, ${handle}. The link works for a day.`], button: ["Confirm my email", `/email/confirm?t=${seal("mail-confirm", { h: handle, e: email, ...(weekly ? { w: true } : {}) }, 60 * 24)}`],
 });
 export const sendReset = (user: User) => mail({
   to: user.email!, subject: `Choose a new password for ${SITE.name}`, lines: [`Someone asked for a new password for your account, ${user.handle}. The link works for an hour, and only once.`], button: ["Choose a new password", `/reset?t=${seal("mail-reset", { h: user.handle, s: user.session }, 60)}`],
