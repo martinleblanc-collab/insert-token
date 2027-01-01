@@ -8,7 +8,7 @@ export default function About() {
   return (
     <div className="wrap page article"><article className="prose">
       <h1>About Insert Token</h1>
-      <p className="lead">Insert Token is a free place to play, rate and publish browser games made with AI.</p>
+      <p className="lead">Insert Token is a free place to play, rate and publish browser games made with AI. We host the games too, so you don&apos;t need a website.</p>
       <h2>Why it exists</h2>
       <p>With tools like Claude and ChatGPT, anyone with an idea can make a game. But most of those games end up as a link in a chat that few people ever open. Here they get a page of their own, players, and feedback that makes the next version better.</p>
       <h2>What you can do here</h2>

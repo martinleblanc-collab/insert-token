@@ -43,7 +43,7 @@ export default async function Home() {
     <div className="wrap page home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: `${siteUrl()}/`, description: SITE.description }) }} />
       <header className="home-top">
-        <div className="home-intro"><h1>{SITE.tagline}</h1><p className="lead">Free vibe coded games that people made with Claude, ChatGPT and other AI tools. Play them, rate them, or add your own.</p></div>
+        <div className="home-intro"><h1>{SITE.tagline}</h1><p className="lead">Free vibe coded games that people made with Claude, ChatGPT and other AI tools. Play them, rate them, or publish your own. We host it for free.</p></div>
         <form className="search" action="/games" role="search"><Search /></form>
         <nav className="chips" aria-label="Genres"><Link href="/games">All games</Link>{GENRES.filter((g) => games.some((x) => x.genre === g)).map((g) => <Link key={g} href={genreHref(g)}><GenreIcon genre={g} />{g}</Link>)}</nav>
       </header>
