@@ -31,6 +31,9 @@ async function linkNetwork(user: User) {
   await updateDoc<Record<string, number>>(key, (all) => ({ ...Object.fromEntries(Object.entries(all ?? {}).filter(([, at]) => at > now - 30 * DAY)), [user.handle]: now }), { ttlDays: 30 });
 }
 
+/** True when this browser played something on an earlier day. */
+export const playedBefore = async () => { const day = Math.floor(Date.now() / DAY); return (await cookieGames()).some((g) => g.day < day); };
+
 /** True the first time this visitor does something with a game today. Forgotten after two days. */
 export async function firstToday(what: string, slug: string) {
   const user = await getUser(), today = Math.floor(Date.now() / DAY);

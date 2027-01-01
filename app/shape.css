@@ -123,3 +123,5 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .top .account { white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
 .mail-kinds { display: grid; gap: .5rem; padding: 0; border: 0; } .mail-kinds legend { margin-bottom: .5rem; } .game-info dd.follow { grid-column: 2; }
 .weekly-top { display: grid; gap: var(--s4); max-width: 32rem; }
+.funnel strong .muted { font-weight: var(--regular); }
+.sources b[style="width:0%"] { min-width: 0; }

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { editUser, gamesBy, guard, ignore, member, refresh, type Action, type FormState } from "@/lib/action-kit";
 import { getUser, limit } from "@/lib/auth";
+import { mark } from "@/lib/pulse";
 import { addPlay, getGame, isDeveloper, refreshComments, refreshRating, updateGame, type Comment, type Report, type Review } from "@/lib/games";
 import { notify } from "@/lib/notes";
 import { approve, readAuthRequest, requestOrigin } from "@/lib/oauth";
@@ -32,6 +33,7 @@ export const saveProfile: Action = async (_, form) => guard(async () => {
 
 export const submitGame: Action = async (_, form) => guard(async () => {
   const slug = await publishGame(await member(), form);
+  await mark(["c"]);
   refresh();
   redirect(`/games/${slug}?published=1`);
 });
@@ -54,6 +56,7 @@ export async function countPlay(slug: string) {
   if (!game) return;
   try {
     await limit(`play-${slug.slice(0, 40)}`, 30, 60);
+    await mark(["p"]);
     const people = await addPlay(slug);
     if (/^([15]0+)$/.test(String(people))) await notify(game.maker, { kind: "milestone", slug, n: people });
   } catch (e) {
@@ -80,6 +83,7 @@ export const saveReview: Action = async (_, form) => guard(async () => {
     const next: Review = { handle: user.handle, name: user.name, rating, text: body, at: Date.now(), ...(old?.reply ? { reply: old.reply } : {}) };
     return [next, ...(all ?? []).filter((r) => r.handle !== user.handle)];
   });
+  await mark(["r"]);
   await refreshRating(slug);
   if (!user.reviewed.includes(slug)) await editUser(user.handle, (u) => ({ ...u, reviewed: [...new Set([...u.reviewed, slug])] }));
   if (first) await notify(game.maker, { kind: "review", slug, by: user.handle });

@@ -1,6 +1,7 @@
 import { getUser, limit } from "@/lib/auth";
 import { firstToday } from "@/lib/fair";
 import { getGame } from "@/lib/games";
+import { markVisit } from "@/lib/pulse";
 import { SITE } from "@/lib/site";
 import { countVisit } from "@/lib/stats";
 import { UserError } from "@/lib/store";
@@ -17,18 +18,28 @@ function source(ref: string, here: string) {
   return "Direct or unknown";
 }
 
-/** Counts a visit to a game's page, once a day per person. Sent by the page itself, so most robots don't count. */
+/** Counts a visitor to the site ("@/the/page"), or a visit to a game's page, once a day per person. Sent by the page itself, so most robots don't count. */
 export async function POST(req: Request) {
   const done = new Response(null, { status: 204 });
   if (req.headers.get("sec-fetch-site") !== "same-origin" || /bot|crawl|spider|preview/i.test(req.headers.get("user-agent") ?? "")) return done;
   const body = await req.text();
   if (body.length > 2500) return done;
-  const [slug, ref = ""] = body.split("\n");
+  const [slug, ref = "", tag = ""] = body.split("\n"), here = new URL(req.url).host;
+  if (slug.startsWith("@")) {
+    const page = slug.slice(1);
+    // Someone who was already here today keeps the source they first came from.
+    if (!/^\/[a-z0-9/_-]{0,90}$/.test(page) || /^\/(admin|settings|messages|notifications|reset|email|claim|welcome)/.test(page)) return done;
+    try {
+      await limit("pulse", 400, 60);
+      await markVisit(/^[\w .-]{2,40}$/.test(tag) ? tag : source(ref, here), page);
+    } catch (e) { if (!(e instanceof UserError)) console.error("visit", e); }
+    return done;
+  }
   const [game, user] = await Promise.all([getGame(slug), getUser()]);
   if (!game || game.hidden || game.maker === user?.handle) return done;
   try {
     await limit("visit", 200, 60);
-    if (await firstToday("visited", slug)) await countVisit(slug, source(ref, new URL(req.url).host));
+    if (await firstToday("visited", slug)) await countVisit(slug, source(ref, here));
   } catch (e) { if (!(e instanceof UserError)) console.error("visit", e); }
   return done;
 }

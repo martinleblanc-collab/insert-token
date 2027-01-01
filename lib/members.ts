@@ -2,6 +2,7 @@
 import "server-only";
 import { editUser } from "./action-kit";
 import { limit, sign, type User } from "./auth";
+import { mark } from "./pulse";
 import { text } from "./publish";
 import { leaveWeekly } from "./weekly";
 import { deleteDoc, getDoc, updateDoc, UserError } from "./store";
@@ -17,10 +18,12 @@ export async function createMember(form: FormData, facts: Partial<User>) {
   const handle = readHandle(form);
   if (form.get("agree") !== "on") throw new UserError("Tick the box to accept the rules.");
   await limit("signup", 8, 60);
-  return updateDoc<User>(`users/${handle}`, (cur) => {
+  const user = await updateDoc<User>(`users/${handle}`, (cur) => {
     if (cur) throw new UserError("That username is taken. Pick another one.");
     return { handle, name: handle, bio: "", link: "", created: Date.now(), password: "", recovery: "", session: 1, reviewed: [], ...facts };
   });
+  await mark(["s"]);
+  return user;
 }
 
 /* ---------- Email addresses ---------- */

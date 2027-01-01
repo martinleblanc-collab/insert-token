@@ -40,7 +40,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <div className="wrap page">
       <h1>{user.admin ? "Admin" : "Moderation"}</h1>
       {!user.admin && <p className="lead">You review new games, ratings, skills and reports, and can hide games. Admins do the rest.</p>}
-      {user.admin && <div className="row"><Link className="btn" href="/admin/from-x">Add a game from X</Link></div>}
+      {user.admin && <div className="row"><Link className="btn" href="/admin/stats">How the site is doing</Link><Link className="btn btn-secondary" href="/admin/from-x">Add a game from X</Link></div>}
       <nav className="chips" aria-label="On this page"><a href="#games-new">New games ({fresh.length})</a><a href="#ratings">Ratings ({held.length})</a><a href="#reports">Reports ({open.length})</a><a href="#skills">Skills ({waiting.length})</a><a href="#games">All games</a>{user.admin && <a href="#team">Moderators</a>}<a href="#decisions">Latest decisions</a></nav>
       <section id="games-new">
         <h2>New games</h2>
