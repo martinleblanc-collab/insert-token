@@ -11,6 +11,7 @@ import { getPosts, type Post } from "./posts";
 import { slugify } from "./publish";
 import { logDecision } from "./queue";
 import { allSkills, dropSkills, type Skill } from "./skills";
+import { statsKey } from "./stats";
 import { deleteDoc, getDoc, updateDoc, updateItem, UserError } from "./store";
 import { removeAllFiles } from "./upload";
 
@@ -64,6 +65,7 @@ export async function removeGame(user: User, slug: string) {
   await removeAllFiles(slug);
   await deleteDoc(`reviews/${slug}`);
   await deleteDoc(`comments/${slug}`);
+  await deleteDoc(statsKey(slug));
   if (game.maker !== user.handle) await logDecision({ by: user.handle, title: game.title, what: "deleted" });
 }
 

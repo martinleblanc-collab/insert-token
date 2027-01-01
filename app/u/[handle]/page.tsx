@@ -64,7 +64,7 @@ export default async function Profile(props: Props) {
           {role && <p><span className="badge">{role}</span></p>}
           {u.collab && <p><span className="badge">Open to building together</span></p>}
           <div className="row">
-            {u.unclaimed ? <Link className="btn" href={`/claim/${u.unclaimed.toLowerCase()}`}>Is this you? Claim it</Link> : own ? <><Link className="btn btn-secondary" href="/settings">Edit profile</Link><Link className="btn btn-secondary" href="/messages">Messages</Link></>
+            {u.unclaimed ? <Link className="btn" href={`/claim/${u.unclaimed.toLowerCase()}`}>Is this you? Claim it</Link> : own ? <><Link className="btn btn-secondary" href="/settings">Edit profile</Link>{games.length > 0 && <Link className="btn btn-secondary" href="/stats">Your stats</Link>}<Link className="btn btn-secondary" href="/messages">Messages</Link></>
               : !u.dmsOff && <Link className="btn" href={`/messages/${u.handle}`}>Message {u.name}</Link>}
           </div>
         </div>

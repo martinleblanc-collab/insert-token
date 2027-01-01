@@ -46,12 +46,13 @@ export default function Rules() {
       <p>Uploaded games are made by members and run separately from your account. Never type a password or personal details into a game.</p>
       <h2>Privacy</h2>
       <ul>
-        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, the last games you played, reports and notifications, and how often each game is played and by how many people. We don&apos;t ask for your email.</li>
+        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, the last games you played, reports and notifications, and how often each game&apos;s page is visited, how often it&apos;s played and by how many people. We don&apos;t ask for your email.</li>
         <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
         <li><strong>Cookies:</strong> one to keep you signed in, one to remember light or dark if you choose, and one with the last games you played, so you can find them again. There are no ads on this site.</li>
         <li><strong>Visitor numbers:</strong> we count page views with Vercel Web Analytics. It uses no cookies and doesn&apos;t follow you to other sites.</li>
+        <li><strong>Stats for developers:</strong> developers see visits, plays and new players per day, and the names of the sites people came from. They never see who visited or played.</li>
         <li><strong>In your browser:</strong> game saves stay on your device.</li>
-        <li><strong>Network addresses:</strong> we keep a scrambled code based on yours. It stops spam for about a day, shows which accounts share a network for 30 days so we can catch fake ratings, and counts players for up to a year. Our host, Vercel, also processes addresses to deliver the site.</li>
+        <li><strong>Network addresses:</strong> we keep a scrambled code based on yours. It stops spam for about a day, shows which accounts share a network for 30 days so we can catch fake ratings, counts a page visit once a day, and counts players for up to a year. Our host, Vercel, also processes addresses to deliver the site.</li>
         <li><strong>Games from makers:</strong> a game may load files from other services, such as code libraries. Those services see your network address, as with any website.</li>
         <li><strong>Connected AI apps:</strong> an app you allow can see, publish, remix and update games as you, and read their reviews and comments. If you&apos;re a moderator, it gets those tools too, and we tell you before you allow it. Change your password to disconnect every app.</li>
         <li><strong>Leaving:</strong> delete your account in Settings, and your games, skills, reviews, comments and conversations go with it.</li>

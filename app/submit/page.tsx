@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowsClockwise, ImageSquare } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise, ChartBar, ImageSquare } from "@phosphor-icons/react/dist/ssr";
 import { GameForm } from "@/components/game-form";
 import { AgentSnippet } from "@/components/snippet";
 import { getUser } from "@/lib/auth";
@@ -28,6 +28,7 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
           <h2>Update a game you&apos;ve published</h2>
           <ul>{mine.map((g) => (
             <li key={g.slug}><Link href={`/games/${g.slug}`}><strong>{g.title}</strong></Link>{g.review && <span className="badge">{{ waiting: "Under review", changes: "Changes needed", rejected: "Turned down" }[g.review.state]}</span>}<div className="row">
+              <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/stats`}><ChartBar weight="fill" aria-hidden />Stats</Link>
               <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit#media`}><ImageSquare weight="fill" aria-hidden />Add images and video</Link>
               <Link className="btn btn-secondary btn-sm" href={`/games/${g.slug}/edit`}><ArrowsClockwise weight="bold" aria-hidden />Update the game</Link>
             </div></li>

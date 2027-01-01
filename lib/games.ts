@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { updateDoc, getDoc, listItems, updateItem, UserError } from "./store";
 import { MODELS, type Genre, type Sort } from "./site";
+import { countPlayDay } from "./stats";
 import { HOUSE } from "./house";
 import { getHeld, isWaiting, notePlay, screen, type Held } from "./fair";
 
@@ -101,6 +102,7 @@ export async function addPlay(slug: string) {
   const now = Date.now();
   await updateDoc<Record<string, number>>("plays", (p) => ({ ...p, [slug]: (p?.[slug] ?? 0) + 1 }));
   await updateDoc<Heat>("heat", (h) => ({ ...h, [slug]: { n: cool(h?.[slug], now) + 1, at: now } }));
+  await countPlayDay(slug, first);
 }
 /** Every review, also the ones waiting for a moderator. Only for moderators and the person who wrote it. */
 export const getAllReviews = cache(async (slug: string) => (await getDoc<Review[]>(`reviews/${slug}`)) ?? []);

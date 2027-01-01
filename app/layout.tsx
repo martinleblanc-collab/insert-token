@@ -12,7 +12,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
-import { Bell, BookmarkSimple, BookOpen, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { Bell, BookmarkSimple, BookOpen, ChartBar, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { queueCount } from "@/lib/queue";
 import { SOCIAL } from "@/components/social";
 import { Logo } from "@/components/logo";
@@ -56,7 +56,7 @@ async function menus(): Promise<Menu[]> {
     ] },
     { label: "Developers", groups: [
       { title: "Publish your game", items: [
-        { href: "/submit", label: "Submit a game", icon: <UploadSimple weight="fill" />, text: "Paste code, upload a file or add a link" }, { href: "/connect", label: "Publish from your AI app", icon: <PlugsConnected weight="fill" />, text: "Claude, ChatGPT, Codex, Cursor and more" }, { href: "/skills/new", label: "Share a skill", icon: <ShareNetwork weight="fill" />, text: "Help others make better games" } ] },
+        { href: "/submit", label: "Submit a game", icon: <UploadSimple weight="fill" />, text: "Paste code, upload a file or add a link" }, { href: "/connect", label: "Publish from your AI app", icon: <PlugsConnected weight="fill" />, text: "Claude, ChatGPT, Codex, Cursor and more" }, { href: "/stats", label: "Your stats", icon: <ChartBar weight="fill" />, text: "Visits, plays and ratings of your games" }, { href: "/skills/new", label: "Share a skill", icon: <ShareNetwork weight="fill" />, text: "Help others make better games" } ] },
       { title: "Learn", items: [
         { href: "/guides", label: "Guides", icon: <BookOpen weight="fill" />, text: "From first idea to finished game" }, { href: "/skills", label: "Skills", icon: <Toolbox weight="fill" />, text: "Free downloads that teach your AI to make games" }, { href: "/rules", label: "Rules", icon: <Scroll weight="fill" />, text: "What you can publish here" } ] },
     ], feature: <div className="mega-tip"><strong>Never made a game?</strong><p>This guide shows you how to make one with AI, step by step. No coding needed.</p><Link className="btn btn-secondary btn-sm" href="/guides/your-first-game">Read the guide</Link></div> },
@@ -104,7 +104,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <nav aria-label="Footer">
               {FOOT.map((g) => <div key={g.title}><p className="foot-title">{g.title}</p><ul>{g.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}{g.title === "Insert Token" && SOCIAL.map(({ name, href, Icon }) => <li key={href}><a className="foot-social" href={href} target="_blank" rel="noreferrer"><Icon weight="fill" aria-hidden />{name}</a></li>)}</ul></div>)}
               <div><p className="foot-title">Account</p><ul>{user ? <>
-                <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/saved">Saved games</Link></li><li><Link href="/settings">Settings</Link></li>
+                <li><Link href={`/u/${user.handle}`}>Your profile</Link></li><li><Link href="/stats">Your stats</Link></li><li><Link href="/saved">Saved games</Link></li><li><Link href="/settings">Settings</Link></li>
                 {isStaff(user) && <li><Link href="/admin">{user.admin ? "Admin" : "Moderation"}</Link></li>}
                 <li><form action={logOut}><button className="link">Sign out</button></form></li>
               </> : <><li><Link href="/login">Sign in</Link></li><li><Link href="/signup">Create an account</Link></li></>}</ul></div>

@@ -27,6 +27,14 @@ async function linkNetwork(user: User) {
   await updateDoc<Record<string, number>>(key, (all) => ({ ...Object.fromEntries(Object.entries(all ?? {}).filter(([, at]) => at > now - 30 * DAY)), [user.handle]: now }), { ttlDays: 30 });
 }
 
+/** True the first time this visitor does something with a game today. Forgotten after two days. */
+export async function firstToday(what: string, slug: string) {
+  const user = await getUser(), today = Math.floor(Date.now() / DAY);
+  let first = false;
+  await updateDoc<{ day: number }>(`${what}/${slug}-${sign(`player:${user ? `u:${user.handle}` : `n:${await ip()}`}`).slice(0, 24)}`, (cur) => { first = cur?.day !== today; return { day: today }; }, { ttlDays: 2 });
+  return first;
+}
+
 /** Notes a play. `counts` is true once a day per person, `first` when they're new to the game. */
 export async function notePlay(slug: string): Promise<{ counts: boolean; first: boolean }> {
   const user = (await getUser()) as Player | null;
