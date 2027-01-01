@@ -2,6 +2,7 @@
 import "server-only";
 import { editUser, gamesBy } from "./action-kit";
 import { isStaff, type User } from "./auth";
+import { dropSavers, tellFans } from "./fans";
 import type { Held } from "./fair";
 import { getGame, refreshComments, refreshRating, updateGame, type Comment, type Report, type Review } from "./games";
 import { validHandle } from "./messages";
@@ -33,6 +34,7 @@ export async function reviewGame(user: User, slug: string, to: Verdict, message 
   if (to === "approve") {
     await updateGame(slug, ({ review: _done, ...g }) => ({ ...g, hidden: false, created: now, updated: now }));
     await notify(game.maker, { kind: "approved", slug });
+    tellFans(game, "release");
     if (game.from) await notify((await getGame(game.from))?.maker ?? "", { kind: "remix", slug, by: game.maker });
   } else {
     const state = to === "changes" ? "changes" : "rejected";
@@ -66,6 +68,7 @@ export async function removeGame(user: User, slug: string) {
   await deleteDoc(`reviews/${slug}`);
   await deleteDoc(`comments/${slug}`);
   await deleteDoc(statsKey(slug));
+  await dropSavers(slug);
   if (game.maker !== user.handle) await logDecision({ by: user.handle, title: game.title, what: "deleted" });
 }
 

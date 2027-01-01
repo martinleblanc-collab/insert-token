@@ -93,6 +93,10 @@ async function updateOnce(c: PoolClient) {
   await c.query(`with first as (insert into docs (key, value) values ('meta/second-landing-link', $1::jsonb) on conflict do nothing returning key)
     update docs set value = value || $2::jsonb, version = version + 1, updated = now() where key = 'games/the-second-landing' and exists (select 1 from first)`,
     [toJson({ at: Date.now() }), toJson({ kind: "link", url: "https://thesecondlanding.com/", updated: Date.now() })]);
+  // Who saved each game, so they can hear about new versions. Before, only the member's own list existed.
+  await c.query(`with first as (insert into docs (key, value) values ('meta/savers', $1::jsonb) on conflict do nothing returning key)
+    insert into docs (key, value) select 'savers/' || s.slug, jsonb_agg(u.value->>'handle') from docs u cross join lateral jsonb_array_elements_text(case when jsonb_typeof(u.value->'saved') = 'array' then u.value->'saved' else '[]'::jsonb end) as s(slug)
+    where u.key like 'users/%' and exists (select 1 from first) group by s.slug on conflict do nothing`, [toJson({ at: Date.now() })]);
 }
 /** Everything except spam limits and used sign-in codes, which expire within days anyway. */
 async function oldKeys() {

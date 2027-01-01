@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { limit, type User } from "./auth";
 import { addGame, allGames, getGame, sameModel, updateGame, type Game } from "./games";
+import { tellFans } from "./fans";
 import { notify } from "./notes";
 import { canRemix, readCode } from "./remix";
 import { GENRES, MAX_SHOTS, TOOLS, type Genre } from "./site";
@@ -130,6 +131,7 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
     throw e;
   }
   if (from && user.admin) await notify((await getGame(from))?.maker ?? "", { kind: "remix", slug, by: user.handle });
+  if (user.admin) tellFans(game, "release");
   return slug;
 }
 
@@ -165,9 +167,13 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
     patch.cover = (game.cover ?? 0) + 1;
     await saveCover(slug, patch.cover, cover);
   }
+  // Ten small fixes in a day are one piece of news.
+  const news = !!patch.updated && !game.hidden && Date.now() - Math.max(game.told ?? 0, game.created) > 3 * 864e5;
+  if (news) patch.told = Date.now();
   // Saving a game that was sent back puts it in line again.
   await updateGame(slug, (g) => ({ ...g, ...patch, ...(g.review?.state === "changes" ? { review: { ...g.review, state: "waiting" as const, at: Date.now() } } : {}) }));
   if (replace) await removeVersion(slug, game.version);
+  if (news) tellFans(game, "update");
   return slug;
 }
 
