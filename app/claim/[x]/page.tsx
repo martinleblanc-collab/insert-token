@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { XLogo } from "@phosphor-icons/react/dist/ssr";
+import { isOn } from "@/lib/social";
 import { ClaimAccount } from "@/components/from-post";
 import { gamesBy } from "@/lib/action-kit";
 import { getUser } from "@/lib/auth";
@@ -26,8 +28,9 @@ export default async function Claim({ params, searchParams }: Props) {
       <h1>Claim your {games.length === 1 ? "game" : "games"}</h1>
       <p className="lead">We added {games.length ? games.map((g, i) => <span key={g.slug}>{i > 0 && (i === games.length - 1 ? " and " : ", ")}<Link href={`/games/${g.slug}`}>{g.title}</Link></span>) : "a game"} for @{name} on X. If that&apos;s you, take over: change the page, add pictures and answer reviews. Ratings and plays stay.</p>
       {key && !keyed && <p className="note note-bad">This link has expired. You can still claim with a post from your X account.</p>}
+      {isOn("x") && !keyed && <div className="row"><a className="btn" href={user ? "/auth/x?link=1" : `/auth/x?next=${next}`}><XLogo weight="bold" aria-hidden />Claim with my X account</a></div>}
       {user ? <ClaimAccount x={name} me={user.handle} keyed={keyed} code={claimCode(user, x)} /> : <>
-        <p>You need a free account first. It takes a username and a password.</p>
+        <p>{isOn("x") && !keyed ? "Or do it without connecting X. " : ""}You need a free account first. It takes a username and a password.</p>
         <div className="row"><Link className="btn" href={`/signup?next=${next}`}>Create an account</Link><Link className="btn btn-secondary" href={`/login?next=${next}`}>Sign in</Link></div>
       </>}
       <p className="muted">Don&apos;t want to be here? Open the game&apos;s page, choose Report, and we&apos;ll remove it.</p>

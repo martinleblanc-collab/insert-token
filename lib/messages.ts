@@ -4,6 +4,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { limit, type User } from "./auth";
+import { alert } from "./email";
+import { SITE } from "./site";
 import { deleteDoc, getDoc, updateDoc, UserError } from "./store";
 
 export type Message = { id: string; from: string; text: string; at: number };
@@ -44,7 +46,10 @@ export async function sendMessage(from: User, handle: string, text: string) {
       const line: Line = { with: other.handle, name: other.name, last: text.slice(0, 120), mine, at: message.at, unread: mine ? 0 : (old?.unread ?? 0) + 1 };
       return { ...i, lines: [line, ...i.lines.filter((l) => l !== old)].slice(0, 300) };
     });
+  // One email when something is waiting, not one per message. The next comes after they've read what's there.
+  const quiet = !(await getDoc<Inbox>(`inbox/${to.handle}`))?.lines.some((l) => l.unread);
   await Promise.all([put(from.handle, to, true), put(to.handle, from, false)]);
+  if (quiet) await alert(to.handle, "messages", { subject: `${from.name} sent you a message`, lines: [`${from.name} (@${from.handle}) wrote to you on ${SITE.name}.`], button: ["Read the message", `/messages/${from.handle}`] });
 }
 
 export async function markRead(me: string, other: string) {

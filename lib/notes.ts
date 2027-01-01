@@ -3,6 +3,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
+import type { User } from "./auth";
+import { alert, emailOn } from "./email";
+import { getGame } from "./games";
 import { getInbox } from "./messages";
 import type { Held } from "./fair";
 import { isUnclaimed } from "./site";
@@ -30,14 +33,29 @@ export async function notify(to: string, note: Omit<Note, "id" | "at" | "seen">)
     // A review that waits for a moderator is announced when it's approved.
     if (note.kind === "review" && (await getDoc<Held[]>("held"))?.some((h) => h.slug === note.slug && h.handle === note.by && !h.ok)) return;
     if (note.by && (await getInbox(to)).blocked.includes(note.by)) return;
+    let quiet = true;
     await updateDoc<Note[]>(`notes/${to}`, (all) => {
+      quiet = !all?.some((n) => !n.seen);
       // Five comments in a row from one person is one notification.
       const rest = (all ?? []).filter((n) => n.seen || n.kind !== note.kind || n.slug !== note.slug || n.by !== note.by);
       return [{ ...note, id: randomUUID(), at: Date.now() }, ...rest].slice(0, KEEP);
     });
+    await email(to, note, quiet);
   } catch (e) {
     console.error("notify", e);
   }
+}
+/** Decisions and awards always get an email. Reviews and comments only when nothing else is waiting, so a busy game doesn't fill an inbox. */
+async function email(to: string, note: Pick<Note, "kind" | "slug" | "by">, quiet: boolean) {
+  const say: Partial<Record<Note["kind"], (t: string, by: string) => [string, string, boolean?]>> = {
+    approved: (t) => [`${t} is approved`, `${t} is public now, so anyone can play it. Share its page and ask someone to try it.`, true], changes: (t) => [`Changes needed for ${t}`, `A moderator asked for changes before ${t} can go public. Open the page to see what to change.`, true], rejected: (t) => [`${t} was turned down`, `A moderator turned down ${t}. Open the page to see why.`, true],
+    day: (t) => [`${t} is game of the day`, `We picked ${t} as game of the day. On its page you'll find a banner for your game.`, true], month: (t) => [`${t} is game of the month`, `We picked ${t} as game of the month. On its page you'll find a banner for your game.`, true], featured: (t) => [`${t} is featured`, `We picked ${t} as a featured game. It now shows under Featured on the front page.`, true],
+    review: (t, by) => [`New review of ${t}`, `${by} reviewed ${t}.`], comment: (t, by) => [`New comment on ${t}`, `${by} commented on ${t}.`], reply: (t, by) => [`${by} replied to you`, `${by} replied to your comment on ${t}.`], answer: (t, by) => [`${by} replied to your review`, `${by} replied to your review of ${t}.`], remix: (t, by) => [`${by} remixed your game`, `${by} remixed your game into ${t}.`],
+  };
+  const words = say[note.kind], game = words && emailOn() ? await getGame(note.slug) : null;
+  if (!words || !game) return;
+  const [subject, line, always] = words(game.title, (note.by && (await getDoc<User>(`users/${note.by}`))?.name) || "Someone");
+  if (always || quiet) await alert(to, "games", { subject, lines: [line], button: ["Open the game's page", `/games/${note.slug}`] });
 }
 export async function markSeen(handle: string) {
   if (!(await unseenCount(handle))) return;
