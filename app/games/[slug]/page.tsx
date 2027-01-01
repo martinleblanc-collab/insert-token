@@ -25,6 +25,7 @@ import { PlayButton } from "@/components/play";
 import { ChartBar, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
 import { getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, loved, loves, percent, publicGames, score, type Comment } from "@/lib/games";
+import { emailOn } from "@/lib/email";
 import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
 import { requestOrigin } from "@/lib/oauth";
 import { newTicket } from "@/lib/ticket";
@@ -151,9 +152,8 @@ export default async function GamePage({ params, searchParams }: Props) {
               </div>
             )}
             {owner ? <p className="muted">You made this, so you can reply to reviews but not write one.</p>
-              : user && (tried || mine) ? <>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member /></>
-              : user ? <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>
-              : <p className="note"><Link href={`/login?next=/games/${slug}`}>Sign in</Link> or <Link href={`/signup?next=/games/${slug}`}>create an account</Link> to rate this game.</p>}
+              : tried || mine ? <>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} mails={emailOn()} /></>
+              : <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>}
             {!reviews.length && <p>No reviews yet. The first one means the most to a maker.</p>}
             <ul className="reviews">
               {reviews.slice(0, 200).map((r) => (
