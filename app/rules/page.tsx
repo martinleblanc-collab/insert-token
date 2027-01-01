@@ -1,6 +1,9 @@
 import { pageMeta } from "@/lib/seo";
+import { emailOn } from "@/lib/email";
+import { loginSites } from "@/lib/social";
 
 export const metadata = pageMeta({ title: "Rules and privacy", description: "What you can publish on Insert Token, who owns the games, how reviews are moderated and what we store about you.", path: "/rules" });
+export const dynamic = "force-dynamic";
 export default function Rules() {
   return (
     <div className="wrap page article"><article className="prose">
@@ -46,8 +49,9 @@ export default function Rules() {
       <p>Uploaded games are made by members and run separately from your account. Never type a password or personal details into a game.</p>
       <h2>Privacy</h2>
       <ul>
-        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, the last games you played, reports and notifications, and how often each game&apos;s page is visited, how often it&apos;s played and by how many people. We don&apos;t ask for your email.</li>
+        <li><strong>What we store:</strong> your username, a scrambled version of your password, your profile, games, skills, reviews, comments, saved games, the last games you played, reports and notifications, and how often each game&apos;s page is visited, how often it&apos;s played and by how many people.{emailOn() ? " Your email address, if you choose to add one." : " We don't ask for your email."}{loginSites().length > 0 && " If you sign in with another site, your id and name there. We never get your password or post for you."}</li>
         <li><strong>Private messages:</strong> only the two of you can open a conversation on the site. Moderators see its last 20 messages if one of you reports it. Messages are stored on our server and aren&apos;t end-to-end encrypted, so the people who run the site could technically reach them.</li>
+        {emailOn() && <li><strong>Emails:</strong> we only use your address to reset your password and to send alerts you can turn off. Resend delivers them for us, so it processes the address too.</li>}
         <li><strong>Cookies:</strong> one to keep you signed in, one to remember light or dark if you choose, and one with the last games you played, so you can find them again. There are no ads on this site.</li>
         <li><strong>Visitor numbers:</strong> we count page views with Vercel Web Analytics. It uses no cookies and doesn&apos;t follow you to other sites.</li>
         <li><strong>Stats for developers:</strong> developers see visits, plays and new players per day, and the names of the sites people came from. They never see who visited or played.</li>

@@ -4,6 +4,7 @@ import { editUser, gamesBy, guard, member, refresh, type Action } from "@/lib/ac
 import { checkPassword, endSession, hashCode, hashPassword, limit, newRecoveryCode, same, startSession, type User } from "@/lib/auth";
 import { updateGame } from "@/lib/games";
 import { eraseMessages } from "@/lib/messages";
+import { createMember, dropWaysIn } from "@/lib/members";
 import { text } from "@/lib/publish";
 import { dropSkills } from "@/lib/skills";
 import { dropComments, dropReview } from "@/lib/staff";
@@ -22,22 +23,9 @@ const safeNext = (v: unknown) => {
   return /^\/(?![/\\])/.test(s) ? s : "/";
 };
 
-const RESERVED = ["admin", "house", "moderator", "support", "inserttoken", "insert_token", "staff", "official"];
-
 export const signUp: Action = async (_, form) => guard(async () => {
-  const handle = text(form, "handle", 20, "Username").toLowerCase();
-  if (!/^[a-z0-9_]{3,20}$/.test(handle)) throw new UserError("Usernames are 3 to 20 letters, numbers or underscores.");
-  if (RESERVED.includes(handle)) throw new UserError("That username is reserved. Pick another one.");
-  const password = newPassword(form);
-  if (form.get("agree") !== "on") throw new UserError("Tick the box to accept the rules.");
-  await limit("signup", 8, 60);
-  const code = newRecoveryCode();
-  const hashed = await hashPassword(password);
-  await updateDoc<User>(`users/${handle}`, (cur) => {
-    if (cur) throw new UserError("That username is taken. Pick another one.");
-    return { handle, name: handle, bio: "", link: "", created: Date.now(), password: hashed, recovery: hashCode(code), session: 1, reviewed: [] };
-  });
-  await startSession({ handle, session: 1 });
+  const password = newPassword(form), code = newRecoveryCode();
+  await startSession(await createMember(form, { password: await hashPassword(password), recovery: hashCode(code) }));
   return { ok: "Account created", code };
 });
 
@@ -80,16 +68,17 @@ export const recover: Action = async (_, form) => guard(async () => {
 export const changePassword: Action = async (_, form) => guard(async () => {
   const user = await member();
   await limit("password", 10, 60);
-  if (!(await checkPassword(String(form.get("current") ?? ""), user.password))) throw new UserError("Your current password is wrong.");
+  if (user.password && !(await checkPassword(String(form.get("current") ?? ""), user.password))) throw new UserError("Your current password is wrong.");
   const hashed = await hashPassword(newPassword(form));
   await startSession(await editUser(user.handle, (u) => ({ ...u, password: hashed, session: u.session + 1 })));
-  return { ok: "Password changed. Your other devices are signed out." };
+  return { ok: user.password ? "Password changed. Your other devices are signed out." : "Password saved. You can now sign in with it too." };
 });
 
 export const deleteAccount: Action = async (_, form) => guard(async () => {
   const user = await member();
   await limit("password", 10, 60);
-  if (!(await checkPassword(String(form.get("current") ?? ""), user.password))) throw new UserError("Your password is wrong.");
+  const typed = String(form.get("current") ?? "");
+  if (user.password ? !(await checkPassword(typed, user.password)) : typed.trim().toLowerCase() !== user.handle) throw new UserError(user.password ? "Your password is wrong." : "Type your username to confirm.");
   for (const g of await gamesBy(user.handle)) {
     await updateGame(g.slug, () => null);
     await removeAllFiles(g.slug);
@@ -100,6 +89,7 @@ export const deleteAccount: Action = async (_, form) => guard(async () => {
   for (const slug of user.reviewed) await dropReview(slug, user.handle);
   for (const slug of user.commented ?? []) await dropComments(slug, (c) => c.handle === user.handle);
   if (user.mod) await updateDoc<string[]>("team", (t) => (t ?? []).filter((h) => h !== user.handle));
+  await dropWaysIn(user);
   await eraseMessages(user.handle);
   await deleteDoc(`notes/${user.handle}`);
   await dropSkills(user.handle);

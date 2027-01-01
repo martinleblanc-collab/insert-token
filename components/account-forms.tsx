@@ -64,23 +64,24 @@ export function RecoverForm() {
     </form>
   );
 }
-export function PasswordForm() {
+export function PasswordForm({ has }: { has: boolean }) {
   const { state, pending, onSubmit, error } = useForm(act.changePassword);
   return (
     <form className="stack" onSubmit={onSubmit}>
-      <Field label="Current password"><input name="current" type="password" required autoComplete="current-password" /></Field>
+      {has && <Field label="Current password"><input name="current" type="password" required autoComplete="current-password" /></Field>}
       <Field label="New password" hint="At least 8 characters."><input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
       <Message error={error} ok={state.ok} />
-      <button className="btn" disabled={pending}>Change password</button>
+      <button className="btn" disabled={pending}>{has ? "Change password" : "Save password"}</button>
     </form>
   );
 }
-export function DeleteAccountForm() {
+export function DeleteAccountForm({ has }: { has: boolean }) {
   const { pending, onSubmit, error } = useForm(act.deleteAccount);
   return (
     <form className="stack" onSubmit={onSubmit}>
       <p>This removes your account, your games and your reviews. It can&apos;t be undone.</p>
-      <Field label="Your password"><input name="current" type="password" required autoComplete="current-password" /></Field>
+      {has ? <Field label="Your password"><input name="current" type="password" required autoComplete="current-password" /></Field>
+        : <Field label="Type your username to confirm"><input name="current" required autoComplete="off" autoCapitalize="none" /></Field>}
       <Message error={error} />
       <button className="btn btn-danger" disabled={pending}>Delete my account</button>
     </form>

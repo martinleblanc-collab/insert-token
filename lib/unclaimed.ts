@@ -95,10 +95,17 @@ export function goodKey(x: string, key: string) {
 /** The text someone posts on X to prove that the account is theirs. It only works for the member who asked. */
 export const claimCode = (user: User, x: string) => `insert-token-${createHmac("sha256", sign("claim-code")).update(`${x.toLowerCase()}:${user.handle}`).digest("hex").slice(0, 12)}`;
 
-export async function claim(user: User, x: string, proof: { key?: string; post?: string }) {
+/** Gives someone who signed in with X the games we added for them. Never gets in the way of signing in. */
+export async function claimByLogin(user: User, who: { p: string; username?: string }) {
+  if (who.p !== "x" || !who.username || !(await getUnclaimed(who.username))) return;
+  await claim((await getDoc<User>(`users/${user.handle}`)) ?? user, who.username, { signedIn: true }).catch((e) => console.error("claimByLogin", e));
+}
+export async function claim(user: User, x: string, proof: { key?: string; post?: string; signedIn?: true }) {
   await limit("claim", 10, 60, user.handle);
   if (!validX(x)) throw new UserError("That isn't an X username.");
-  if (proof.key) {
+  if (proof.signedIn) {
+    // They just signed in with this X account, which is the best proof there is.
+  } else if (proof.key) {
     if (!goodKey(x, proof.key)) throw new UserError("That link has expired. Prove that the account is yours with a post instead.");
   } else {
     const post = await readPost(proof.post ?? "");
