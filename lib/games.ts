@@ -45,6 +45,8 @@ export type Game = {
   /** The game this one was remixed from. */
   from?: string;
   featured?: boolean;
+  /** Why an admin likes it, in their own words and with their name. */
+  pick?: { note: string; by: string; name: string; at: number };
   hidden?: boolean;
   /** When the people who saved it last heard about a new version. */
   told?: number;
@@ -136,6 +138,10 @@ export const loves = (r: Pick<Review, "rating">) => r.rating >= 4;
 export const score = (g: Game) => (g.ratingCount ? ((g.loveCount ?? 0) + 1.5) / (g.ratingCount + 3) : 0);
 /** The share that loves it, from 0 to 1. */
 export const loved = (g: Game) => (g.ratingCount ? (g.loveCount ?? 0) / g.ratingCount : 0);
+/** Small numbers say little and make a good game look ignored, so visitors see them from here on. Developers and the API always get the real ones. */
+export const PLAYS_FROM = 25, RATINGS_FROM = 3;
+export const enoughRatings = (g: { ratingCount: number }) => g.ratingCount >= RATINGS_FROM;
+export const isNew = (g: Game) => Date.now() - g.created < 14 * 864e5;
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export function makerStats(games: Game[], plays: Record<string, number> = {}) {
