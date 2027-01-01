@@ -34,15 +34,35 @@ export function Player({ slug, title, src, panel, ask }: { slug: string; title: 
       try { if (sessionStorage.getItem(`played:${slug}`)) return; sessionStorage.setItem(`played:${slug}`, "1"); } catch {}
       void countPlay(slug).catch(() => {});
     }, 1000);
+    // For the developer's stats: how long a session is, how far it gets and what breaks. See lib/sessions.ts.
+    let total = 0, was = 0, fresh = 1, load: number | undefined, steps: string[] = [], errors: string[] = [];
+    const seen = new Set<string>();
+    const hear = (m: { omp?: string; text?: string; ms?: number } | null) => {
+      if (m?.omp === "loaded") load ??= Number(m.ms) || undefined;
+      const text = String(m?.text ?? "").trim().slice(0, m?.omp === "step" ? 40 : 200), list = m?.omp === "step" ? steps : m?.omp === "error" ? errors : null;
+      if (!list || !text || seen.has(m!.omp + text) || list.length >= (list === steps ? 30 : 5)) return;
+      seen.add(m!.omp + text);
+      list.push(text);
+    };
+    const tell = () => {
+      if (!fresh && total === was && !steps.length && !errors.length) return;
+      navigator.sendBeacon(`/session/${slug}`, JSON.stringify({ n: fresh, t: total, w: was, l: load, s: steps, e: errors }));
+      fresh = 0; was = total; load = undefined; steps = []; errors = [];
+    };
+    const away = () => { if (document.hidden) tell(); };
+    const ticks = setInterval(() => { if (!document.hidden) total++; }, 1000);
+    document.addEventListener("visibilitychange", away);
+    addEventListener("pagehide", tell);
     const onMessage = (e: MessageEvent) => {
-      if (!frame.current || e.source !== frame.current.contentWindow || e.data?.omp !== "save") return;
+      if (!frame.current || e.source !== frame.current.contentWindow) return;
+      if (e.data?.omp !== "save") return hear(e.data);
       try {
         const s = JSON.stringify(e.data.data);
         if (s.length <= MAX_SAVE) localStorage.setItem(`save:${slug}`, s);
       } catch {}
     };
     addEventListener("message", onMessage);
-    return () => { removeEventListener("message", onMessage); clearInterval(clock); };
+    return () => { removeEventListener("message", onMessage); clearInterval(clock); clearInterval(ticks); document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", tell); tell(); };
   }, [slug]);
 
   useEffect(() => {

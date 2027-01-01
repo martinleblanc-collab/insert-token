@@ -12,6 +12,8 @@ const config: NextConfig = {
   },
   async headers() {
     return [
+      // The script that developers add to their own sites. Some sites only load files that are marked as meant for sharing between sites.
+      { source: "/insert-token.js", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
       {
         source: "/((?!g/).*)",
         headers: [

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
+import { Inside } from "@/components/inside";
+import { siteUrl } from "@/lib/site";
 import { Charts, Facts, RangeLinks } from "@/components/stats-parts";
 import { requireUser } from "@/lib/auth";
 import { allGames, loved, percent, getGame } from "@/lib/games";
@@ -25,6 +27,7 @@ export default async function Stats({ params, searchParams }: { params: Promise<
       <RangeLinks base={`/games/${slug}/stats`} range={range} />
       <Facts facts={[["Page visits", s.visits], ["Plays", s.plays], ["New players", s.fresh], ["Ratings", s.ratings], ["Comments", s.comments]]} />
       <Charts days={s.days} />
+      <Inside game={game} s={s.inside} origin={siteUrl()} />
       <section><h2>Where visitors come from</h2>
         {s.from.length ? <ul className="sources">{s.from.slice(0, 12).map(([name, n]) => <li key={name}><span>{name}</span><i aria-hidden="true"><b style={{ width: `${(n / most) * 100}%` }} /></i><strong>{n.toLocaleString("en-GB")}</strong></li>)}</ul>
           : <p className="muted">No visits yet. Share the game&apos;s page, and you&apos;ll see here which sites people come from.</p>}
@@ -36,7 +39,7 @@ export default async function Stats({ params, searchParams }: { params: Promise<
           <thead><tr><th>Day</th><th>Visits</th><th>Plays</th><th>New players</th></tr></thead>
           <tbody>{[...s.days].reverse().map((x) => <tr key={x.day}><th scope="row">{pickLabel(x.day)}</th><td>{x.visits}</td><td>{x.plays}</td><td>{x.fresh}</td></tr>)}</tbody>
         </table></div></details>
-        <p className="hint">A person counts once a day. {game.kind === "link" ? "A play is a click on Play, because we can't see what happens on your own site." : "A play counts after ten seconds in the game."} Plays also come from people who press Play on a card, without visiting the page.</p>
+        <p className="hint">A person counts once a day. {game.kind === "link" ? "A play is a click on Play here. Sessions count everyone who opens the game on your site." : "A play counts after ten seconds in the game."} Plays also come from people who press Play on a card, without visiting the page.</p>
       </section>
     </div>
   );
