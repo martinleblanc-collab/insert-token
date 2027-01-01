@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Charts, Facts, RangeLinks } from "@/components/stats-parts";
+import { Checklist } from "@/components/checklist";
 import { requireUser } from "@/lib/auth";
 import { allGames, loved, percent } from "@/lib/games";
 import { gameStats, readRange } from "@/lib/stats";
@@ -12,7 +13,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   const range = readRange(d), games = (await allGames()).filter((g) => g.maker === user.handle);
   const rows = (await Promise.all(games.map(async (game) => ({ game, s: await gameStats(game, range) })))).sort((a, b) => b.s.plays - a.s.plays || b.s.visits - a.s.visits || b.s.all.plays - a.s.all.plays);
   if (!rows.length) return (
-    <div className="wrap page narrow"><h1>Your stats</h1><div className="empty"><h2>No games yet</h2><p>Publish a game, and you&apos;ll see here how many people visit and play it.</p><div className="row"><Link className="btn" href="/submit">Submit a game</Link></div></div></div>
+    <div className="wrap page narrow"><h1>Your stats</h1><p className="lead">Publish a game, and you&apos;ll see here how many people visit and play it.</p><div className="row"><Link className="btn" href="/submit">Submit a game</Link></div><Checklist user={user} wide /></div>
   );
   const sum = (k: "visits" | "plays" | "fresh" | "ratings" | "comments") => rows.reduce((n, r) => n + r.s[k], 0);
   const days = rows[0].s.days.map((x, i) => ({ ...x, visits: rows.reduce((n, r) => n + r.s.days[i].visits, 0), plays: rows.reduce((n, r) => n + r.s.days[i].plays, 0) }));
@@ -20,6 +21,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
     <div className="wrap page">
       <h1>Your stats</h1>
       <p className="lead">How your {rows.length === 1 ? "game is" : `${rows.length} games are`} doing. Only you and the site&apos;s admins can see this.</p>
+      {games.length === 1 && !(games[0].hidden && !games[0].review) && <Checklist user={user} game={games[0]} wide />}
       <RangeLinks base="/stats" range={range} />
       <Facts facts={[["Page visits", sum("visits")], ["Plays", sum("plays")], ["New players", sum("fresh")], ["Ratings", sum("ratings")], ["Comments", sum("comments")]]} />
       <Charts days={days} />

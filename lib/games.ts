@@ -50,6 +50,8 @@ export type Game = {
   hidden?: boolean;
   /** When the people who saved it last heard about a new version. */
   told?: number;
+  /** The developer closed the checklist on the game's page. */
+  listOff?: boolean;
   /** The post on X that an admin added this game from. */
   post?: string;
   /** Set until a moderator approves a new game, which stays hidden meanwhile. `note` is the moderator's message to the developer. */
