@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": { "**": false, "main": true } },
   "functions": {
-    "app/weekly/send/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+    "app/weekly/send/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] },
+    "app/daily/run/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
   },
   "schedules": {
-    "weekly-email": { "schedule": "50 14 * * *", "timezone": "Europe/Copenhagen", "function": "weekly/send" }
+    "weekly-email": { "schedule": "50 14 * * *", "timezone": "Europe/Copenhagen", "function": "weekly/send" },
+    "daily": { "schedule": "10 8 * * *", "timezone": "Europe/Copenhagen", "function": "daily/run" }
   }
 }
