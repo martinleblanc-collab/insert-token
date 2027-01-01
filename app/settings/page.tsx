@@ -1,18 +1,28 @@
 import type { Metadata } from "next";
 import { AgentKeyForm } from "@/components/agent-key";
 import { DeleteAccountForm, PasswordForm, ProfileForm } from "@/components/forms";
+import { ConnectedLogins, EmailForm, MailKindsForm } from "@/components/login-forms";
+import { emailOn, MAIL_KINDS } from "@/lib/email";
+import { problemText } from "@/lib/problems";
+import { loginSites } from "@/lib/social";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
-export default async function Page() {
-  const { name, bio, link, collab, dmsOff, agentKey } = await requireUser("/settings");
+export default async function Page({ searchParams }: { searchParams: Promise<{ problem?: string; connected?: string }> }) {
+  const { name, bio, link, collab, dmsOff, agentKey, password, email, newEmail, mailOff, logins } = await requireUser("/settings");
+  const { problem, connected } = await searchParams, sites = loginSites();
   return (
     <div className="wrap page slim">
       <h1>Settings</h1>
+      {problem && <p className="note note-bad">{problemText(problem)}</p>}
+      {connected && <p className="note note-good">Connected. You can sign in with it from now on.</p>}
       <section><h2>Profile</h2><ProfileForm user={{ name, bio, link, collab: !!collab, dms: !dmsOff }} /></section>
-      <section><h2>Password</h2><PasswordForm /></section>
+      {emailOn() && <section id="email"><h2>Email</h2><EmailForm email={email} waiting={newEmail} locked={!!password} />
+        {email && <MailKindsForm kinds={Object.entries(MAIL_KINDS).map(([k, label]) => ({ k, label, on: !mailOff?.includes(k) }))} />}</section>}
+      {sites.length > 0 && <section id="logins"><h2>Ways to sign in</h2><ConnectedLogins sites={sites.map((s) => ({ ...s, as: logins?.[s.p]?.name }))} /></section>}
+      <section><h2>Password</h2>{!password && <p>You sign in with another site. Add a password if you want a second way in.</p>}<PasswordForm has={!!password} /></section>
       <section id="agent"><h2>Key for your agent</h2><AgentKeyForm has={!!agentKey} /></section>
-      <section><details className="danger"><summary>Delete account</summary><DeleteAccountForm /></details></section>
+      <section><details className="danger"><summary>Delete account</summary><DeleteAccountForm has={!!password} /></details></section>
     </div>
   );
 }
