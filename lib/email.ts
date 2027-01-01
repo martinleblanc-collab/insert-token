@@ -18,9 +18,11 @@ export const MAIL_KINDS = {
   remixes: { group: "My games", label: "Someone remixes my game", why: "it's about your game" },
   milestones: { group: "My games", label: "My game reaches 10, 50, 100 or more players", why: "it's about your game" },
   status: { group: "My games", label: "My game is approved, needs changes, or wins an award", why: "it's about your game" },
+  errors: { group: "My games", label: "Several players get the same error in my game", why: "it's about your game" },
   followers: { group: "My games", label: "Someone follows me", why: "someone followed you" },
   releases: { group: "What I follow", label: "A developer I follow publishes a game", why: "you follow this developer" },
   updates: { group: "What I follow", label: "A game I saved gets a new version", why: "you saved this game" },
+  team: { group: "Moderation", label: "Something waits for the moderators", why: "you're on the team" },
 } as const;
 export type MailKind = keyof typeof MAIL_KINDS;
 export const isMailKind = (k: unknown): k is MailKind => typeof k === "string" && Object.hasOwn(MAIL_KINDS, k);
@@ -31,7 +33,7 @@ export const wantsMail = (user: User, kind: MailKind) => !user.mailOff?.includes
 const ALERTS_A_DAY = Number(process.env.EMAIL_ALERTS_A_DAY) || 50;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-export type Mail = { to: string; subject: string; lines: string[]; button?: [string, string]; /** Alerts can be turned off. Emails that someone asked for can't. */ off?: { handle: string; kind: MailKind }; /** For emails to people without an account: how to stop them, and why they come. */ stop?: { token: string; why: string }; /** Between the text and the button. The HTML must already be safe. */ extra?: { html: string; text: string } };
+export type Mail = { /** The last line, for emails where "you can ignore it" would be wrong. */ foot?: string; to: string; subject: string; lines: string[]; button?: [string, string]; /** Alerts can be turned off. Emails that someone asked for can't. */ off?: { handle: string; kind: MailKind }; /** For emails to people without an account: how to stop them, and why they come. */ stop?: { token: string; why: string }; /** Between the text and the button. The HTML must already be safe. */ extra?: { html: string; text: string } };
 
 /** Counts one of today's emails. False, and nothing counted, when `max` are already sent. */
 async function spend(max: number) {
@@ -40,11 +42,11 @@ async function spend(max: number) {
   if (!free) console.warn(`email: ${max} sent today, so the rest waits`);
   return free;
 }
-async function send({ to, subject, lines, button, off, stop: list, extra }: Mail): Promise<boolean> {
+async function send({ foot: own, to, subject, lines, button, off, stop: list, extra }: Mail): Promise<boolean> {
   const [label, path] = button ?? ["", ""], url = path.startsWith("http") ? path : siteUrl() + path;
   const token = list ? list.token : off && seal("mail-off", { h: off.handle, k: off.kind }, 60 * 24 * 365);
   const stop = token && `${siteUrl()}/email/unsubscribe?t=${token}`;
-  const foot = list ? `You get this because ${list.why}.` : off ? `You get this because ${MAIL_KINDS[off.kind].why}.` : `If you didn't ask for this, you can ignore it.`;
+  const foot = own ?? (list ? `You get this because ${list.why}.` : off ? `You get this because ${MAIL_KINDS[off.kind].why}.` : `If you didn't ask for this, you can ignore it.`);
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fcfaff;color:#0e022c;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:480px;margin:0 auto"><p style="font-weight:700;font-size:18px;margin:0 0 24px">${SITE.name}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join("")}${extra?.html ?? ""}${button ? `<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#6d40f6;color:#fcfaff;text-decoration:none;font-weight:600">${esc(label)}</a></p>` : ""}<p style="margin:32px 0 0;color:#5d5478;font-size:13px">${esc(foot)}${stop ? ` <a href="${esc(stop)}" style="color:#5d5478">${list ? "Stop this email" : "Turn off emails like this"}</a>${list ? "" : ` or <a href="${siteUrl()}/settings#email" style="color:#5d5478">choose your emails</a>`}.` : ""}</p></div></body></html>`;
   if (off && !(await spend(ALERTS_A_DAY))) return false;
   const post = () => fetch(API, {
@@ -81,6 +83,10 @@ export async function alert(handle: string, kind: MailKind, m: Pick<Mail, "subje
 /** `weekly` also puts them on the list for the weekly email, once the address is confirmed. */
 export const askToConfirm = (handle: string, email: string, weekly?: boolean) => mail({
   to: email, subject: `Confirm your email for ${SITE.name}`, lines: [`Press the button to use this address for your account, ${handle}. The link works for a day.`], button: ["Confirm my email", `/email/confirm?t=${seal("mail-confirm", { h: handle, e: email, ...(weekly ? { w: true } : {}) }, 60 * 24)}`],
+});
+/** Security news always gets sent, whatever someone chose in Settings. */
+export const warnPassword = (user: User) => user.email && mail({
+  to: user.email, subject: `Your password was ${user.password ? "changed" : "added"}`, lines: [`Someone ${user.password ? "changed the password of" : "added a password to"} your account, ${user.handle}. If that was you, you're all set.`, "If it wasn't you, choose a new password now. That signs out everyone else."], button: ["Choose a new password", "/recover"], foot: "We always send this when a password changes.",
 });
 export const sendReset = (user: User) => mail({
   to: user.email!, subject: `Choose a new password for ${SITE.name}`, lines: [`Someone asked for a new password for your account, ${user.handle}. The link works for an hour, and only once.`], button: ["Choose a new password", `/reset?t=${seal("mail-reset", { h: user.handle, s: user.session }, 60)}`],
