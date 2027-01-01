@@ -95,6 +95,17 @@ curl -sS "https://www.inserttoken.games/publish/games?slug=my-game" -H "Authoriz
 
 Without ?slug= you get all of the user's games, which helps if insert-token.json is missing.
 
+## Find out where players stop
+If the user wants to know how the game is doing, call game_stats when you have that tool. Otherwise point them to the Stats button on the game's page.
+To see how far players get, add 5 to 10 steps to the game, such as the first move, each level and game over:
+
+\`\`\`
+window.insertToken?.event("Level 2 reached");
+\`\`\`
+
+Games hosted on Insert Token need nothing else. A game on its own site also needs this line in the head of its page: <script async src="https://www.inserttoken.games/insert-token.js" data-game="my-game"></script>
+Never put anything about the player in a step's name.
+
 ## Finish
 If an answer has an error, fix that and try again once. Then give the user the link to the page.`,
   },

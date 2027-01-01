@@ -21,7 +21,7 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
   return (
     <div className="wrap page narrow">
       <h1>{from ? "Publish your remix" : "Submit a game"}</h1>
-      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. We host it for free, so you don&apos;t need a website. Already have one? Add a link instead. A moderator looks at every new game before it&apos;s public.</p>}
+      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. We host it for free, so you don&apos;t need a website. Already have one? Add a link instead. Either way you get free stats: play time, errors and how far people get. A moderator looks at every new game before it&apos;s public.</p>}
       {user?.admin && !from && <p className="note">Found someone else&apos;s game on X? <Link href="/admin/from-x">Add it from the post</Link>.</p>}
       {mine.length > 0 && (
         <section className="own-games">

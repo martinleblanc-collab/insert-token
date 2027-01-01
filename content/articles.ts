@@ -361,6 +361,70 @@ Explain in one sentence how the code guarantees that.
 Every game page here has room for the prompt behind it. Read a few from [games you liked](/games).`,
   },
   {
+    kind: "guide", slug: "game-stats", title: "See how people play your game", builtIn: true, author: A, date: Date.UTC(2027, 0, 1), next: ["fix-a-broken-game", "get-ready-to-upload"],
+    summary: "Play time, errors and the point where players give up, and what to change when you know.",
+    description: "Free analytics for browser games: play time, load time, errors and how far players get. Works on Insert Token and with one line on your own site.",
+    body: `A rating tells you whether people like your game. Game stats tell you why they stop playing. Every game on Insert Token has them, and they're free.
+
+## What you see
+
+Open your game's page and choose **Stats**. Only you and the site's admins can see it.
+
+- **Play time.** How long people stay, and how many leave within a minute.
+- **Loading.** How many people had the game running within three seconds.
+- **How far people get.** The share of sessions that reached each step you choose.
+- **Errors.** What broke in players' browsers, with a button that copies it for your AI.
+- **Visits and plays.** Per day, with the sites people came from.
+
+If we host your game, play time, loading and errors work by themselves. Your own sessions don't count.
+
+## If your game is on your own site
+
+Your stats page has one line to copy into the page that runs your game. It looks like this:
+
+\`\`\`
+<script async src="https://www.inserttoken.games/insert-token.js" data-game="your-game"></script>
+\`\`\`
+
+It doesn't slow your game down, and it does nothing on localhost. It only accepts numbers from the address your game is listed with.
+
+## Add steps
+
+A step is a moment that shows how far someone got. Add one with a line of code:
+
+\`\`\`
+window.insertToken?.event("Level 2 reached");
+\`\`\`
+
+Or ask your AI:
+
+\`\`\`
+Add game stats to this game. Find the 5 to 10 moments that show how far a player gets,
+such as first move, each level and game over. At each one, call
+window.insertToken?.event("Short name").
+Don't send anything about the player. Change nothing else.
+\`\`\`
+
+The same step counts once per session, and a game can have up to 40 a day.
+
+## What to do with the numbers
+
+- **Most people leave within a minute.** The start is the problem. Cut the intro, and let people play right away.
+- **Many people stop at the same step.** Play that part yourself. It's usually too hard, or it isn't clear what to do.
+- **Loading is slow.** Make images and sounds smaller. See [Get your game ready to upload](/guides/get-ready-to-upload).
+- **There are errors.** Fix the one that hit the most people first.
+
+Change one thing, publish, and compare after a few days. With only a handful of players, a single person can move the numbers a lot.
+
+## Let your AI read them
+
+[Connect your AI app](/connect) once, and you can ask: "Look at the stats of my game and suggest what to fix first."
+
+## What we don't collect
+
+We count sessions, not people. There are no cookies and no player ids, and we never see names or what people type. Don't put anything about a player in a step's name.`,
+  },
+  {
     kind: "guide", slug: "open-source-tools", title: "Don't let AI build your game from scratch", builtIn: true, author: A, date: Date.UTC(2027, 0, 1), next: ["prompts-that-work", "get-ready-to-upload"],
     summary: "Free open source tools for graphics, physics, sound and touch, and a prompt that puts them together.",
     description: "Open source libraries for games made with AI: Three.js, Rapier, Postprocessing, ZzFX and more, with tested file sizes, licences and a prompt to copy.",
