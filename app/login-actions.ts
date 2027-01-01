@@ -83,3 +83,24 @@ export const stopMail: Action = async (_, form) => guard(async () => {
   if (await getDoc(`users/${t.h}`)) await editUser(t.h, (u) => ({ ...u, mailOff: [...new Set([...(u.mailOff ?? []), t.k])] }));
   return { ok: "Done. You won't get these emails any more." };
 });
+
+/** Says the same whether or not the account exists, so nobody can use it to find out. */
+export const askForReset: Action = async (_, form) => guard(async () => {
+  const who = field(form, "who").toLowerCase();
+  if (!who || !emailOn()) throw new UserError("Type your username or email address.");
+  await limit("forgot", 10, 60);
+  await limit("forgot-name", 3, 60, who.slice(0, 200));
+  const user = who.includes("@") ? await byEmail(who) : /^[a-z0-9_]{3,20}$/.test(who) ? await getDoc<User>(`users/${who}`) : null;
+  if (user?.email && !user.banned) sendReset(user);
+  return { ok: "If that account has a confirmed email address, a link is on its way. Check your spam folder too." };
+});
+export const resetPassword: Action = async (_, form) => guard(async () => {
+  const t = unseal<{ h: string; s: number }>("mail-reset", form.get("t")), password = String(form.get("password") ?? "");
+  if (!t) throw new UserError(OLD);
+  if (password.length < 8 || password.length > 200) throw new UserError("Use a password with 8 to 200 characters.");
+  const hashed = await hashPassword(password);
+  // The session number goes up with every new password, so the link works once.
+  await startSession(await editUser(t.h, (u) => { if (u.session !== t.s || u.banned) throw new UserError(OLD); return { ...u, password: hashed, session: u.session + 1 }; }));
+  refresh();
+  redirect("/");
+});
