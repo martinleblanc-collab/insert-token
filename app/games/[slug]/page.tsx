@@ -103,7 +103,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             {awards.map((a) => <Award key={a.label} label={a.label} href="/picks" note={a.note} />)}
             <h1>{game.title}</h1>
             <p className="lead">{game.tagline}</p>
-            <Stats game={game} link />
+            <Stats game={game} />
             {game.pick && <figure className="our-pick"><figcaption><Medal weight="fill" aria-hidden />Picked by Insert Token</figcaption><blockquote>{game.pick.note}</blockquote><p><Link href={`/u/${game.pick.by}`}>{game.pick.name}</Link>{game.pick.by === game.maker && ", who also made this game"}</p></figure>}
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>

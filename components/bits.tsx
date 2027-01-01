@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChatCircle, GameController, Heart, Medal, Shuffle, Sparkle, Wrench } from "@phosphor-icons/react/dist/ssr";
-import { enoughRatings, getPlays, isNew, loved, loves, percent, PLAYS_FROM, wasUpdated, type Game } from "@/lib/games";
+import { ChatCircle, GameController, Heart, Medal, Shuffle, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { enoughRatings, getPlays, loved, loves, percent, PLAYS_FROM, wasUpdated, type Game } from "@/lib/games";
 import { ago, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
 import { CardClip } from "./gallery";
@@ -19,19 +19,16 @@ export async function Plays({ slug }: { slug: string }) {
   return <span title={n >= 1000 ? `${n.toLocaleString("en-GB")} plays` : undefined}><GameController weight="fill" aria-hidden />{n.toLocaleString("en", { notation: "compact", maximumFractionDigits: 1 })} {n === 1 ? "play" : "plays"}</span>;
 }
 
-/** Rating and comments, the same on every card and at the top of the game page. The game page also shows plays, which cards have a line higher. */
-export function Stats({ game, link }: { game: Game; link?: boolean }) {
-  const n = game.commentCount ?? 0;
-  const rated = enoughRatings(game);
-  const rating = rated
-    ? <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>
-    : game.pick && !link ? <><Medal weight="fill" aria-hidden />Our pick</> : link ? <><Heart weight="fill" aria-hidden />{game.ratingCount ? "Be one of the first to rate it" : "Be the first to rate it"}</> : isNew(game) ? <><Sparkle weight="fill" aria-hidden />New</> : null;
-  const comments = <><ChatCircle weight="fill" aria-hidden />{n}<span className={link ? undefined : "sr"}> {n === 1 ? "comment" : "comments"}</span></>;
+const Rating = ({ game }: { game: Game }) => <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>;
+
+/** Rating, comments and plays at the top of the game page. */
+export function Stats({ game }: { game: Game }) {
+  const n = game.commentCount ?? 0, rated = enoughRatings(game);
   return (
     <p className="stats">
-      {link ? <a className={rated ? "" : "off"} href="#reviews">{rating}</a> : rating && <span className={rated ? "" : "off"}>{rating}</span>}
-      {n > 0 && (link ? <a href="#comments">{comments}</a> : <span>{comments}</span>)}
-      {link && <Plays slug={game.slug} />}
+      <a className={rated ? "" : "off"} href="#reviews">{rated ? <Rating game={game} /> : <><Heart weight="fill" aria-hidden />{game.ratingCount ? "Be one of the first to rate it" : "Be the first to rate it"}</>}</a>
+      {n > 0 && <a href="#comments"><ChatCircle weight="fill" aria-hidden />{n} {n === 1 ? "comment" : "comments"}</a>}
+      <Plays slug={game.slug} />
     </p>
   );
 }
@@ -57,7 +54,7 @@ export function Award({ label, href, note }: { label: string; href?: string; not
   return href ? <Link className={name} href={href} title={note}>{inside}</Link> : <span className={name}>{inside}</span>;
 }
 
-/** `soon` loads the picture right away, for the cards at the top of a page. */
+/** Everything here is true from a game's first day. Ratings and plays join the line above the button once there are enough of them. `soon` loads the picture right away, for the cards at the top of a page. */
 export function GameCard({ game, label, soon }: { game: Game; label?: string; soon?: boolean }) {
   return (
     <article className="card">
@@ -65,8 +62,8 @@ export function GameCard({ game, label, soon }: { game: Game; label?: string; so
       <div className="card-top"><Cover game={game} soon={soon} />{game.clip && <CardClip src={mediaUrl("v", game.slug, game.clip)} />}{label && <Award label={label} />}<Save game={game} /></div>
       <h3><Link href={`/games/${game.slug}`}>{game.title}</Link></h3>
       <p className="card-pitch">{game.tagline}</p>
-      <p className="card-meta"><Plays slug={game.slug} />{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
-      <div className="card-foot"><Stats game={game} /><PlayButton game={game} className="btn btn-secondary btn-sm" /></div>
+      <p className="card-meta">{enoughRatings(game) && <span className="card-love"><Rating game={game} /></span>}{game.pick && <span><Medal weight="fill" aria-hidden />Our pick</span>}<Plays slug={game.slug} />{game.from && <span><Shuffle weight="bold" aria-hidden />Remix</span>}<Freshness game={game} /></p>
+      <div className="card-foot"><p className="card-by">by {game.maker === "house" ? game.makerName : <Link href={`/u/${game.maker}`}>{game.makerName}</Link>}</p><PlayButton game={game} className="btn btn-secondary btn-sm" /></div>
     </article>
   );
 }
