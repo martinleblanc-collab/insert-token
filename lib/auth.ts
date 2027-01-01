@@ -11,6 +11,7 @@ export type User = {
   bio: string;
   link: string;
   created: number;
+  /** Empty for people who only sign in with another site. */
   password: string;
   recovery: string;
   /** Goes up when the password changes, which signs out every other device. */
@@ -32,6 +33,13 @@ export type User = {
   agentKey?: string;
   /** The username on X of the person this account was made for. Nobody can sign in to it. See lib/unclaimed.ts. */
   unclaimed?: string;
+  /** A confirmed address, and one that waits to be confirmed. */
+  email?: string;
+  newEmail?: string;
+  /** The kinds of emails this person turned off. */
+  mailOff?: string[];
+  /** Accounts on other sites that can sign in here, by site. */
+  logins?: Record<string, { id: string; name: string }>;
 };
 
 export const isStaff = (u: User | null) => !!u && !!(u.admin || u.mod);
@@ -63,6 +71,7 @@ export async function hashPassword(password: string) {
 }
 export async function checkPassword(password: string, stored: string) {
   const [salt, key] = stored.split(":");
+  if (!salt || !key) return false;
   return same(await derive(password, salt), key);
 }
 
