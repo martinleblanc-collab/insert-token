@@ -51,7 +51,7 @@ export function Inside({ game, s, origin }: { game: Game; s: GameStats["inside"]
           <p className="hint">Put it in the head of the page that runs the game. It sets no cookies and stores nothing about your players. Mention it in your own privacy notes if you have any.</p>
         </div>}
       </section>
-      <section><h2>How far people get</h2>
+      <section id="steps"><h2>How far people get</h2>
         {s.steps.length > 0 ? <><Shares rows={s.steps.slice(0, 40)} of={s.sessions} /><p className="hint">The share of sessions that reached each step.</p></>
           : <><p>Tell us when a player reaches something, and you&apos;ll see where people stop playing.</p><pre className="code">{STEP}</pre></>}
         <div className="row"><CopyText text={link && !s.heard ? askToInstall(game.title, origin, game.slug) : askForSteps(game.title)} label={s.steps.length ? "Copy instructions for more steps" : "Copy instructions for your AI"} /></div>

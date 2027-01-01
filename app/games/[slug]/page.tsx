@@ -19,6 +19,7 @@ import { CopyText } from "@/components/from-post";
 import { Visit } from "@/components/stats";
 import { canSeeStats } from "@/lib/stats";
 import { claimMessage } from "@/lib/unclaimed";
+import { Checklist } from "@/components/checklist";
 import { Crumbs } from "@/components/crumbs";
 import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
@@ -112,7 +113,7 @@ export default async function GamePage({ params, searchParams }: Props) {
       </div>
       <div className="wrap page game-body">
         <aside className="game-info">
-          {owner && !game.clip && !game.shots?.length && <div className="mega-tip"><strong>Show people your game</strong><p>Pages with a video and screenshots are easier to say yes to. Your AI can make them for you.</p><Link className="btn btn-secondary btn-sm" href={`/games/${slug}/edit#media`}>Add screenshots and video</Link></div>}
+          {owner && !(game.hidden && !game.review) && <Checklist user={user} game={game} />}
           {isUnclaimed(game.maker) && <div className="mega-tip"><strong>Did you make this?</strong><p>We added this game for {game.makerName}, who hasn&apos;t claimed it yet. Claim it to change this page and answer reviews, or report it below to have it removed.</p><div className="row"><Link className="btn btn-secondary btn-sm" href={`/claim/${game.maker.slice(2)}`}>Claim this game</Link>{user?.admin && <CopyText text={claimMessage(user, game.maker.slice(2), game.title)} label="Copy message for the developer" />}</div></div>}
           <h2>How to play</h2>
           <p className="pre">{game.controls}</p>

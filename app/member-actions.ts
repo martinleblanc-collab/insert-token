@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getUser, limit, type User } from "@/lib/auth";
 import { follow, markSaved } from "@/lib/fans";
-import { getGame } from "@/lib/games";
+import { getGame, updateGame } from "@/lib/games";
 import { updateDoc, UserError } from "@/lib/store";
 import { agentKey } from "@/lib/ticket";
 
@@ -33,4 +33,11 @@ export async function setAgentKey(_: { ok?: string; code?: string }, form: FormD
   await updateDoc<User>(`users/${user.handle}`, (u) => ({ ...(u ?? user), agentKey: id }));
   revalidatePath("/settings");
   return id ? { code: agentKey(user, id) } : { ok: "The key is turned off." };
+}
+
+/** Closes the checklist on a game's page. */
+export async function closeChecklist(form: FormData) {
+  const user = await getUser();
+  if (user) await updateGame(String(form.get("slug") ?? ""), (g) => (g.maker === user.handle ? { ...g, listOff: true } : g));
+  revalidatePath("/", "layout");
 }
