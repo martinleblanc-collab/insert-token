@@ -35,6 +35,8 @@ export const MAX_SHOTS = 6;
 /** Suggestions for the services field. Developers can type any other name. */
 export const SERVICES = ["Magnific", "Midjourney", "Epidemic Sound", "ElevenLabs", "Suno", "Meshy", "Runway"];
 export const MAX_UPLOAD = 4 * 1024 * 1024;
+/** A game file. Above MAX_UPLOAD it goes straight to storage. See lib/incoming.ts. */
+export const MAX_GAME_MB = 100, MAX_GAME = MAX_GAME_MB * 1024 * 1024;
 
 export function siteUrl() {
   const host = process.env.SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;

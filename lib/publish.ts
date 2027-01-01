@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { limit, type User } from "./auth";
 import { addGame, allGames, getGame, sameModel, updateGame, type Game } from "./games";
 import { tellFans } from "./fans";
+import { dropUpload, takeUpload } from "./incoming";
 import { notify } from "./notes";
 import { canRemix, readCode } from "./remix";
 import { GENRES, MAX_SHOTS, TOOLS, type Genre } from "./site";
@@ -21,6 +22,9 @@ export const file = (form: FormData, key: string) => {
   const f = form.get(key);
   return f instanceof File && f.size ? f : null;
 };
+/** The game file, sent with the form or uploaded before it. */
+const gameFile = async (user: User, form: FormData) => { const id = String(form.get("upload") ?? ""); return id ? takeUpload(user, id) : file(form, "file"); };
+const done = async (user: User, form: FormData) => { const id = String(form.get("upload") ?? ""); if (id) await dropUpload(user, id); };
 export const link = (v: string) => {
   if (!v) return "";
   try {
@@ -95,7 +99,7 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
   if (form.get("rights") !== "on") throw new UserError("Confirm that the game is yours to share.");
   const asLink = form.get("source") === "link";
   const url = asLink ? link(text(form, "url", 300, "Link")) : undefined;
-  const files = asLink ? null : await readGameFiles(file(form, "file"), form.get("source") === "paste" ? String(form.get("code") ?? "") : "");
+  const files = asLink ? null : await readGameFiles(await gameFile(user, form), form.get("source") === "paste" ? String(form.get("code") ?? "") : "");
   const from = String(form.get("from") ?? "");
   if (from) {
     const original = await getGame(from);
@@ -130,6 +134,7 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
     await removeAllFiles(slug);
     throw e;
   }
+  await done(user, form);
   if (from && user.admin) await notify((await getGame(from))?.maker ?? "", { kind: "remix", slug, by: user.handle });
   if (user.admin) tellFans(game, "release");
   return slug;
@@ -149,7 +154,7 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   const asLink = form.get("source") === "link";
   if (asLink) Object.assign(patch, { kind: "link", url: link(text(form, "url", 300, "Address of your game")) });
   const code = form.get("source") === "paste" ? String(form.get("code") ?? "") : "";
-  const upload = form.get("source") === "file" ? file(form, "file") : null;
+  const upload = form.get("source") === "file" ? await gameFile(user, form) : null;
   const replace = !!(code.trim() || upload);
   if (game.kind === "link" && !asLink && !replace) throw new UserError("Add the game file, or choose Open my own site.");
   if (replace) {
@@ -172,7 +177,7 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   if (news) patch.told = Date.now();
   // Saving a game that was sent back puts it in line again.
   await updateGame(slug, (g) => ({ ...g, ...patch, ...(g.review?.state === "changes" ? { review: { ...g.review, state: "waiting" as const, at: Date.now() } } : {}) }));
-  if (replace) await removeVersion(slug, game.version);
+  if (replace) { await removeVersion(slug, game.version); await done(user, form); }
   if (news) tellFans(game, "update");
   return slug;
 }
@@ -180,13 +185,14 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
 /** Changes only what was sent. Names match the publish_game tool. */
 export async function patchGame(user: User, slug: string, sent: Record<string, string | undefined>, upload?: File) {
   const g = await ownGame(slug, user);
-  if ((upload || sent.html) && g.kind !== "hosted") throw new UserError("This game is hosted elsewhere, so update it there.");
-  if (sent.url && (upload || sent.html)) throw new UserError("Send either the game file or url, not both.");
+  const file = upload || sent.upload;
+  if ((file || sent.html) && g.kind !== "hosted") throw new UserError("This game is hosted elsewhere, so update it there.");
+  if (sent.url && (file || sent.html)) throw new UserError("Send either the game file or url, not both.");
   const yes = (v: string | undefined, now?: boolean) => (v === undefined ? !!now : /^(yes|true|on|1)$/i.test(v));
   const form = new FormData();
   const set = { slug, title: sent.title ?? g.title, tagline: sent.tagline ?? g.tagline, genre: sent.genre ?? g.genre, tool: sent.made_with ?? g.tool, model: sent.model ?? g.model ?? "",
     controls: sent.controls ?? g.controls, description: sent.description ?? g.description, prompt: sent.prompt ?? g.prompt, url: sent.url?.trim() ?? g.url ?? "",
-    remix: yes(sent.allow_remixes, g.remix) ? "yes" : "no", code: sent.html ?? "", source: upload ? "file" : sent.html ? "paste" : sent.url || g.kind === "link" ? "link" : "paste" };
+    remix: yes(sent.allow_remixes, g.remix) ? "yes" : "no", code: sent.html ?? "", upload: sent.upload ?? "", source: file ? "file" : sent.html ? "paste" : sent.url || g.kind === "link" ? "link" : "paste" };
   for (const [k, v] of Object.entries(set)) form.set(k, v);
   if (yes(sent.works_on_phones, g.touch)) form.set("touch", "on");
   if (sent.services !== undefined) form.set("services", sent.services);

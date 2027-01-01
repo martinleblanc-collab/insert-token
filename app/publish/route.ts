@@ -24,11 +24,12 @@ export async function POST(req: Request) {
     if (yes("works_on_phones")) form.set("touch", "on");
     if (yes("owns_rights")) form.set("rights", "on");
     const file = sent.get("file"), url = get("url").trim();
-    const upload = file instanceof File && file.size > 0;
+    const sentBefore = get("upload").trim(), upload = !!sentBefore || (file instanceof File && file.size > 0);
     if (upload && url) return reply(400, { error: "Send either file or url, not both. Use url if the game is already online or needs its own server." });
-    if (!upload && !url) return reply(400, { error: "The game is missing. Send url if it's already online or needs its own server. Otherwise send file, either one .html file or a .zip with index.html at the top." });
+    if (!upload && !url) return reply(400, { error: "The game is missing. Send url if it's already online or needs its own server. Otherwise send file, either one .html file or a .zip with index.html at the top. Over 4 MB, POST to /publish/file first." });
     form.set("source", upload ? "file" : "link");
-    if (upload) form.set("file", file);
+    if (sentBefore) form.set("upload", sentBefore);
+    else if (upload) form.set("file", file!);
     else form.set("url", url);
     const run = async (user: User) => { const slug = await publishGame(user, form); return { slug, media: newTicket(user, slug) }; };
     const { slug, media } = await (isAgentKey(code) ? readAgentKey(code).then(run) : withTicket(code, run));

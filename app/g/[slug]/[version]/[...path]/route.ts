@@ -27,7 +27,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   if (!isHtml) {
     const file = await getFile(`games/${slug}/${version}/${name}`);
     if (!file) return missing();
-    return new Response(file as BodyInit, { headers: { ...SANDBOX, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
+    return new Response(file as BodyInit, { headers: { ...SANDBOX, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable", "Vercel-CDN-Cache-Control": "max-age=86400" } });
   }
 
   const game = await getGame(slug);

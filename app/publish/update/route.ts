@@ -3,7 +3,7 @@ import { patchGame } from "@/lib/publish";
 import { UserError } from "@/lib/store";
 import { isAgentKey, readAgentKey, readMediaTicket } from "@/lib/ticket";
 
-const FIELDS = ["title", "tagline", "genre", "made_with", "model", "controls", "description", "prompt", "services", "url", "allow_remixes", "works_on_phones"];
+const FIELDS = ["title", "tagline", "genre", "made_with", "model", "controls", "description", "prompt", "services", "url", "upload", "allow_remixes", "works_on_phones"];
 
 /** Changes a published game. Works with a personal key, or with the code from a game's Edit page, which is only for that game. */
 export async function POST(req: Request) {
