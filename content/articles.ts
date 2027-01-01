@@ -361,6 +361,72 @@ Explain in one sentence how the code guarantees that.
 Every game page here has room for the prompt behind it. Read a few from [games you liked](/games).`,
   },
   {
+    kind: "guide", slug: "open-source-tools", title: "Don't let AI build your game from scratch", builtIn: true, author: A, date: Date.UTC(2027, 0, 1), next: ["prompts-that-work", "get-ready-to-upload"],
+    summary: "Free open source tools for graphics, physics, sound and touch, and a prompt that puts them together.",
+    description: "Open source libraries for games made with AI: Three.js, Rapier, Postprocessing, ZzFX and more, with tested file sizes, licences and a prompt to copy.",
+    body: `Ask an AI for a racing game and it may write its own physics, camera and glow effects from nothing. That uses up your tokens, and the result is often worse than free code that others have improved for years.
+
+This guide builds on [a list of 20 open source projects](https://x.com/jamesda55049936/status/2138417351460864376) that @jamesda55049936 shared on X. We checked the licences and ran the most useful ones inside a game on Insert Token, so you know what fits.
+
+## Start with these
+
+For a **3D game**:
+
+- **[Three.js](https://github.com/mrdoob/three.js)** draws the 3D world. Most AI tools know it well.
+- **[Postprocessing](https://github.com/pmndrs/postprocessing)** adds glow, depth of field and color. It makes the biggest difference for the least work.
+- **[Camera Controls](https://github.com/yomotsu/camera-controls)** moves the camera smoothly.
+
+For a **2D game**, use **[LittleJS](https://github.com/KilledByAPixel/LittleJS)**. It's tiny and already has sprites, particles, sound and simple physics.
+
+For **any game**:
+
+- **[ZzFX](https://github.com/KilledByAPixel/ZzFX)** makes shots, jumps and explosions without sound files.
+- **[nipplejs](https://github.com/yoannmoinet/nipplejs)** gives phone players a joystick.
+- **[Anime.js](https://github.com/juliangarnier/anime)** animates menus and health bars.
+
+## Add these when you need them
+
+- **[Rapier](https://github.com/dimforge/rapier)** handles real physics, such as cars, falling crates and ragdolls. It adds around 4 MB, so skip it if your game only checks whether two things touch.
+- **[EZ-Tree](https://github.com/dgreenheck/ez-tree)** makes trees. It also adds around 4 MB, so create the trees first and put only the finished models in your game.
+- **[WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)** builds maps from small patterns. It's written in C#, so ask your AI for a JavaScript version.
+- **[Trystero](https://github.com/dmotz/trystero)** connects players without your own server. We haven't tested it with real players here.
+- **[Q1K3](https://github.com/phoboslab/q1k3)** is a whole shooter in very little code. Ask your AI to explain how it works.
+
+## Copy this prompt
+
+\`\`\`
+Make a jet ski racing game with Three.js, Rapier, Postprocessing and ZzFX.
+
+Waves that move, spray, nitro, a camera that follows the player, AI opponents
+and a best lap time. Keyboard on a computer, touch on a phone.
+
+Use these libraries for physics, effects and sound. Don't write your own.
+Before you start, read the documentation for the versions you install.
+Then tell me which parts you'll write yourself.
+
+When it runs, play it in a browser. Take screenshots, and check the frame rate
+and the collisions. Fix what's wrong before you show me.
+
+Build it into one index.html with vite-plugin-singlefile, and put that in a zip.
+\`\`\`
+
+Swap the game for your own idea and keep the rest.
+
+## Mind the size
+
+Uploads to Insert Token can be up to 4 MB. The four libraries in that prompt come to 4.9 MB as one HTML file, before you've added any game. **As a zip, the same file is 1.8 MB.** So if you use Rapier, upload a zip.
+
+## Check the licence
+
+Most projects here use the MIT, Apache or Zlib licence. You can use them in games you sell, as long as you keep their licence text.
+
+**[LYGIA](https://github.com/patriciogonzalezvivo/lygia)**, a popular collection of water and light shaders, is different. It's free only for noncommercial use. If a project has no licence at all, don't use it.
+
+## Let your AI remember this
+
+The [Use proven libraries](/skills/use-libraries) skill has all of this in a form your AI can read: what to pick, what each one weighs and how to package it. Install it once, and your AI checks the list before it writes a physics engine.`,
+  },
+  {
     kind: "guide", slug: "many-agents-one-game", title: "How to make a game with many AI agents", builtIn: true, author: A, date: Date.UTC(2027, 0, 1), next: ["prompts-that-work", "the-second-landing"],
     summary: "What a developer learned from running more than 30 Grok 5 agents on one game, and how to use it for yours.",
     description: "Lessons and prompts from making a game with more than 30 Grok 5 agents: how to split the work, judge it fairly and keep the game from getting worse.",
