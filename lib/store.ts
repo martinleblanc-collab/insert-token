@@ -189,6 +189,12 @@ const backend = () => (databaseUrl() ? postgres : files);
 
 export const getDoc = async <T>(key: string) => (await backend().read(key)).value as T | null;
 export const deleteDoc = (key: string) => backend().remove(key);
+/** Every document whose key starts like this. For admin pages, not for pages everyone opens. */
+export async function listDocs<T>(prefix: string): Promise<{ key: string; value: T }[]> {
+  if (databaseUrl()) return (await (await db()).query("select key, value from docs where starts_with(key, $1) and (expires is null or expires > now())", [prefix])).rows as { key: string; value: T }[];
+  const keys = (await oldKeys()).filter((k) => k.startsWith(prefix));
+  return (await Promise.all(keys.map(async (key) => ({ key, value: (await getDoc<T>(key)) as T })))).filter((d) => d.value !== null);
+}
 
 /** Reads, changes and writes until nobody else got in between. Writes nothing when fn returns null. */
 async function swap(key: string, fn: (current: unknown) => unknown, ttlDays?: number): Promise<unknown> {
