@@ -11,7 +11,7 @@ type Day = { v?: number; p?: number; n?: number; f?: Record<string, number> };
 type Doc = { days: Record<string, Day> };
 export const statsKey = (slug: string) => `stats/${slug}`;
 /** Before this day only the totals were counted. */
-export const COUNTING_SINCE = "2026-12-31";
+export const COUNTING_SINCE = "2027-01-01";
 export const RANGES = [7, 30, 90] as const;
 const KEEP = 400, SOURCES = 20;
 
