@@ -38,6 +38,14 @@ export async function withTicket<T>(code: string, fn: (user: User) => Promise<T>
   }
 }
 
+/** Whose code or key this is, without spending it. */
+export async function whoseCode(code: string): Promise<User> {
+  if (isAgentKey(code)) return readAgentKey(code);
+  const t = read(code), user = t && (await getDoc<User>(`users/${t.h}`));
+  if (!t || !user || user.banned || user.session !== t.s || (await getDoc(`used/${t.id}`))) throw new UserError("This publishing code has been used or is too old. Copy a new one.");
+  return user;
+}
+
 /** The member and the game a media code belongs to. */
 export async function readMediaTicket(code: string) {
   const t = read(code);

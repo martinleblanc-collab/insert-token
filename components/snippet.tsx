@@ -8,7 +8,7 @@ const snippet = (origin: string, code: string, from?: { slug: string; title: str
 
 1. First decide how it goes in:
    - Is the game already online on its own site, or does it need its own server, such as for accounts, shared leaderboards or multiplayer? Then don't upload it. It goes in as a link, and the Play button opens that site.
-   - Otherwise, get the game ready as one HTML file that runs on its own, or a zip with index.html at the top. No build step, 4 MB at most. It runs in a sandboxed iframe: localStorage works, but cookies, IndexedDB and pop-ups don't.
+   - Otherwise, get the game ready as one HTML file that runs on its own, or a zip with index.html at the top. No build step, 100 MB at most, and smaller loads faster. It runs in a sandboxed iframe: localStorage works, but cookies, IndexedDB and pop-ups don't.
 2. Make the images and video for the game page. Run the game in a browser, play it and capture real gameplay, not the menu:
    - a 16:9 cover, 1280x720 or larger
    - 4 to 6 screenshots in the same size, each showing something different
@@ -32,6 +32,10 @@ curl -sS -X POST ${origin}/publish \\
   --form-string "owns_rights=yes"
 
 For a link, leave out the file line and send this instead: --form-string "url=https://..."
+
+Is the file over 4 MB? Get an upload link first, send the file as the answer explains, and replace the file line with --form-string "upload=THE ID FROM THE ANSWER":
+
+curl -sS -X POST ${origin}/publish/file -H "Authorization: Bearer ${code}" --form-string "name=game.zip"
 
 Genres: ${GENRES.join(", ")}
 Apps: ${TOOLS.join(", ")}
@@ -67,7 +71,7 @@ curl -sS -X POST ${origin}/publish/update \\
   -H "Authorization: Bearer ${code}" \\
   --form-string "url=https://..."
 
-B. Send a new version of the game, as one HTML file or a zip with index.html at the top, 4 MB at most.
+B. Send a new version of the game, as one HTML file or a zip with index.html at the top, 100 MB at most. Over 4 MB, get an upload link first: curl -sS -X POST ${origin}/publish/file -H "Authorization: Bearer ${code}" --form-string "name=game.zip". Then send --form-string "upload=..." instead of the file line.
 
 curl -sS -X POST ${origin}/publish/update \\
   -H "Authorization: Bearer ${code}" \\
