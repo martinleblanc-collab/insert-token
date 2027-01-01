@@ -34,7 +34,7 @@ export function WelcomeForm({ site, handle, email, next, mails }: { site: string
       <p>You&apos;re signed in with {site}. Pick a name for Insert Token, and you&apos;re done.</p>
       <input type="hidden" name="next" value={next} />
       <Field label="Username" hint="3 to 20 letters, numbers or underscores. Everyone can see it."><input name="handle" required minLength={3} maxLength={20} defaultValue={handle} autoComplete="username" autoCapitalize="none" spellCheck={false} /></Field>
-      {mails && <Field label="Email (optional)" hint="For new messages and news about your games. Only you can see it, and you can turn emails off."><input name="email" type="email" maxLength={200} defaultValue={email} autoComplete="email" /></Field>}
+      {mails && <Field label="Email (optional)" hint="Resets your password, and tells you about replies, new versions and news about your games. Turn any of it off in Settings."><input name="email" type="email" maxLength={200} defaultValue={email} autoComplete="email" /></Field>}
       <label className="check"><input type="checkbox" name="agree" required /> <span>I accept the <Link href="/rules" target="_blank">rules and privacy notes</Link>.</span></label>
       <Message error={error} />
       <button className="btn" disabled={pending}>{pending ? "Creating account" : "Create account"}</button>
@@ -55,12 +55,12 @@ export function EmailForm({ email, waiting, locked }: { email?: string; waiting?
     </form>
   );
 }
-export function MailKindsForm({ kinds }: { kinds: { k: string; label: string; on: boolean }[] }) {
+export function MailKindsForm({ kinds }: { kinds: { k: string; group: string; label: string; on: boolean }[] }) {
   const { state, pending, onSubmit, error } = useForm(act.saveMailKinds);
   return (
     <form className="stack" onSubmit={(e) => onSubmit(e)}>
-      <p className="field-label">Email me when</p>
-      {kinds.map(({ k, label, on }) => <label key={k} className="check"><input type="checkbox" name={k} defaultChecked={on} /> <span>{label}</span></label>)}
+      <p>Email me when something happens. You get one email, and no more like it until you&apos;ve looked at your notifications.</p>
+      {[...Map.groupBy(kinds, (x) => x.group)].map(([group, list]) => <fieldset key={group} className="mail-kinds"><legend className="field-label">{group}</legend>{list.map(({ k, label, on }) => <label key={k} className="check"><input type="checkbox" name={k} defaultChecked={on} /> <span>{label}</span></label>)}</fieldset>)}
       <Message error={error} ok={state.ok} />
       <button className="btn btn-secondary" disabled={pending}>Save choices</button>
     </form>

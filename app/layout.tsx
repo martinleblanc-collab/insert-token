@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 };
 /** What the visitor chose, or undefined to follow their device. */
 const getTheme = async () => { const v = (await cookies()).get("theme")?.value; return v === "light" || v === "dark" ? v : undefined; };
-const LIGHT = "#fcfaff", DARK = "#0e022c";
+const LIGHT = "#fcfaff", DARK = "#0b0a0d";
 export async function generateViewport(): Promise<Viewport> {
   const theme = await getTheme();
   return { themeColor: theme ? (theme === "dark" ? DARK : LIGHT) : [{ media: "(prefers-color-scheme: light)", color: LIGHT }, { media: "(prefers-color-scheme: dark)", color: DARK }] };
