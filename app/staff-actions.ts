@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { guard, ignore, member, refresh, type Action } from "@/lib/action-kit";
 import { getGame, updateGame } from "@/lib/games";
 import { text } from "@/lib/publish";
+import { tellTeam } from "@/lib/team";
 import * as staff from "@/lib/staff";
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -24,6 +25,7 @@ export async function resubmitGame(form: FormData) {
   const game = await getGame(field(form, "slug"));
   if (game?.maker !== user.handle || game.review?.state !== "changes") return;
   await updateGame(game.slug, (g) => ({ ...g, review: { ...g.review!, state: "waiting", at: Date.now() } }));
+  tellTeam(`${game.title} by ${game.makerName} is waiting for review again.`, user.handle);
   refresh();
 }
 export async function setHidden(form: FormData) { const user = await member(); await press(() => staff.hideGame(user, field(form, "slug"), field(form, "on") === "1")); }

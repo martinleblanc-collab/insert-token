@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getHeld } from "./fair";
 import { allGames, type Report } from "./games";
 import { allSkills } from "./skills";
+import { teamSaw } from "./team";
 import { getDoc, updateDoc } from "./store";
 
 export type Decision = { at: number; by: string; what: string; slug?: string; title: string };
@@ -14,4 +15,4 @@ export async function queueCount() {
   return games.length + held.filter((h) => !h.ok).length + (reports?.length ?? 0) + skills.filter((s) => !s.live).length;
 }
 export const getDecisions = async () => (await getDoc<Decision[]>("decisions")) ?? [];
-export const logDecision = (d: Omit<Decision, "at">) => updateDoc<Decision[]>("decisions", (all) => [{ ...d, at: Date.now() }, ...(all ?? [])].slice(0, 200));
+export const logDecision = async (d: Omit<Decision, "at">) => { await teamSaw(); return updateDoc<Decision[]>("decisions", (all) => [{ ...d, at: Date.now() }, ...(all ?? [])].slice(0, 200)); };

@@ -6,7 +6,7 @@ import { dropFans, dropSavers } from "@/lib/fans";
 import { updateGame } from "@/lib/games";
 import { eraseMessages } from "@/lib/messages";
 import { cleanEmail, createMember, dropWaysIn } from "@/lib/members";
-import { askToConfirm, emailOn } from "@/lib/email";
+import { askToConfirm, emailOn, warnPassword } from "@/lib/email";
 import { text } from "@/lib/publish";
 import { dropSkills } from "@/lib/skills";
 import { dropComments, dropReview } from "@/lib/staff";
@@ -67,6 +67,7 @@ export const recover: Action = async (_, form) => guard(async () => {
     return { ...u, password: hashed, recovery: hashCode(code), session: u.session + 1 };
   });
   await startSession(user);
+  warnPassword(user);
   return { ok: "Password changed", code };
 });
 
@@ -76,6 +77,7 @@ export const changePassword: Action = async (_, form) => guard(async () => {
   if (user.password && !(await checkPassword(String(form.get("current") ?? ""), user.password))) throw new UserError("Your current password is wrong.");
   const hashed = await hashPassword(newPassword(form));
   await startSession(await editUser(user.handle, (u) => ({ ...u, password: hashed, session: u.session + 1 })));
+  warnPassword(user);
   return { ok: user.password ? "Password changed. Your other devices are signed out." : "Password saved. You can now sign in with it too." };
 });
 

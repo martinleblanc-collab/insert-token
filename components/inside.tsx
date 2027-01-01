@@ -56,7 +56,7 @@ export function Inside({ game, s, origin }: { game: Game; s: GameStats["inside"]
           : <><p>Tell us when a player reaches something, and you&apos;ll see where people stop playing.</p><pre className="code">{STEP}</pre></>}
         <div className="row"><CopyText text={link && !s.heard ? askToInstall(game.title, origin, game.slug) : askForSteps(game.title)} label={s.steps.length ? "Copy instructions for more steps" : "Copy instructions for your AI"} /></div>
       </section>
-      {(s.errors.length > 0 || s.sessions > 0) && <section><h2>Errors</h2>
+      {(s.errors.length > 0 || s.sessions > 0) && <section id="errors"><h2>Errors</h2>
         {s.errors.length ? <>
           <ul className="errors">{s.errors.slice(0, 12).map((e) => <li key={e.text}><code>{e.text}</code><span>{e.n} {e.n === 1 ? "session" : "sessions"}, last {ago(e.at)}</span></li>)}</ul>
           <div className="row"><CopyText text={fix} label="Copy errors for your AI" /></div>

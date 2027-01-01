@@ -2,8 +2,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { editUser, guard, member, refresh, type Action } from "@/lib/action-kit";
-import { checkPassword, hashPassword, limit, startSession, type User } from "@/lib/auth";
-import { askToConfirm, emailOn, mail, MAIL_KINDS, sendReset, type MailKind } from "@/lib/email";
+import { checkPassword, hashPassword, isStaff, limit, startSession, type User } from "@/lib/auth";
+import { askToConfirm, emailOn, mail, MAIL_KINDS, sendReset, warnPassword, type MailKind } from "@/lib/email";
 import { addLogin, byEmail, byLogin, cleanEmail, createMember, dropEmail, dropLogin, setEmail } from "@/lib/members";
 import { unseal } from "@/lib/sealed";
 import type { Identity } from "@/lib/social";
@@ -60,7 +60,7 @@ export const saveEmail: Action = async (_, form) => guard(async () => {
 });
 export const saveMailKinds: Action = async (_, form) => guard(async () => {
   const user = await member();
-  await editUser(user.handle, (u) => ({ ...u, mailOff: (Object.keys(MAIL_KINDS) as MailKind[]).filter((k) => form.get(k) !== "on") }));
+  await editUser(user.handle, (u) => ({ ...u, mailOff: (Object.keys(MAIL_KINDS) as MailKind[]).filter((k) => form.get(k) !== "on" && (k !== "team" || isStaff(user))) }));
   if (user.email) await (form.get("weekly") === "on" ? joinWeekly : leaveWeekly)(user.email);
   refresh();
   return { ok: "Saved" };
@@ -72,7 +72,7 @@ export const confirmEmail: Action = async (_, form) => guard(async () => {
   await setEmail(user.handle, t.e);
   if (weekly) await leaveWeekly(before);
   if (weekly || t.w) await joinWeekly(t.e);
-  if (before) mail({ to: before, subject: "Your email address was changed", lines: [`Your account, ${user.handle}, now uses another email address. If that wasn't you, sign in and change your password.`], button: ["Open settings", "/settings"] });
+  if (before) mail({ to: before, subject: "Your email address was changed", lines: [`Your account, ${user.handle}, now uses another email address. If that wasn't you, sign in and change your password.`], button: ["Open settings", "/settings"], foot: "We always send this to the old address when an email address changes." });
   return { ok: "Your email address is confirmed." };
 });
 export const stopMail: Action = async (_, form) => guard(async () => {
@@ -101,6 +101,8 @@ export const resetPassword: Action = async (_, form) => guard(async () => {
   const hashed = await hashPassword(password);
   // The session number goes up with every new password, so the link works once.
   await startSession(await editUser(t.h, (u) => { if (u.session !== t.s || u.banned) throw new UserError(OLD); return { ...u, password: hashed, session: u.session + 1 }; }));
+  const user = await getDoc<User>(`users/${t.h}`);
+  if (user) warnPassword(user);
   refresh();
   redirect("/");
 });

@@ -10,7 +10,7 @@ import { getDoc, updateDoc } from "./store";
 /** v: visits to the game's page, p: plays, n: players who never played it before, f: where visits came from. */
 type Day = Play & { v?: number; p?: number; n?: number; f?: Record<string, number> };
 /** `wrong`: errors by their text. `heard`: the site that last sent something with our script. */
-export type StatsDoc = { days: Record<string, Day>; wrong?: Record<string, Problem>; heard?: { host: string; at: number } };
+export type StatsDoc = { days: Record<string, Day>; wrong?: Record<string, Problem>; heard?: { host: string; at: number }; /** When the developer last heard about an error. */ warned?: number };
 export const statsKey = (slug: string) => `stats/${slug}`;
 /** Before this day only the totals were counted. */
 export const COUNTING_SINCE = "2027-01-01";
