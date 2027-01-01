@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { Charts, Facts, RangeLinks } from "@/components/stats-parts";
 import { requireUser } from "@/lib/auth";
-import { allGames, average, getGame } from "@/lib/games";
+import { allGames, loved, percent, getGame } from "@/lib/games";
 import { pickLabel } from "@/lib/picks";
 import { canSeeStats, gameStats, readRange } from "@/lib/stats";
 
@@ -30,7 +30,7 @@ export default async function Stats({ params, searchParams }: { params: Promise<
           : <p className="muted">No visits yet. Share the game&apos;s page, and you&apos;ll see here which sites people come from.</p>}
         {s.from.length > 0 && <p className="hint">Apps and private browsers often don&apos;t say where someone came from.</p>}
       </section>
-      <section><h2>All time</h2><Facts facts={[["Plays", s.all.plays], ["Players", s.all.players], ["Rating", game.ratingCount ? `${average(game).toFixed(1)} from ${game.ratingCount}` : "None yet"], ["Remixes", remixes]]} /></section>
+      <section><h2>All time</h2><Facts facts={[["Plays", s.all.plays], ["Players", s.all.players], ["Love it", game.ratingCount ? `${percent(loved(game))} of ${game.ratingCount}` : "None yet"], ["Remixes", remixes]]} /></section>
       <section><h2>Day by day</h2>
         <details className="inline-form"><summary>See the numbers in a table</summary><div className="table-scroll"><table className="stats-table">
           <thead><tr><th>Day</th><th>Visits</th><th>Plays</th><th>New players</th></tr></thead>

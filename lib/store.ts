@@ -97,6 +97,12 @@ async function updateOnce(c: PoolClient) {
   await c.query(`with first as (insert into docs (key, value) values ('meta/savers', $1::jsonb) on conflict do nothing returning key)
     insert into docs (key, value) select 'savers/' || s.slug, jsonb_agg(u.value->>'handle') from docs u cross join lateral jsonb_array_elements_text(case when jsonb_typeof(u.value->'saved') = 'array' then u.value->'saved' else '[]'::jsonb end) as s(slug)
     where u.key like 'users/%' and exists (select 1 from first) group by s.slug on conflict do nothing`, [toJson({ at: Date.now() })]);
+  // Stars became "Love it" (4 and 5) and "Needs work". The stars themselves stay in the reviews. Ratings that wait for a moderator don't count.
+  await c.query(`with first as (insert into docs (key, value) values ('meta/love', $1::jsonb) on conflict do nothing returning key)
+    update docs g set version = g.version + 1, value = g.value || jsonb_build_object('loveCount', (
+      select count(*) from docs r cross join lateral jsonb_array_elements(r.value) x where r.key = 'reviews/' || substr(g.key, 7) and (x->>'rating')::int >= 4
+        and not exists (select 1 from docs h cross join lateral jsonb_array_elements(h.value) y where h.key = 'held' and y->>'slug' = substr(g.key, 7) and y->>'handle' = x->>'handle' and coalesce(y->>'ok', 'false') <> 'true')))
+    where g.key like 'games/%' and exists (select 1 from first)`, [toJson({ at: Date.now() })]);
 }
 /** Everything except spam limits and used sign-in codes, which expire within days anyway. */
 async function oldKeys() {

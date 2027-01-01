@@ -12,7 +12,7 @@ import { getDoc } from "@/lib/store";
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
 
 const WHAT: Record<Note["kind"], (title: string) => string> = {
-  review: (t) => `reviewed ${t}`, comment: (t) => `commented on ${t}`, reply: (t) => `replied to your comment on ${t}`, answer: (t) => `replied to your review of ${t}`,
+  review: (t) => `rated ${t}`, comment: (t) => `commented on ${t}`, reply: (t) => `replied to your comment on ${t}`, answer: (t) => `replied to your review of ${t}`,
   remix: (t) => `remixed your game into ${t}`, day: (t) => `${t} is game of the day. Get a banner for your game`, month: (t) => `${t} is game of the month. Get a banner for your game`, approved: (t) => `${t} is approved. Anyone can play it now`, changes: (t) => `A moderator asked for changes to ${t} before it can go public`, rejected: (t) => `${t} was turned down. Open it to see why`, featured: (t) => `We picked ${t} as a featured game. It now shows under Featured on the front page`, milestone: (t) => t, follow: () => "follows you", release: (t) => `published ${t}`, update: (t) => `released a new version of ${t}`, skill: (t) => `Your skill ${t} is now listed`,
 };
 const PLACE: Partial<Record<Note["kind"], string>> = { review: "#reviews", answer: "#reviews", comment: "#comments", reply: "#comments", day: "#banner", month: "#banner" };

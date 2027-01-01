@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Developer, GameCard, Stars } from "@/components/bits";
+import { Developer, GameCard, Verdict } from "@/components/bits";
 import { Field } from "@/components/forms";
 import { publicGames } from "@/lib/games";
 
@@ -39,7 +39,7 @@ export default async function Design() {
       <section>
         <h2>Small parts</h2>
         <div className="chips"><a href="#parts" aria-current="true">Chosen</a><a href="#parts">Arcade</a><a href="#parts">Puzzle</a></div>
-        <p id="parts"><span className="badge">Badge</span> <Developer /> <Stars value={3.5} /></p>
+        <p id="parts"><span className="badge">Badge</span> <Developer /> <Verdict rating={5} /> <Verdict rating={2} /></p>
         <p className="note">A note.</p><p className="note note-good">Something worked.</p><p className="note note-bad">Something needs fixing.</p>
       </section>
       <section><h2>Game cards</h2><div className="grid">{games.map((g) => <GameCard key={g.slug} game={g} />)}</div></section>

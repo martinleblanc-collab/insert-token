@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { getPlays, publicGames, rankModels, RANK_GAMES, RANK_RATINGS } from "@/lib/games";
+import { getPlays, percent, publicGames, rankModels, RANK_GAMES, RANK_RATINGS } from "@/lib/games";
 
 export const metadata = pageMeta({ title: "AI model leaderboard", description: "Which AI model makes the best games? Claude, GPT, Gemini and others, ranked by the ratings that players give the games.", path: "/models" });
 
@@ -15,9 +15,9 @@ export default async function Models() {
       <p className="lead">Which AI makes the best games? Players decide, by rating the games made with each model.</p>
       {ranked.length ? (
         <div className="scroll"><table className="board">
-          <thead><tr><th className="place"><span className="sr">Place</span></th><th>Model</th><th className="num">Rating</th><th className="num wide">Ratings</th><th className="num">Games</th><th className="num wide">Plays</th><th className="wide">Best game</th></tr></thead>
+          <thead><tr><th className="place"><span className="sr">Place</span></th><th>Model</th><th className="num">Love it</th><th className="num wide">Ratings</th><th className="num">Games</th><th className="num wide">Plays</th><th className="wide">Best game</th></tr></thead>
           <tbody>{ranked.map((r, i) => (
-            <tr key={r.model}><td className="place">{i + 1}</td><td><Link href={games(r.model)}>{r.model}</Link></td><td className="num">{r.average.toFixed(1)}</td><td className="num wide">{r.ratings.toLocaleString("en-GB")}</td><td className="num">{r.games}</td><td className="num wide">{r.plays.toLocaleString("en-GB")}</td><td className="wide best"><Link href={`/games/${r.best.slug}`}>{r.best.title}</Link></td></tr>
+            <tr key={r.model}><td className="place">{i + 1}</td><td><Link href={games(r.model)}>{r.model}</Link></td><td className="num">{percent(r.loved)}</td><td className="num wide">{r.ratings.toLocaleString("en-GB")}</td><td className="num">{r.games}</td><td className="num wide">{r.plays.toLocaleString("en-GB")}</td><td className="wide best"><Link href={`/games/${r.best.slug}`}>{r.best.title}</Link></td></tr>
           ))}</tbody>
         </table></div>
       ) : (

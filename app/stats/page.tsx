@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Charts, Facts, RangeLinks } from "@/components/stats-parts";
 import { requireUser } from "@/lib/auth";
-import { allGames } from "@/lib/games";
+import { allGames, loved, percent } from "@/lib/games";
 import { gameStats, readRange } from "@/lib/stats";
 
 export const metadata: Metadata = { title: "Your stats", robots: { index: false } };
@@ -25,9 +25,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       <Charts days={days} />
       <section><h2>Your games</h2>
         <div className="table-scroll"><table className="stats-table">
-          <thead><tr><th>Game</th><th>Visits</th><th>Plays</th><th>New players</th><th>Rating</th><th>Comments</th><th>Plays, all time</th></tr></thead>
+          <thead><tr><th>Game</th><th>Visits</th><th>Plays</th><th>New players</th><th>Love it</th><th>Comments</th><th>Plays, all time</th></tr></thead>
           <tbody>{rows.map(({ game, s }) => (
-            <tr key={game.slug}><th scope="row"><Link href={`/games/${game.slug}/stats?days=${range}`}>{game.title}</Link>{game.hidden && <span className="muted"> not public</span>}</th><td>{s.visits.toLocaleString("en-GB")}</td><td>{s.plays.toLocaleString("en-GB")}</td><td>{s.fresh.toLocaleString("en-GB")}</td><td>{game.ratingCount ? `${(game.ratingSum / game.ratingCount).toFixed(1)} (${game.ratingCount})` : "None"}</td><td>{s.comments}</td><td>{s.all.plays.toLocaleString("en-GB")}</td></tr>
+            <tr key={game.slug}><th scope="row"><Link href={`/games/${game.slug}/stats?days=${range}`}>{game.title}</Link>{game.hidden && <span className="muted"> not public</span>}</th><td>{s.visits.toLocaleString("en-GB")}</td><td>{s.plays.toLocaleString("en-GB")}</td><td>{s.fresh.toLocaleString("en-GB")}</td><td>{game.ratingCount ? `${percent(loved(game))} (${game.ratingCount})` : "None"}</td><td>{s.comments}</td><td>{s.all.plays.toLocaleString("en-GB")}</td></tr>
           ))}</tbody>
         </table></div>
         <p className="hint">Visits, plays, new players and comments are for the last {range} days. A person counts once a day per game. Your own visits don&apos;t count.</p>

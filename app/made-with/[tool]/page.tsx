@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Grid } from "@/components/bits";
 import { Crumbs } from "@/components/crumbs";
 import { genreHref } from "@/content/genres";
-import { getPlays, makerStats, publicGames, sortGames } from "@/lib/games";
+import { getPlays, makerStats, percent, publicGames, sortGames } from "@/lib/games";
 import { getPosts } from "@/lib/posts";
 import { NOINDEX, pageMeta } from "@/lib/seo";
 import { TOOLS } from "@/lib/site";
@@ -35,7 +35,7 @@ export default async function MadeWith(props: Props) {
   const stories = guides.filter((p) => games.some((g) => g.slug === p.game));
   const facts: [string, React.ReactNode][] = [
     ["Games", games.length], [people === 1 ? "Developer" : "Developers", people], ["Plays", stats.plays.toLocaleString("en-GB")],
-    ...(stats.ratings ? [["Average rating", stats.average.toFixed(1)] as [string, React.ReactNode]] : []),
+    ...(stats.ratings ? [["Of ratings say Love it", percent(stats.loved)] as [string, React.ReactNode]] : []),
   ];
   return (
     <div className="wrap page">

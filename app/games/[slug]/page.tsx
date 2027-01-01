@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteComment, deleteReview } from "@/app/actions";
 import { resubmitGame } from "@/app/staff-actions";
-import { Award, Developer, Save, GameCard, Stars, Stats } from "@/components/bits";
-import { CommentForm, CopyPrompt, ReplyForm, ReportForm, ReviewForm } from "@/components/forms";
+import { Award, Developer, Save, GameCard, Stats, Verdict } from "@/components/bits";
+import { LoveForm } from "@/components/love";
+import { CommentForm, CopyPrompt, ReplyForm, ReportForm } from "@/components/forms";
 import { DecideForm } from "@/components/decide";
 import { AwardBanner } from "@/components/award-banner";
 import { FollowButton } from "@/components/follow";
@@ -23,7 +24,7 @@ import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
 import { ChartBar, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
-import { average, getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, publicGames, score, type Comment } from "@/lib/games";
+import { getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, loved, loves, percent, publicGames, score, type Comment } from "@/lib/games";
 import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
 import { requestOrigin } from "@/lib/oauth";
 import { newTicket } from "@/lib/ticket";
@@ -64,7 +65,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const ld = {
     "@context": "https://schema.org", "@type": "VideoGame", name: game.title, description: game.tagline, genre: game.genre,
     author: { "@type": "Person", name: game.makerName }, url: `${siteUrl()}/games/${slug}`, datePublished: new Date(game.created).toISOString(), dateModified: new Date(game.updated).toISOString(), isAccessibleForFree: true, image: game.shots?.length ? game.shots.map((s) => siteUrl() + mediaUrl("s", slug, s)) : `${siteUrl()}/games/${slug}/opengraph-image`, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any",
-    ...(game.ratingCount ? { aggregateRating: { "@type": "AggregateRating", ratingValue: average(game).toFixed(1), ratingCount: game.ratingCount } } : {}),
+    ...(game.ratingCount ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round(loved(game) * 100), bestRating: 100, worstRating: 0, ratingCount: game.ratingCount } } : {}),
   };
   const note = (c: Comment) => c.gone ? <p className="muted">This comment was removed.</p> : (
     <div className={c.dev ? "by-dev" : undefined}>
@@ -145,22 +146,19 @@ export default async function GamePage({ params, searchParams }: Props) {
             <h2>Reviews</h2>
             {game.ratingCount > 0 && (
               <div className="spread">
-                <p className="spread-big">{average(game).toFixed(1)}<Stars value={average(game)} /></p>
-                <ul>{[5, 4, 3, 2, 1].map((n) => {
-                  const c = reviews.filter((r) => r.rating === n).length;
-                  return <li key={n}><span>{n}</span><span className="bar"><span style={{ width: `${reviews.length ? (c / reviews.length) * 100 : 0}%` }} /></span><span>{c}</span></li>;
-                })}</ul>
+                <p className="spread-big">{percent(loved(game))}<span>love it</span></p>
+                <ul>{([["Love it", game.loveCount ?? 0], ["Needs work", game.ratingCount - (game.loveCount ?? 0)]] as const).map(([name, c]) => <li key={name}><span>{name}</span><span className="bar"><span style={{ width: `${(c / game.ratingCount) * 100}%` }} /></span><span>{c}</span></li>)}</ul>
               </div>
             )}
             {owner ? <p className="muted">You made this, so you can reply to reviews but not write one.</p>
-              : user && (tried || mine) ? <>{waiting && <p className="note">Thanks for your review. A moderator looks at it before it shows and counts. We check some reviews to keep the ratings fair.</p>}<ReviewForm key={mine?.at ?? 0} slug={slug} mine={mine} /></>
+              : user && (tried || mine) ? <>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member /></>
               : user ? <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>
-              : <p className="note"><Link href={`/login?next=/games/${slug}`}>Sign in</Link> or <Link href={`/signup?next=/games/${slug}`}>create an account</Link> to rate and review.</p>}
+              : <p className="note"><Link href={`/login?next=/games/${slug}`}>Sign in</Link> or <Link href={`/signup?next=/games/${slug}`}>create an account</Link> to rate this game.</p>}
             {!reviews.length && <p>No reviews yet. The first one means the most to a maker.</p>}
             <ul className="reviews">
               {reviews.slice(0, 200).map((r) => (
                 <li key={r.handle}>
-                  <p className="review-by"><Link href={`/u/${r.handle}`}>{r.name}</Link> <Stars value={r.rating} /> <span className="muted">{ago(r.at)}</span></p>
+                  <p className="review-by"><Link href={`/u/${r.handle}`}>{r.name}</Link> <Verdict rating={r.rating} /> <span className="muted">{ago(r.at)}</span></p>
                   {r.text && <p className="pre">{r.text}</p>}
                   {r.reply && <div className="replies by-dev"><p className="review-by"><strong>{game.makerName}</strong> <Developer /> <span className="muted">{ago(r.reply.at)}</span></p><p className="pre">{r.reply.text}</p></div>}
                   <div className="row small">

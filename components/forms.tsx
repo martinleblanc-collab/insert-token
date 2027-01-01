@@ -46,32 +46,6 @@ export function CopyPrompt({ text }: { text: string }) {
 
 /* ---------- Reviews ---------- */
 
-const WORDS = ["", "Not for me", "Needs work", "Good", "Great", "Excellent"];
-export function ReviewForm({ slug, mine }: { slug: string; mine?: { rating: number; text: string } }) {
-  const { state, pending, onSubmit, error } = useForm(act.saveReview);
-  const [rating, setRating] = useState(mine?.rating ?? 0);
-  return (
-    <form className="stack panel" onSubmit={onSubmit}>
-      <input type="hidden" name="slug" value={slug} />
-      <fieldset className="rate">
-        <legend>{mine ? "Change your rating" : "Rate this game"}</legend>
-        <div className="rate-row">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className={n <= rating ? "on" : ""}>
-              <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} required />
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.8 3.1 6.7 7.3.9-5.4 5 1.4 7.2L12 18l-6.4 3.6L7 14.4l-5.4-5 7.3-.9z" /></svg>
-              <span className="sr">{n} of 5, {WORDS[n]}</span>
-            </label>
-          ))}
-          <span className="rate-word">{WORDS[rating]}</span>
-        </div>
-      </fieldset>
-      <Field label="Review (optional)" hint="What worked, and what would you change?"><textarea name="text" rows={3} maxLength={1500} defaultValue={mine?.text} /></Field>
-      <Message error={error} ok={state.ok} />
-      <button className="btn" disabled={pending}>{pending ? "Posting" : mine ? "Update review" : "Post review"}</button>
-    </form>
-  );
-}
 export function ReplyForm({ slug, handle, has }: { slug: string; handle: string; has: boolean }) {
   const { pending, onSubmit, error } = useForm(act.replyToReview);
   const box = useRef<HTMLDetailsElement>(null);

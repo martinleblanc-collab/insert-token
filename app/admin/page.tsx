@@ -7,7 +7,7 @@ import { PlayButton } from "@/components/play";
 import { DecideForm } from "@/components/decide";
 import { ClaimForm, CloseAccountForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
 import { isStaff, requireUser } from "@/lib/auth";
-import { allGames, getAllReviews, getComments, getPlayers, getPlays, getReviews, type Report } from "@/lib/games";
+import { allGames, getAllReviews, getComments, getPlayers, getPlays, getReviews, loved, loves, percent, type Report } from "@/lib/games";
 import { getHeld, WHY } from "@/lib/fair";
 import { getPicks, pickLabel, today } from "@/lib/picks";
 import type { Post } from "@/lib/posts";
@@ -65,7 +65,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {!held.length && <p className="muted">Nothing to check.</p>}
         <ul className="reviews">{held.map((h) => (
           <li key={h.slug + h.handle}>
-            <p className="review-by"><Link href={`/u/${h.handle}`}>{h.review!.name}</Link> <span className="muted">gave {h.review!.rating} of 5 to</span> <Link href={`/games/${h.slug}`}>{h.game!.title}</Link> <span className="muted">{when(h.at)}</span></p>
+            <p className="review-by"><Link href={`/u/${h.handle}`}>{h.review!.name}</Link> <span className="muted">{loves(h.review!) ? "loves" : "says needs work:"}</span> <Link href={`/games/${h.slug}`}>{h.game!.title}</Link> <span className="muted">{when(h.at)}</span></p>
             {h.review!.text && <blockquote className="reply pre">{h.review!.text}</blockquote>}
             <p className="muted">{WHY[h.why]}</p>
             <div className="row small">
@@ -83,7 +83,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <p className="review-by">{r.dm ? <Link href={`/u/${r.dm.about}`}>Messages from {r.dm.about}</Link> : <Link href={`/games/${r.slug}`}>{r.game?.title ?? r.slug}</Link>} <span className="muted">{r.dm ? `reported by ${r.dm.by}` : r.review ? `review by ${r.review}` : r.comment ? (r.said ? `comment by ${r.said.handle}` : "a deleted comment") : `game by ${r.game?.maker ?? "a deleted account"}`}, {when(r.at)}</span></p>
             <p className="pre">{r.reason}</p>
             {r.dm && <blockquote className="reply pre">{r.dm.lines.join("\n")}</blockquote>}
-            {r.text && <blockquote className="reply pre">{r.text.text || `${r.text.rating} of 5, no text`}</blockquote>}
+            {r.text && <blockquote className="reply pre">{r.text.text || `${loves(r.text) ? "Love it" : "Needs work"}, no text`}</blockquote>}
             {r.said && <blockquote className="reply pre">{r.said.text}</blockquote>}
             <div className="row small">
               {r.said && <form action={deleteComment}><input type="hidden" name="slug" value={r.slug} /><input type="hidden" name="id" value={r.said.id} /><button className="link">Delete comment</button></form>}
@@ -115,9 +115,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h2>All games</h2>
         {user.admin && <p>Featured games take turns as game of the day when you haven&apos;t picked one. The developer gets a notification when you feature their game.</p>}
         <div className="scroll"><table>
-          <thead><tr><th>Game</th><th>Maker</th><th>Rating</th><th>Plays</th><th>People</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Game</th><th>Maker</th><th>Love it</th><th>Plays</th><th>People</th><th>Actions</th></tr></thead>
           <tbody>{[...games].sort((a, b) => b.created - a.created).map((g) => (
-            <tr key={g.slug}><td><Link href={`/games/${g.slug}`}>{g.title}</Link>{g.review ? ` (${{ waiting: "under review", changes: "changes needed", rejected: "turned down" }[g.review.state]})` : g.hidden && " (hidden)"}</td><td>{g.maker}</td><td>{g.ratingCount ? `${(g.ratingSum / g.ratingCount).toFixed(1)} (${g.ratingCount})` : "None"}</td><td>{plays[g.slug] ?? 0}</td><td>{players[g.slug] ?? 0}</td>
+            <tr key={g.slug}><td><Link href={`/games/${g.slug}`}>{g.title}</Link>{g.review ? ` (${{ waiting: "under review", changes: "changes needed", rejected: "turned down" }[g.review.state]})` : g.hidden && " (hidden)"}</td><td>{g.maker}</td><td>{g.ratingCount ? `${percent(loved(g))} (${g.ratingCount})` : "None"}</td><td>{plays[g.slug] ?? 0}</td><td>{players[g.slug] ?? 0}</td>
               <td><div className="row small">{!g.review && <form action={setHidden}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.hidden ? "" : "1"} /><button className="link">{g.hidden ? "Show" : "Hide"}</button></form>}{user.admin && !g.review && <form action={setFeatured}><input type="hidden" name="slug" value={g.slug} /><input type="hidden" name="on" value={g.featured ? "" : "1"} /><button className="link">{g.featured ? "Stop featuring" : "Feature"}</button></form>}{user.admin && <Link href={`/games/${g.slug}/edit`}>Edit</Link>}</div></td></tr>
           ))}</tbody>
         </table></div>

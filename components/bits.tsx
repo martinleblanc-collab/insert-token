@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChatCircle, GameController, Medal, Shuffle, Star } from "@phosphor-icons/react/dist/ssr";
-import { average, getPlays, wasUpdated, type Game } from "@/lib/games";
+import { ChatCircle, GameController, Heart, Medal, Shuffle, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { getPlays, loved, loves, percent, wasUpdated, type Game } from "@/lib/games";
 import { ago, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
 import { CardClip } from "./gallery";
@@ -9,13 +9,8 @@ import { PlayButton } from "./play";
 import { SaveToggle } from "./save";
 import { getUser } from "@/lib/auth";
 
-export function Stars({ value }: { value: number }) {
-  return (
-    <span className="stars" role="img" aria-label={`${value.toFixed(1)} out of 5`}>
-      <span style={{ width: `${(value / 5) * 100}%` }} />
-    </span>
-  );
-}
+/** What one person thinks of a game. */
+export const Verdict = ({ rating }: { rating: number }) => loves({ rating }) ? <span className="verdict is-love"><Heart weight="fill" aria-hidden />Loves it</span> : <span className="verdict"><Wrench weight="fill" aria-hidden />Needs work</span>;
 
 /** How often a game was played. It counts once a day per person. Long numbers are shortened: 1.2K. */
 export async function Plays({ slug }: { slug: string }) {
@@ -27,8 +22,8 @@ export async function Plays({ slug }: { slug: string }) {
 export function Stats({ game, link }: { game: Game; link?: boolean }) {
   const n = game.commentCount ?? 0;
   const rating = game.ratingCount
-    ? <><Star weight="fill" aria-hidden /><span className="sr">Rated </span><strong>{average(game).toFixed(1)}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>
-    : <><Star weight="fill" aria-hidden />Not rated</>;
+    ? <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>
+    : <><Heart weight="fill" aria-hidden />Not rated</>;
   const comments = <><ChatCircle weight="fill" aria-hidden />{n}<span className={link ? undefined : "sr"}> {n === 1 ? "comment" : "comments"}</span></>;
   return (
     <p className="stats">

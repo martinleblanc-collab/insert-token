@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { User } from "@/lib/auth";
 import { getHeld, WHY } from "@/lib/fair";
-import { allGames, getAllReviews, getComments, getPlayers, getPlays, type Report } from "@/lib/games";
+import { allGames, getAllReviews, getComments, getPlayers, getPlays, loved, loves, type Report } from "@/lib/games";
 import { getPicks } from "@/lib/picks";
 import { getPosts } from "@/lib/posts";
 import { statusOf } from "@/lib/publish";
@@ -35,7 +35,7 @@ export function addStaffTools(server: McpServer, user: User, reply: Reply, origi
     const [games, held, reports, skills, all] = await Promise.all([gamesToReview(), getHeld(), getDoc<Report[]>("reports"), allSkills(), allGames()]);
     return {
       new_games: games.map((g) => ({ slug: g.slug, title: g.title, tagline: g.tagline, description: g.description, genre: g.genre, developer: g.maker, runs: g.kind === "link" ? g.url : "on Insert Token", sent: day(g.review!.at), earlier_message: g.review!.note, page: page(g.slug), your_own: g.maker === user.handle })),
-      ratings: await Promise.all(held.filter((h) => !h.ok).map(async (h) => { const r = (await getAllReviews(h.slug)).find((x) => x.handle === h.handle); return { slug: h.slug, by: h.handle, rating: r?.rating, text: r?.text, held_because: WHY[h.why] }; })),
+      ratings: await Promise.all(held.filter((h) => !h.ok).map(async (h) => { const r = (await getAllReviews(h.slug)).find((x) => x.handle === h.handle); return { slug: h.slug, by: h.handle, verdict: r && (loves(r) ? "love_it" : "needs_work"), text: r?.text, held_because: WHY[h.why] }; })),
       reports: await Promise.all((reports ?? []).map(async (r) => ({
         id: r.id, sent: day(r.at), reason: r.reason, slug: r.slug || undefined, game: all.find((g) => g.slug === r.slug)?.title,
         ...(r.review ? { review_by: r.review, review_text: (await getAllReviews(r.slug)).find((x) => x.handle === r.review)?.text } : {}),
@@ -63,7 +63,7 @@ export function addStaffTools(server: McpServer, user: User, reply: Reply, origi
     (a) => done(() => staff.hideGame(user, a.slug, a.hidden)));
   server.registerTool("all_games", { title: "List every game", description: "Every game on the site, hidden ones too, with status, ratings, plays and players.", inputSchema: z.object({}), annotations: looks }, () => reply(async () => {
     const [games, plays, players] = await Promise.all([allGames(), getPlays(), getPlayers()]);
-    return games.sort((a, b) => b.created - a.created).map((g) => ({ slug: g.slug, title: g.title, developer: g.maker, genre: g.genre, ...statusOf(g), featured: !!g.featured, ratings: g.ratingCount, average: g.ratingCount ? Number((g.ratingSum / g.ratingCount).toFixed(1)) : null, plays: plays[g.slug] ?? 0, players: players[g.slug] ?? 0, page: page(g.slug) }));
+    return games.sort((a, b) => b.created - a.created).map((g) => ({ slug: g.slug, title: g.title, developer: g.maker, genre: g.genre, ...statusOf(g), featured: !!g.featured, ratings: g.ratingCount, loved_percent: g.ratingCount ? Math.round(loved(g) * 100) : null, plays: plays[g.slug] ?? 0, players: players[g.slug] ?? 0, page: page(g.slug) }));
   }));
   server.registerTool("moderation_log", { title: "See earlier decisions", description: "The latest decisions by the team.", inputSchema: z.object({}), annotations: looks }, () => reply(async () => (await getDecisions()).slice(0, 50).map((d) => ({ at: day(d.at), who: d.by, what: `${d.what} ${d.title}` }))));
 

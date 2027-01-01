@@ -8,7 +8,6 @@
 a, button, input, select, textarea, summary, tr, .btn, .card, .articles li, .picks-list li, .threads li, .makers li { transition: color var(--fast), background-color var(--fast), border-color var(--fast), box-shadow var(--fast), text-decoration-color var(--fast), opacity var(--fast), transform var(--fast); }
 svg { transition: fill var(--fast), stroke var(--fast); }
 .btn:active, .chips a:active { transform: scale(.98); } .btn:active { background: var(--b-hover); }
-.rate-row svg { transition: fill var(--fast), scale var(--fast); } .rate-row label:hover svg { scale: 1.15; }
 details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--base) var(--ease), opacity var(--base), content-visibility var(--base) allow-discrete; }
 details[open]::details-content { block-size: auto; opacity: 1; }
 .note, .apps > *:not(.tabs), .page-fade { animation: appear .1s ease-out; }

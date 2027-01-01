@@ -14,7 +14,7 @@ export const emailOn = () => !!KEY && !!FROM;
 export const MAIL_KINDS = {
   messages: { group: "Messages and replies", label: "Someone sends me a private message", why: "you have messages turned on" },
   replies: { group: "Messages and replies", label: "Someone replies to my comment or review", why: "someone replied to you" },
-  reviews: { group: "My games", label: "Someone reviews or comments on my game", why: "it's about your game" },
+  reviews: { group: "My games", label: "Someone rates or comments on my game", why: "it's about your game" },
   remixes: { group: "My games", label: "Someone remixes my game", why: "it's about your game" },
   milestones: { group: "My games", label: "My game reaches 10, 50, 100 or more players", why: "it's about your game" },
   status: { group: "My games", label: "My game is approved, needs changes, or wins an award", why: "it's about your game" },

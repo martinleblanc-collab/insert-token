@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { canRatePanel, GamePanel } from "@/components/game-panel";
 import { Player } from "@/components/player";
 import { getUser, isStaff } from "@/lib/auth";
 import { getGame } from "@/lib/games";
@@ -18,5 +19,5 @@ export default async function Play({ params }: Props) {
     if (!user || (user.handle !== game.maker && !isStaff(user))) notFound();
   }
   if (game.kind === "link") redirect(game.url!);
-  return <Player slug={game.slug} title={game.title} src={`/g/${game.slug}/${game.version}/index.html`} />;
+  return <Player slug={game.slug} title={game.title} src={`/g/${game.slug}/${game.version}/index.html`} ask={await canRatePanel(game)} panel={<GamePanel game={game} />} />;
 }
