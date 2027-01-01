@@ -98,6 +98,8 @@ export const getHeat = cache(async () => {
   const now = Date.now();
   return Object.fromEntries(Object.entries((await getDoc<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, cool(h, now)]));
 });
+/** When each game was last played. */
+export const getLastPlayed = cache(async () => Object.fromEntries(Object.entries((await getDoc<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, h.at])));
 /** How many different people have played each game. */
 export const getPlayers = cache(async () => (await getDoc<Record<string, number>>("players")) ?? {});
 /** Counts a play once a day per person. Returns how many people have played, when this was a new one. */
@@ -138,8 +140,8 @@ export const loves = (r: Pick<Review, "rating">) => r.rating >= 4;
 export const score = (g: Game) => (g.ratingCount ? ((g.loveCount ?? 0) + 1.5) / (g.ratingCount + 3) : 0);
 /** The share that loves it, from 0 to 1. */
 export const loved = (g: Game) => (g.ratingCount ? (g.loveCount ?? 0) / g.ratingCount : 0);
-/** Small numbers say little and make a good game look ignored, so visitors see them from here on. Developers and the API always get the real ones. */
-export const PLAYS_FROM = 25, RATINGS_FROM = 3;
+/** Plays always show. A percentage needs a few ratings to mean anything, so until then pages show how many people love the game. */
+export const PLAYS_FROM = 1, RATINGS_FROM = 3;
 export const enoughRatings = (g: { ratingCount: number }) => g.ratingCount >= RATINGS_FROM;
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
