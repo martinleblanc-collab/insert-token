@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { updateDoc, getDoc, listItems, updateItem, UserError } from "./store";
+import { updateDoc, getDoc, getShared, updateItem, UserError } from "./store";
 import { MODELS, type Genre, type Sort } from "./site";
 import { countPlayDay } from "./stats";
 import { HOUSE } from "./house";
@@ -77,7 +77,7 @@ export type Report = { id: string; slug: string; review?: string; comment?: stri
 const house = (slug: string) => HOUSE.find((g) => g.slug === slug);
 export const allGames = cache(async () => {
   // What was saved about the old starter games stays in the database, but isn't shown.
-  const saved = (await listItems<Game>("games")).filter((g) => g.maker !== "house" || house(g.slug));
+  const saved = ((await getShared<Game[]>("games")) ?? []).filter((g) => g.maker !== "house" || house(g.slug));
   const have = new Set(saved.map((g) => g.slug));
   return [...saved.map((g) => ({ ...house(g.slug), ...g })), ...HOUSE.filter((g) => !have.has(g.slug))];
 });
@@ -90,18 +90,18 @@ export const addGame = (game: Game) =>
     return game;
   });
 
-export const getPlays = cache(async () => (await getDoc<Record<string, number>>("plays")) ?? {});
+export const getPlays = cache(async () => (await getShared<Record<string, number>>("plays")) ?? {});
 /** Recent plays per game. A play counts half after three days, a quarter after six, and so on. */
 type Heat = Record<string, { n: number; at: number }>;
 const cool = (h: Heat[string] | undefined, now: number) => (h ? h.n * 0.5 ** ((now - h.at) / (3 * 864e5)) : 0);
 export const getHeat = cache(async () => {
   const now = Date.now();
-  return Object.fromEntries(Object.entries((await getDoc<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, cool(h, now)]));
+  return Object.fromEntries(Object.entries((await getShared<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, cool(h, now)]));
 });
 /** When each game was last played. */
-export const getLastPlayed = cache(async () => Object.fromEntries(Object.entries((await getDoc<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, h.at])));
+export const getLastPlayed = cache(async () => Object.fromEntries(Object.entries((await getShared<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, h.at])));
 /** How many different people have played each game. */
-export const getPlayers = cache(async () => (await getDoc<Record<string, number>>("players")) ?? {});
+export const getPlayers = cache(async () => (await getShared<Record<string, number>>("players")) ?? {});
 /** Counts a play once a day per person. Returns how many people have played, when this was a new one. */
 export async function addPlay(slug: string) {
   const { counts, first } = await notePlay(slug);

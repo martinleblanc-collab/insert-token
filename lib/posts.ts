@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { marked } from "marked";
-import { getDoc } from "./store";
+import { getShared } from "./store";
 import { ARTICLES } from "@/content/articles";
 
 export type Post = {
@@ -24,7 +24,7 @@ export type Post = {
 
 /** Posts written in the admin page, followed by the articles in content/articles.ts. */
 export const getPosts = cache(async (kind: Post["kind"]) => {
-  const saved = ((await getDoc<Post[]>("posts")) ?? []).filter((p) => p.kind === kind);
+  const saved = ((await getShared<Post[]>("posts")) ?? []).filter((p) => p.kind === kind);
   const have = new Set(saved.map((p) => p.slug));
   const all = [...saved, ...ARTICLES.filter((p) => p.kind === kind && !have.has(p.slug))];
   return kind === "blog" ? all.sort((a, b) => b.date - a.date) : all;

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { GenreIcon } from "@/components/icons";
-import { GENRE_INFO, genreHref } from "@/content/genres";
+import { GENRE_INFO } from "@/content/genres";
 import { publicGames } from "@/lib/games";
 import { pageMeta } from "@/lib/seo";
-import { GENRES } from "@/lib/site";
+import { GENRES, genreHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta({ title: "Game genres", description: "Free browser games made with AI in every genre: racing, puzzle, strategy, platform games and more. With prompts for making your own.", path: "/genres" });
