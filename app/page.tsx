@@ -11,7 +11,7 @@ import { Search } from "@/components/search";
 import { getHeat, getPlays, publicGames, rankModels, sortGames, type Game } from "@/lib/games";
 import { gameOfDay, getPicks, today, turns } from "@/lib/picks";
 import { getPosts } from "@/lib/posts";
-import { GENRES, HOME_TITLE, SITE, jsonLd, siteUrl, type Sort } from "@/lib/site";
+import { GENRES, HOME_TITLE, MAX_GAME_MB, SITE, jsonLd, siteUrl, type Sort } from "@/lib/site";
 import { LIBRARY_SKILLS } from "@/content/library";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +55,15 @@ export default async function Home() {
         { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
       ]} />
       <AgentPanel />
+      <section className="for-devs">
+        <div className="head"><h2>For developers</h2><Link href="/submit">Submit a game</Link></div>
+        <ul className="choices">
+          <li><h3>Free hosting</h3><p>Up to {MAX_GAME_MB} MB per game, with no website or server. Or link to your own site.</p></li>
+          <li><h3>Stats for your game</h3><p>See how long people play, where they stop and what breaks. <Link href="/guides/game-stats">How stats work</Link></p></li>
+          <li><h3>Ratings and reviews</h3><p>Players tell you what they love and what needs work. You can reply.</p></li>
+          <li><h3>Easy updates</h3><p>Send a new version yourself, or let your AI do it. People who saved your game can hear about it.</p></li>
+        </ul>
+      </section>
       <div className="columns">
         <Picks title="Skills" href="/skills" items={["game-loop", "game-feel", "web-game-playtest"].flatMap((slug) => LIBRARY_SKILLS.filter((s) => s.slug === slug)).map((s) => ({ href: `/skills#${s.slug}`, title: s.title, text: s.summary }))} />
         <Picks title="Guides" href="/guides" items={guides.slice(0, 3).map((p) => ({ href: `/guides/${p.slug}`, title: p.title, text: p.summary }))} />

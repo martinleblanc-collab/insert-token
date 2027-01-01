@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AgentChat } from "@/components/agent";
 import { ConnectApps } from "@/components/connect";
 import { requestOrigin } from "@/lib/oauth";
-import { SITE } from "@/lib/site";
+import { MAX_GAME_MB, SITE } from "@/lib/site";
 
 export const metadata = pageMeta({ title: "Publish from your AI app", description: "Connect Claude, ChatGPT or a coding agent to Insert Token, then publish and update your game by asking for it.", path: "/connect" });
 
@@ -34,9 +34,11 @@ export default async function Connect() {
         <ul className="bullets">
           <li>“Update my game with this new version.”</li>
           <li>“Read the reviews of my game and suggest three fixes.”</li>
+          <li>“Look at my game&apos;s stats. Where do people stop playing?”</li>
+          <li>“Fix the errors players get in my game.”</li>
           <li>“Find a puzzle game on {SITE.name} and remix it with a space theme.”</li>
         </ul>
-        <p>This works for games in a single HTML file. For a zip with images or sound, use the <Link href="/submit">submit page</Link>.</p>
+        <p>Coding agents such as Claude Code and Codex can also send a zip with images and sound, up to {MAX_GAME_MB} MB. In a chat app, use one HTML file, or upload the zip on the <Link href="/submit">submit page</Link>.</p>
       </section>
     </div>
   );
