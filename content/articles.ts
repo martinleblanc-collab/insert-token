@@ -361,6 +361,87 @@ Explain in one sentence how the code guarantees that.
 Every game page here has room for the prompt behind it. Read a few from [games you liked](/games).`,
   },
   {
+    kind: "guide", slug: "many-agents-one-game", title: "How to make a game with many AI agents", builtIn: true, author: A, date: Date.UTC(2027, 0, 1), next: ["prompts-that-work", "the-second-landing"],
+    summary: "What a developer learned from running more than 30 Grok 5 agents on one game, and how to use it for yours.",
+    description: "Lessons and prompts from making a game with more than 30 Grok 5 agents: how to split the work, judge it fairly and keep the game from getting worse.",
+    body: `Fatih Arslan made [Ultora](https://x.com/fatih/status/2138746436816666768), a dark fantasy card game, with more than 30 Grok 5 agents working at the same time. It went from a first message to a playable game in under three days. He then [published what worked and what failed](https://github.com/fatih/grok-5-gamedev), with prompts you can copy.
+
+This guide picks out the parts that help most if you're making a browser game. They work with any AI that can run several agents, and most of them help with just one.
+
+## Start with one agent
+
+The first version came from a single agent. Only then did one agent split the game into twelve systems, such as combat, lighting, sound and menus. That took about ten minutes, and it set three things:
+
+- **One folder for each system.** An agent only changes files in its own folder.
+- **A small set of agreed events.** Systems talk through those, so agents don't break each other's code.
+- **Shared commands** to run the game, test one part and take screenshots.
+
+For a small browser game, three or four agents are plenty: the game itself, the look, the sound, and one that checks the result. If your game is a single file of a few hundred lines, stay with one.
+
+\`\`\`
+We are making [game] for the browser. [What the player does, and how it should feel.]
+Smallest complete version: [one level].
+Look: [style and colors]. Avoid: [what you don't want].
+
+First, build a small base: one folder per system ([game], [look], [sound]), a short list of events they use to talk to each other, and commands to run the game and take screenshots.
+Then start one agent per system. Each one:
+- changes only its own folder
+- improves one thing per round, then stops
+- writes what it changed in notes/[system].md
+- can turn its change off with a switch
+The build step must end in one HTML file.
+\`\`\`
+
+## Work in short rounds with one goal
+
+Each round took 30 to 90 minutes and had one goal. Every change sat behind a switch, so the same moment could be captured with and without it. Changes that weren't clearly better were dropped, and the loss was written down so no agent tried it again.
+
+When a big change loses, split it. One of his lost as a set of 11 attacks, but a single attack from that set later won 44 votes to 1.
+
+## Let someone else judge
+
+An agent is generous with its own work. Ask a fresh one that hasn't seen the code being written:
+
+\`\`\`
+You are a strict critic. Don't change any files.
+Run the game, play [part], and take your own screenshots.
+The look and feel we want: [description and a picture].
+Already decided, so don't argue with it: [list].
+List what's wrong, with a screenshot for each. Then give at most five fixes, most important first.
+\`\`\`
+
+Treat the fixes as guesses. In one scene, the fix for a critic's biggest complaint got 1 vote out of 30.
+
+For close calls he used blind votes: at least three fresh agents compare old and new pictures without knowing which is which. The new version had to win more than two thirds of the votes.
+
+## The mistake to learn from
+
+One night, the agents won vote after vote. In the morning the game looked harsh. On the floor of the first fight, contrast between small details had gone up 93%.
+
+Each step had looked like a small win, but agents tend to prefer brighter and sharper pictures, and every vote only compared with the round before. Two habits prevent this:
+
+- **Show the judges a picture you like** and ask which version is closer to it. Don't ask which is better.
+- **Compare with where you started** every few rounds, not only with the last version.
+
+Keep your old versions and screenshots, so you have something to go back to.
+
+## Play it yourself
+
+His first build passed every test and ran at 12 frames per second. Tests don't tell you whether a game is smooth or fun. Play every version on the slowest phone you have.
+
+Also watch the number of features. Agents that work in parallel keep adding things, and at one point the game had about thirty systems. He switched many of them off and told the agents to make the core better instead.
+
+## Write your taste down
+
+Keep one file that every agent reads first. Put in what you decided and why, pictures of what you like, and what has already been tried. When you give feedback, pass on your exact words with the screenshot, and ask the agent to change only the thing you named.
+
+## Read the original
+
+The [full repository](https://github.com/fatih/grok-5-gamedev) has all the prompts, with before and after pictures for lighting, effects, animation and combat. You can also [download the Ultora demo](https://github.com/fatih/grok-5-gamedev#try-the-demo) for Mac, Windows and Linux. It's made in Godot and isn't on Insert Token.
+
+*Based on "Making games with Grok 5" by [Fatih Arslan](https://github.com/fatih/grok-5-gamedev), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened the lessons, rewrote the prompts for browser games and added our own advice on team size and phones.*`,
+  },
+  {
     kind: "guide", slug: "phones-and-touch", title: "Make your game work on phones", builtIn: true, author: A, date: D,
     summary: "The six problems that break games on touch screens, and a prompt that fixes them.",
     body: `A game that only works with a keyboard can't be played on a phone at all. These six problems cause most of the trouble.
