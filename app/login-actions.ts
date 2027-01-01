@@ -54,7 +54,7 @@ export const saveEmail: Action = async (_, form) => guard(async () => {
   const email = cleanEmail(given);
   if (email === user.email) return { ok: "That's already your address." };
   await editUser(user.handle, (u) => ({ ...u, newEmail: email }));
-  askToConfirm(user.handle, email);
+  askToConfirm(user.handle, email, form.get("weekly") === "on");
   refresh();
   return { ok: `We sent a link to ${email}. Open it to finish.` };
 });
@@ -66,11 +66,12 @@ export const saveMailKinds: Action = async (_, form) => guard(async () => {
   return { ok: "Saved" };
 });
 export const confirmEmail: Action = async (_, form) => guard(async () => {
-  const t = unseal<{ h: string; e: string }>("mail-confirm", form.get("t")), user = t && (await getDoc<User>(`users/${t.h}`));
+  const t = unseal<{ h: string; e: string; w?: boolean }>("mail-confirm", form.get("t")), user = t && (await getDoc<User>(`users/${t.h}`));
   if (!t || !user || user.banned || user.newEmail !== t.e) throw new UserError(user && user.email === t?.e ? "This address is already confirmed." : OLD);
   const before = user.email, weekly = !!before && (await getsWeekly(before));
   await setEmail(user.handle, t.e);
-  if (weekly) { await leaveWeekly(before); await joinWeekly(t.e); }
+  if (weekly) await leaveWeekly(before);
+  if (weekly || t.w) await joinWeekly(t.e);
   if (before) mail({ to: before, subject: "Your email address was changed", lines: [`Your account, ${user.handle}, now uses another email address. If that wasn't you, sign in and change your password.`], button: ["Open settings", "/settings"] });
   return { ok: "Your email address is confirmed." };
 });
@@ -81,25 +82,4 @@ export const stopMail: Action = async (_, form) => guard(async () => {
   if (!t) throw new UserError("This link is too old. Sign in and change it under Settings.");
   if (await getDoc(`users/${t.h}`)) await editUser(t.h, (u) => ({ ...u, mailOff: [...new Set([...(u.mailOff ?? []), t.k])] }));
   return { ok: "Done. You won't get these emails any more." };
-});
-
-/** Says the same whether or not the account exists, so nobody can use it to find out. */
-export const askForReset: Action = async (_, form) => guard(async () => {
-  const who = field(form, "who").toLowerCase();
-  if (!who || !emailOn()) throw new UserError("Type your username or email address.");
-  await limit("forgot", 10, 60);
-  await limit("forgot-name", 3, 60, who.slice(0, 200));
-  const user = who.includes("@") ? await byEmail(who) : /^[a-z0-9_]{3,20}$/.test(who) ? await getDoc<User>(`users/${who}`) : null;
-  if (user?.email && !user.banned) sendReset(user);
-  return { ok: "If that account has a confirmed email address, a link is on its way. Check your spam folder too." };
-});
-export const resetPassword: Action = async (_, form) => guard(async () => {
-  const t = unseal<{ h: string; s: number }>("mail-reset", form.get("t")), password = String(form.get("password") ?? "");
-  if (!t) throw new UserError(OLD);
-  if (password.length < 8 || password.length > 200) throw new UserError("Use a password with 8 to 200 characters.");
-  const hashed = await hashPassword(password);
-  // The session number goes up with every new password, so the link works once.
-  await startSession(await editUser(t.h, (u) => { if (u.session !== t.s || u.banned) throw new UserError(OLD); return { ...u, password: hashed, session: u.session + 1 }; }));
-  refresh();
-  redirect("/");
 });
