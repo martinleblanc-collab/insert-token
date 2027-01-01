@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { Grid } from "@/components/bits";
 import { Crumbs } from "@/components/crumbs";
 import { CopyPrompt } from "@/components/forms";
-import { GENRE_INFO, genreSlug } from "@/content/genres";
+import { GENRE_INFO } from "@/content/genres";
 import { LIBRARY_SKILLS } from "@/content/library";
 import { getPlays, publicGames, sortGames } from "@/lib/games";
 import { getPosts } from "@/lib/posts";
 import { NOINDEX, pageMeta } from "@/lib/seo";
-import { GENRES } from "@/lib/site";
+import { GENRES, genreSlug } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 const load = async ({ params }: Props) => {

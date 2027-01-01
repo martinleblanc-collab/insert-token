@@ -8,10 +8,14 @@ import { attachDatabasePool } from "@vercel/functions";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
+import { revalidateTag, unstable_cache } from "next/cache";
+import { cookies, headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 export class UserError extends Error {}
 
-const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
+// "require" already means "verify-full" in this driver. Saying so keeps a warning out of the logs.
+const databaseUrl = () => (process.env.DATABASE_URL || process.env.POSTGRES_URL)?.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full");
 const useBlob = () => {
   if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return true;
   if (process.env.VERCEL) throw new Error("No Blob store is connected to this project.");
@@ -52,14 +56,19 @@ async function db() {
   return pool;
 }
 
-/** Creates the table, and the first time copies everything over from the storage used before. */
+/** Raise this when updateOnce gets a new step. */
+const STEPS = 3;
+
+/** Creates the table, and the first time copies everything over from the storage used before. Once that's done it's a single quick question. */
 async function prepare(p: Pool) {
   const c = await p.connect();
   try {
+    const steps = await c.query("select value->>'steps' as n from docs where key = 'meta/ready'").catch((e) => { if (e.code === "42P01") return null; throw e; });
+    if (Number(steps?.rows[0]?.n) >= STEPS) return;
     const done = await c.query("select 1 from information_schema.tables where table_name = 'docs' and table_schema = current_schema()");
     if (done.rowCount && (await c.query("select 1 from docs where key = 'meta/moved'")).rowCount) {
-      await c.query("delete from docs where expires < now()");
       await updateOnce(c);
+      await c.query("insert into docs (key, value) values ('meta/ready', $1::jsonb) on conflict (key) do update set value = excluded.value", [toJson({ steps: STEPS })]);
       return;
     }
     await c.query("begin");
@@ -87,6 +96,9 @@ async function prepare(p: Pool) {
     c.release();
   }
 }
+/** Spam limits and used sign-in codes that have run out. Reading skips them, so this only saves space. */
+export const cleanUp = async () => (databaseUrl() ? (await (await db()).query("delete from docs where expires < now()")).rowCount ?? 0 : 0);
+
 /** One-time updates of saved data. The note in meta/ makes sure that each runs only once. */
 async function updateOnce(c: PoolClient) {
   // Martin's game runs on its own site. It was uploaded by mistake.
@@ -194,7 +206,7 @@ const files: Backend = {
 const backend = () => (databaseUrl() ? postgres : files);
 
 export const getDoc = async <T>(key: string) => (await backend().read(key)).value as T | null;
-export const deleteDoc = (key: string) => backend().remove(key);
+export const deleteDoc = async (key: string) => { await backend().remove(key); changed(key); };
 /** Every document whose key starts like this. For admin pages, not for pages everyone opens. */
 export async function listDocs<T>(prefix: string): Promise<{ key: string; value: T }[]> {
   if (databaseUrl()) return (await (await db()).query("select key, value from docs where starts_with(key, $1) and (expires is null or expires > now())", [prefix])).rows as { key: string; value: T }[];
@@ -207,7 +219,8 @@ async function swap(key: string, fn: (current: unknown) => unknown, ttlDays?: nu
   for (let attempt = 0; attempt < 14; attempt++) {
     const { value, tag } = await backend().read(key);
     const next = await fn(value);
-    if (next === null || (await backend().write(key, next, tag, ttlDays))) return next;
+    if (next === null) return next;
+    if (await backend().write(key, next, tag, ttlDays)) { changed(key); return next; }
     await new Promise((r) => setTimeout(r, 15 * (attempt + 1) + Math.random() * 100));
   }
   throw new UserError("The site is busy right now. Try again in a moment.");
@@ -243,6 +256,35 @@ export async function updateItem<T extends { slug: string }>(name: string, slug:
     if (at < 0) return next ? [...items, next] : items;
     return next ? items.with(at, next) : items.toSpliced(at, 1);
   });
+}
+
+/* ---------- Lists that nearly every page shows ----------
+   The database goes to sleep when nobody is here and needs about a second to wake up. Someone who is only looking around gets these
+   from Vercel's cache instead, at most a minute behind while the site is in use. Everyone else reads the database: signed-in people
+   always see their own changes right away, and so do forms, AI agents and scheduled jobs. */
+
+const SHARED = ["games", "plays", "heat", "players", "picks", "posts"] as const;
+type Shared = (typeof SHARED)[number];
+/** Play counts change all the time, so they only get refreshed once a minute. The others are refreshed when someone changes them. */
+const COUNTS: readonly string[] = ["plays", "heat", "players"];
+
+async function looking() {
+  try {
+    const h = await headers();
+    return !(await cookies()).has("omp_session") && !h.has("next-action") && (h.has("rsc") || !!h.get("accept")?.includes("text/html"));
+  } catch (e) {
+    unstable_rethrow(e);
+    return false;
+  }
+}
+export async function getShared<T>(key: Shared): Promise<T | null> {
+  const read = () => (key === "games" ? listItems(key) : getDoc(key)) as Promise<T | null>;
+  return databaseUrl() && (await looking()) ? unstable_cache(read, ["shared", key], { tags: [`shared-${key}`], revalidate: 60 })() : read();
+}
+function changed(key: string) {
+  const name = key.split("/")[0];
+  if (!databaseUrl() || COUNTS.includes(name) || !(SHARED as readonly string[]).includes(name)) return;
+  try { revalidateTag(`shared-${name}`, { expire: 0 }); } catch (e) { console.error("cache", key, e); }
 }
 
 /* ---------- Files ---------- */

@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Grid } from "@/components/bits";
 import { Crumbs } from "@/components/crumbs";
-import { genreHref } from "@/content/genres";
 import { getPlays, makerStats, percent, PLAYS_FROM, publicGames, RATINGS_FROM, sortGames } from "@/lib/games";
 import { getPosts } from "@/lib/posts";
 import { NOINDEX, pageMeta } from "@/lib/seo";
-import { TOOLS } from "@/lib/site";
+import { TOOLS, genreHref } from "@/lib/site";
 
 type Props = { params: Promise<{ tool: string }> };
 /** Only tools that someone here has made a game with have a page. */

@@ -11,6 +11,8 @@ export const GENRES = [
   "Arcade", "Puzzle", "Platformer", "Shooter", "Strategy", "Real-time strategy", "Racing",
   "Simulation", "Adventure", "Word", "Idle", "Tech demo", "Experimental",
 ] as const;
+export const genreSlug = (g: string) => g.toLowerCase().replace(/[^a-z]+/g, "-");
+export const genreHref = (g: string) => `/genres/${genreSlug(g)}`;
 export type Genre = (typeof GENRES)[number];
 
 export const TOOLS = [

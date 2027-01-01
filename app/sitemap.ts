@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 import { publicGames } from "@/lib/games";
 import { getPosts } from "@/lib/posts";
 import { allSkills } from "@/lib/skills";
-import { genreHref } from "@/content/genres";
-import { GENRES, TOOLS, isUnclaimed, siteUrl } from "@/lib/site";
+import { GENRES, TOOLS, isUnclaimed, siteUrl, genreHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

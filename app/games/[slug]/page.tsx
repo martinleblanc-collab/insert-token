@@ -20,7 +20,6 @@ import { Visit } from "@/components/stats";
 import { canSeeStats } from "@/lib/stats";
 import { claimMessage } from "@/lib/unclaimed";
 import { Crumbs } from "@/components/crumbs";
-import { genreHref } from "@/content/genres";
 import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
 import { ChartBar, Medal, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
@@ -33,7 +32,7 @@ import { newTicket } from "@/lib/ticket";
 import { getPicks, pastPicks, pickLabel } from "@/lib/picks";
 import { canRemix, familyTree } from "@/lib/remix";
 import { getPosts } from "@/lib/posts";
-import { ago, hostOf, isUnclaimed, jsonLd, mediaUrl, siteUrl, when } from "@/lib/site";
+import { ago, hostOf, isUnclaimed, jsonLd, mediaUrl, siteUrl, when, genreHref } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ published?: string }> };
 
@@ -91,7 +90,7 @@ export default async function GamePage({ params, searchParams }: Props) {
         <div className="wrap hero-in">
           {game.hidden && game.review && owner && (game.review.state === "waiting" ? <div className="note review-note"><strong>Under review</strong><p>{published ? "Thanks for submitting. " : ""}Your game isn&apos;t public yet. Only you and the moderators can see this page. A moderator looks at every new game, and you get a notification when it&apos;s decided. You can still update it and add images.</p></div>
             : game.review.state === "changes" ? <div className="note note-bad review-note"><strong>Changes needed before your game can go public</strong><blockquote className="pre">{game.review.note}</blockquote><p>Update the game and save it, and it goes back to review. If you only changed your own website, send it again here.</p><form action={resubmitGame}><input type="hidden" name="slug" value={slug} /><button className="btn btn-sm">Send for review again</button></form></div>
-            : <div className="note note-bad review-note"><strong>This game was turned down</strong><blockquote className="pre">{game.review.note}</blockquote><p>It isn&apos;t public, and only you can see this page. You can delete it under Update or edit.</p></div>)}
+            : <div className="note note-bad review-note"><strong>This game was turned down</strong><blockquote className="pre">{game.review.note}</blockquote><p>It isn&apos;t public, and only you can see this page. You can delete it under Update.</p></div>)}
           {game.hidden && game.review && isStaff(user) && !(owner && !user?.admin) && <div className="note review-note"><strong>{game.review.state === "waiting" ? "Waiting for review" : game.review.state === "changes" ? "Sent back for changes" : "Turned down"}</strong><p>By {game.makerName}. Play it, check that it follows the rules, then decide.</p>{game.review.note && <blockquote className="pre">{game.review.note}</blockquote>}<DecideForm slug={slug} /></div>}
           {published && owner && !game.hidden && <p className="note note-good">Your game is live. Share this page and ask someone to play it.</p>}
           {game.hidden && !game.review && <p className="note note-bad">This game is hidden. Only its maker and the moderators can see it.</p>}
@@ -107,7 +106,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             {game.pick && <figure className="our-pick"><figcaption><Medal weight="fill" aria-hidden />Picked by Insert Token</figcaption><blockquote>{game.pick.note}</blockquote><p><Link href={`/u/${game.pick.by}`}>{game.pick.name}</Link>{game.pick.by === game.maker && ", who also made this game"}</p></figure>}
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>
-            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update or edit</Link>}{canSeeStats(game, user) && <Link className="btn btn-secondary" href={`/games/${slug}/stats`}><ChartBar weight="fill" aria-hidden />Stats</Link>}</div>
+            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update</Link>}{canSeeStats(game, user) && <Link className="btn btn-secondary" href={`/games/${slug}/stats`}><ChartBar weight="fill" aria-hidden />Stats</Link>}</div>
           </div>
         </div>
       </div>
@@ -115,9 +114,9 @@ export default async function GamePage({ params, searchParams }: Props) {
         <aside className="game-info">
           {owner && !game.clip && !game.shots?.length && <div className="mega-tip"><strong>Show people your game</strong><p>Pages with a video and screenshots are easier to say yes to. Your AI can make them for you.</p><Link className="btn btn-secondary btn-sm" href={`/games/${slug}/edit#media`}>Add screenshots and video</Link></div>}
           {isUnclaimed(game.maker) && <div className="mega-tip"><strong>Did you make this?</strong><p>We added this game for {game.makerName}, who hasn&apos;t claimed it yet. Claim it to change this page and answer reviews, or report it below to have it removed.</p><div className="row"><Link className="btn btn-secondary btn-sm" href={`/claim/${game.maker.slice(2)}`}>Claim this game</Link>{user?.admin && <CopyText text={claimMessage(user, game.maker.slice(2), game.title)} label="Copy message for the developer" />}</div></div>}
-          <h3>How to play</h3>
+          <h2>How to play</h2>
           <p className="pre">{game.controls}</p>
-          <h3>Details</h3>
+          <h2>Details</h2>
           <dl>
             <dt>Developer</dt><dd>{game.maker === "house" ? game.makerName : <><Link href={`/u/${game.maker}`}>{game.makerName}</Link>{!owner && !isUnclaimed(game.maker) && <> (<Link href={`/messages/${game.maker}`}>send a message</Link>)</>}</>}</dd>
             {!owner && game.maker !== "house" && !isUnclaimed(game.maker) && <dd className="follow"><FollowButton handle={game.maker} name={game.makerName} on={!!user?.following?.includes(game.maker)} member={!!user} small /></dd>}

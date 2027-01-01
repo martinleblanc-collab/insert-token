@@ -84,10 +84,10 @@ export function Grid({ games }: { games: Game[] }) {
 
 export function ArticleList({ posts, base }: { posts: { slug: string; title: string; summary: string }[]; base: string }) {
   return (
-    <ul className="articles">
+    <><h2 className="sr">Articles</h2><ul className="articles">
       {posts.map((p) => (
         <li key={p.slug}><h3><Link href={`${base}/${p.slug}`}>{p.title}</Link></h3><p>{p.summary}</p></li>
       ))}
-    </ul>
+    </ul></>
   );
 }
