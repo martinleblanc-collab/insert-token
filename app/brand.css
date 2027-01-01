@@ -42,7 +42,7 @@ main p a:not(.btn):hover, main li > a:not(.btn):hover, main dd a:hover, .link:ho
 html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 
 /* ---------- Color with a job ---------- */
-.stars span, .bar span { background: var(--flame); } .rate-row .on svg, .stats > :not(.off):first-child svg { fill: var(--flame); } .rate-row svg { width: 1.75rem; }
+.bar span { background: var(--flame); } .stats > :not(.off):first-child svg { fill: var(--flame); }
 .award { background: var(--magenta-bg); }
 .badge { padding: 0 .375rem; border-radius: .3125rem; font-size: .75rem; line-height: 1.25rem; } .top .badge, .badge-new { background: var(--magenta); color: var(--on-color); font-weight: var(--strong); }
 .badge-dev { background: var(--cyan); color: var(--on-color); } .by-dev { background: var(--cyan-bg); }
