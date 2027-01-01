@@ -13,13 +13,12 @@ import Link from "next/link";
 import { Pulse } from "@/components/pulse";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
-import { Bell, BookmarkSimple, BookOpen, ChartBar, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { Bell, BookmarkSimple, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { queueCount } from "@/lib/queue";
 import { SOCIAL } from "@/components/social";
 import { Logo } from "@/components/logo";
 import { GameCard } from "@/components/bits";
-import { GenreIcon } from "@/components/icons";
-import { Mega, PageFade, type Menu } from "@/components/mega";
+import { Mega, PageFade } from "@/components/mega";
 import { ThemeToggle } from "@/components/theme";
 import { EmailAsk } from "@/components/email-ask";
 import { emailOn } from "@/lib/email";
@@ -28,8 +27,7 @@ import { publicGames } from "@/lib/games";
 import { unreadCount } from "@/lib/messages";
 import { unseenCount } from "@/lib/notes";
 import { gameOfDay, getPicks } from "@/lib/picks";
-import { genreHref } from "@/content/genres";
-import { GENRES, HOME_TITLE, SITE, siteUrl } from "@/lib/site";
+import { HOME_TITLE, SITE, siteUrl } from "@/lib/site";
 import { logOut } from "./account-actions";
 
 export const metadata: Metadata = {
@@ -47,31 +45,8 @@ export async function generateViewport(): Promise<Viewport> {
   return { themeColor: theme ? (theme === "dark" ? DARK : LIGHT) : [{ media: "(prefers-color-scheme: light)", color: LIGHT }, { media: "(prefers-color-scheme: dark)", color: DARK }] };
 }
 
-/** The menus. A broken game list must never take the whole site down, so the featured game can be missing. */
-async function menus(): Promise<Menu[]> {
-  const day = await Promise.all([publicGames(), getPicks()]).then(([games, picks]) => gameOfDay(games, picks)).catch(() => undefined);
-  return [
-    { label: "Games", feature: day && <GameCard game={day} label="Game of the day" />, groups: [
-      { title: "Find a game", items: [
-        { href: "/games", label: "All games", icon: <SquaresFour weight="fill" />, text: "Search and filter everything" }, { href: "/games?sort=featured", label: "Featured", icon: <Star weight="fill" />, text: "Games we recommend" }, { href: "/games?sort=hot", label: "Trending", icon: <Fire weight="fill" />, text: "Most played right now" }, { href: "/games?sort=played", label: "Popular", icon: <TrendUp weight="fill" />, text: "Most played of all time" },
-        { href: "/games?sort=top", label: "Top rated", icon: <Trophy weight="fill" />, text: "Best ratings from players" } ] },
-      { title: "Genres", chips: true, items: GENRES.map((g) => ({ href: genreHref(g), label: g, icon: <GenreIcon genre={g} /> })) },
-    ] },
-    { label: "Developers", groups: [
-      { title: "Publish your game", items: [
-        { href: "/submit", label: "Submit a game", icon: <UploadSimple weight="fill" />, text: "Free hosting, or link to your own site" }, { href: "/connect", label: "Publish from your AI app", icon: <PlugsConnected weight="fill" />, text: "Claude, ChatGPT, Codex, Cursor and more" }, { href: "/stats", label: "Your stats", icon: <ChartBar weight="fill" />, text: "How people find and play your games" }, { href: "/skills/new", label: "Share a skill", icon: <ShareNetwork weight="fill" />, text: "Help others make better games" } ] },
-      { title: "Learn", items: [
-        { href: "/guides", label: "Guides", icon: <BookOpen weight="fill" />, text: "From first idea to finished game" }, { href: "/skills", label: "Skills", icon: <Toolbox weight="fill" />, text: "Free downloads that teach your AI to make games" }, { href: "/rules", label: "Rules", icon: <Scroll weight="fill" />, text: "What you can publish here" } ] },
-    ], feature: <div className="mega-tip"><strong>Never made a game?</strong><p>This guide shows you how to make one with AI, step by step. No coding needed.</p><Link className="btn btn-secondary btn-sm" href="/guides/your-first-game">Read the guide</Link></div> },
-    { label: "Community", groups: [
-      { title: "People", items: [
-        { href: "/makers", label: "Makers", icon: <Users weight="fill" />, text: "See who made the games" }, { href: "/blog", label: "Blog", icon: <Newspaper weight="fill" />, text: "News and ideas" } ] },
-      { title: "Charts", items: [
-        { href: "/picks", label: "Game of the day", icon: <Medal weight="fill" />, text: "Today's pick and earlier ones" },
-        { href: "/models", label: "Model leaderboard", icon: <Robot weight="fill" />, text: "Which AI makes the best games" } ] },
-    ], feature: <div className="mega-tip rose"><strong>Rate games</strong><p>Your ratings decide which games are at the top and how the AI models rank.</p><Link className="btn btn-secondary btn-sm" href="/games?sort=new">Rate the newest games</Link></div> },
-  ];
-}
+/** A broken game list must never take the whole site down, so the menu's featured game can be missing. */
+const gameOfToday = () => Promise.all([publicGames(), getPicks()]).then(([games, picks]) => gameOfDay(games, picks)).catch(() => undefined);
 
 const FOOT: { title: string; links: [string, string][] }[] = [
   { title: "Games", links: [["All games", "/games"], ["Genres", "/genres"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
@@ -82,6 +57,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
   const [unread, fresh, queue] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle), isStaff(user) ? queueCount() : 0]) : [0, 0, 0];
+  const day = await gameOfToday();
   return (
     <html lang="en" data-theme={await getTheme()} suppressHydrationWarning>
       <body>
@@ -89,7 +65,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <header className="top">
           <div className="wrap top-in">
             <Link className="logo" href="/"><Logo /></Link>
-            <Mega menus={await menus()} unread={user ? unread : null} account={<>{isStaff(user) && <Link href="/admin">Moderation{queue > 0 && ` (${queue})`}</Link>}{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
+            <Mega feature={day && <GameCard game={day} label="Game of the day" />} unread={user ? unread : null} account={<>{isStaff(user) && <Link href="/admin">Moderation{queue > 0 && ` (${queue})`}</Link>}{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
             <div className="top-user">
               <ThemeToggle />
               <Link className="account" href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link>

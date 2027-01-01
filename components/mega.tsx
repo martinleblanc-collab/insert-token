@@ -4,11 +4,11 @@ import { usePathname } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 
-type Item = { href: string; label: string; text?: string; icon?: ReactNode };
-export type Menu = { label: string; groups: { title: string; items: Item[]; chips?: boolean }[]; feature?: ReactNode };
+import { MENUS, type Menu } from "./menus";
 
 /** The main navigation. On a computer the menus share one panel that glides between them. On a phone they stack in one sheet. */
-export function Mega({ menus, unread, account, theme }: { menus: Menu[]; unread: number | null; account: ReactNode; theme: ReactNode }) {
+export function Mega({ feature, unread, account, theme }: { feature?: ReactNode; unread: number | null; account: ReactNode; theme: ReactNode }) {
+  const menus = MENUS.map((m, i) => (i ? m : { ...m, feature }));
   const path = usePathname();
   const [open, setOpen] = useState<number | null>(null);
   const [height, setHeight] = useState(0);

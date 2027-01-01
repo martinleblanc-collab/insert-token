@@ -44,7 +44,7 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .mega .mega-group li a:has(i) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem; align-items: center; } .mega-group i { display: grid; place-items: center; grid-row: span 2; width: 2rem; height: 2rem; border: 1px solid var(--line); border-radius: var(--round-sm); background: var(--bg); } .mega-group li a:hover i { border-color: var(--field); } .mega-group i svg { width: 1rem; height: 1rem; } .mega-group b { font-weight: inherit; }
 .mega-chips i { grid-row: auto; width: auto; height: auto; border: 0; background: none; color: var(--soft); } .mega .mega-chips li a:has(i) { column-gap: .5rem; } .mega-group.mega-chips li a:hover i { color: var(--ink); }
 .mega-chips ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mega-feature .card .cover { margin-bottom: .75rem; }  .mega-feature .card-meta, .mega-feature .card-away { display: none; } .mega .mega-feature .card h3 a { padding: 0; font-size: var(--t-body); }
+.mega-feature .card .cover { margin-bottom: .75rem; }  .mega-feature .card-meta { display: none; } .mega .mega-feature .card h3 a { padding: 0; font-size: var(--t-body); }
 .mega-tip { display: grid; gap: .75rem; justify-items: start; padding: var(--s4); border-radius: var(--round); background: var(--violet-bg); } .mega-tip.rose { background: var(--magenta-bg); } .mega-tip p { color: var(--soft); } .mega-tip strong { font-size: .9375rem; font-weight: var(--strong); }
 
 @media (max-width: 56rem) {

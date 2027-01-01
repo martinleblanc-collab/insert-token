@@ -94,5 +94,3 @@ export const GENRE_INFO: Record<Genre, GenreInfo> = {
     skills: ["prototype-fast", "game-docs"],
   },
 };
-export const genreSlug = (g: string) => g.toLowerCase().replace(/[^a-z]+/g, "-");
-export const genreHref = (g: string) => `/genres/${genreSlug(g)}`;

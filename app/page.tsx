@@ -2,7 +2,6 @@ import Link from "next/link";
 import { AgentPanel } from "@/components/agent";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
-import { genreHref } from "@/content/genres";
 import { GameCard } from "@/components/bits";
 import { GenreIcon } from "@/components/icons";
 import { Shelf } from "@/components/shelf";
@@ -11,7 +10,7 @@ import { Search } from "@/components/search";
 import { getHeat, getPlays, publicGames, rankModels, sortGames, type Game } from "@/lib/games";
 import { gameOfDay, getPicks, today, turns } from "@/lib/picks";
 import { getPosts } from "@/lib/posts";
-import { GENRES, HOME_TITLE, MAX_GAME_MB, SITE, jsonLd, siteUrl, type Sort } from "@/lib/site";
+import { GENRES, HOME_TITLE, MAX_GAME_MB, SITE, jsonLd, siteUrl, type Sort, genreHref } from "@/lib/site";
 import { LIBRARY_SKILLS } from "@/content/library";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +34,12 @@ export default async function Home() {
   const month = games.find((g) => g.slug === picks.month[today().slice(0, 7)]?.slug);
   const label = (g: Game) => (g === day ? "Game of the day" : g === month ? "Game of the month" : undefined);
   const SHOWN = 8;
-  const shelf = (list: Game[]) => <>{list.slice(0, SHOWN).map((g, i) => <GameCard key={g.slug} game={g} label={label(g)} soon={i < 4} />)}</>;
-  const by = (sort: Sort) => shelf(sortGames(games, sort, plays, heat));
-  const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g);
+  const by = (sort: Sort) => sortGames(games, sort, plays, heat).slice(0, SHOWN);
+  const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g).slice(0, SHOWN);
+  const tabs = [
+    { label: "Featured", href: "/games?sort=featured", games: featured }, { label: "Trending", href: "/games?sort=hot", games: by("hot") }, { label: "Popular", href: "/games?sort=played", games: by("played") },
+    { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
+  ];
   const { ranked } = rankModels(games, plays);
   return (
     <div className="wrap page home">
@@ -50,10 +52,7 @@ export default async function Home() {
 
       <Recent />
       <h2 className="sr">Games to play</h2>
-      <Shelf tabs={[
-        { label: "Featured", href: "/games?sort=featured", games: shelf(featured) }, { label: "Trending", href: "/games?sort=hot", games: by("hot") }, { label: "Popular", href: "/games?sort=played", games: by("played") },
-        { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
-      ]} />
+      <Shelf tabs={tabs.map((t) => ({ ...t, games: t.games.map((g) => g.slug) }))} cards={Object.fromEntries([...new Set(tabs.flatMap((t) => t.games))].map((g) => [g.slug, <GameCard key={g.slug} game={g} label={label(g)} soon={featured.indexOf(g) >= 0 && featured.indexOf(g) < 4} />]))} />
       <AgentPanel />
       <section className="for-devs">
         <div className="head"><h2>For developers</h2><Link href="/submit">Submit a game</Link></div>
