@@ -60,10 +60,10 @@ export function GameForm({ game, from, models }: { game?: Editable; from?: From;
           </div>
         )}
         {source === "paste" && (
-          <Field label="Game code" hint={need ? "Paste the whole HTML file your AI gave you." : "Only if you want to replace the game. Paste the whole HTML file."}><textarea name="code" rows={8} className="mono" spellCheck={false} required={need} placeholder="<!doctype html>…" /></Field>
+          <Field label="Game code" hint={need ? "Paste the whole HTML file your AI gave you. We host it for you." : "Only if you want to replace the game. Paste the whole HTML file."}><textarea name="code" rows={8} className="mono" spellCheck={false} required={need} placeholder="<!doctype html>…" /></Field>
         )}
         {source === "file" && (
-          <Field label="Game file" hint={`${need ? "" : "Only if you want to replace the game. "}One .html file, or a .zip with index.html inside. Up to 4 MB.`}><input type="file" name="file" accept=".html,.htm,.zip" required={need} /></Field>
+          <Field label="Game file" hint={`${need ? "" : "Only if you want to replace the game. "}One .html file, or a .zip with index.html inside. Up to 4 MB. We host it for you.`}><input type="file" name="file" accept=".html,.htm,.zip" required={need} /></Field>
         )}
         {source === "link" && (
           <Field label="Address of your game" hint="The Play button opens it in a new tab."><input name="url" inputMode="url" placeholder="https://" defaultValue={game?.url} required maxLength={300} /></Field>

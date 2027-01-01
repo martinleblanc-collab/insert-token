@@ -9,7 +9,7 @@ import { requestOrigin } from "@/lib/oauth";
 import { canRemix } from "@/lib/remix";
 import { newTicket } from "@/lib/ticket";
 
-export const metadata = pageMeta({ title: "Submit a game", description: "Publish the game you made with Claude, ChatGPT or any other AI for free. Paste the code, upload a file or add a link.", path: "/submit" });
+export const metadata = pageMeta({ title: "Submit a game", description: "Free hosting for the game you made with Claude, ChatGPT or any other AI. Paste the code, upload a file or add a link.", path: "/submit" });
 
 export default async function Submit({ searchParams }: { searchParams: Promise<{ remix?: string; idea?: string }> }) {
   const [user, { remix, idea }] = await Promise.all([getUser(), searchParams]);
@@ -21,7 +21,7 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
   return (
     <div className="wrap page narrow">
       <h1>{from ? "Publish your remix" : "Submit a game"}</h1>
-      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. It&apos;s free. A moderator looks at every new game before it&apos;s public.</p>}
+      {from ? <p className="lead">Based on <Link href={`/games/${from.slug}`}>{from.title}</Link> by {from.makerName}, who is credited on your game&apos;s page.</p> : <p className="lead">Publish a game you made with Claude, ChatGPT or another AI. We host it for free, so you don&apos;t need a website. Already have one? Add a link instead. A moderator looks at every new game before it&apos;s public.</p>}
       {user?.admin && !from && <p className="note">Found someone else&apos;s game on X? <Link href="/admin/from-x">Add it from the post</Link>.</p>}
       {mine.length > 0 && (
         <section className="own-games">
@@ -43,7 +43,7 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
         <>
           <ul className="choices">
             <li><h2>Let your AI do it</h2><p>Copy one snippet, paste it where you made the game, and your AI publishes it for you.</p></li>
-            <li><h2>Do it yourself</h2><p>Paste the code, upload an .html or .zip file, or link to a game that&apos;s already online.</p></li>
+            <li><h2>Do it yourself</h2><p>Paste the code, or upload an .html or .zip file, and we host it. Or link to a game that&apos;s already online.</p></li>
           </ul>
           <p>Either way you need a free account, so you can update your game and reply to reviews. It takes a username and a password.</p>
           <div className="row"><Link className="btn" href={`/signup?next=${next}`}>Create an account</Link><Link className="btn btn-secondary" href={`/login?next=${next}`}>Sign in</Link></div>

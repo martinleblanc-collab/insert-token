@@ -153,6 +153,46 @@ Trying again until it looks fine isn't a guarantee.
 Simulate 1,000 levels and report how many could be won, and how difficulty changes over them. All of them must be winnable.`,
   },
   {
+    ...base, slug: "use-libraries", title: "Use proven libraries", created: Date.UTC(2027, 0, 1),
+    summary: "Picks tested open source libraries for graphics, physics, camera, sound and touch instead of writing them from scratch. Use when starting a browser game, or when its physics, effects or controls are hand-written and buggy.",
+    body: `Use a tested library for the hard parts, and write only what makes this game different. Physics, post-processing and camera code written from scratch costs a lot of tokens and usually has bugs that others fixed years ago.
+
+## Before you write code
+1. List the systems the game needs: rendering, physics, camera, sound, touch, effects.
+2. For each one, decide: a library from the list below, or a few lines of your own. Simple hits between boxes and circles don't need a physics engine.
+3. Tell the person which libraries you picked, why, their licences and the expected size. Then build.
+
+## Libraries that run on Insert Token
+Each was built into one file and run in the site's sandboxed frame on 1 January 2027. Sizes are before compression.
+
+- 3D: three 0.188.0 (MIT, 0.5 MB). The default choice.
+- 3D engine with more built in: @babylonjs/core 9.40.0 (Apache 2.0, from 1.1 MB, import single modules) or playcanvas 2.25.0 (MIT, 2.1 MB).
+- 2D: littlejsengine 1.31.11 (MIT, 0.1 MB). Sprites, tiles, particles, sound and simple physics.
+- Physics: @dimforge/rapier3d-compat or @dimforge/rapier2d-compat 0.21.0 (Apache 2.0). Adds 3.4 to 4.3 MB, so only for real rigid bodies. Call \`await RAPIER.init()\` first. Use the -compat packages, which keep everything in the JavaScript.
+- Glow, depth of field and color: postprocessing 6.39.7 (Zlib, 0.1 MB) for three.
+- Camera: camera-controls 3.1.2 (MIT, 0.3 MB) for three.
+- Sound effects without files: zzfx 1.4.0 (MIT, about 1 KB). Start sound after the first tap.
+- Touch joystick: nipplejs 1.0.4 (MIT, 20 KB).
+- Menus and health bars that move: animejs 5.1.0 (MIT, 40 KB).
+- Trees: @dgreenheck/ez-tree 1.1.0 (MIT). Adds 4 MB of textures. Make the trees while you work and ship only the finished models.
+
+## Rules
+- Install from npm and read the version's own docs or types before you call it. Don't guess function names from memory.
+- Pin exact versions.
+- Read the licence of anything not on this list. LYGIA shaders are free only for noncommercial use. No licence means you can't use it.
+- Keep the copyright and licence text of every library in a comment or a credits screen. MIT, Apache and Zlib code can be used in games you sell.
+- Don't copy art, sound or levels from a project just because its code is open.
+- One library per job. Never two physics engines or two renderers.
+
+## Package it
+1. Build with Vite and vite-plugin-singlefile, so everything ends up in one index.html.
+2. Under 4 MB: publish the HTML file. Over 4 MB: put index.html in a .zip, which shrinks it a lot. Three, Rapier, postprocessing and ZzFX together are 4.9 MB as HTML and 1.8 MB as a zip.
+3. The limit is 4 MB for the upload and 30 MB unpacked.
+
+## Test it
+Play it in a real browser at desktop and phone size. Check the console, the frame rate after two minutes of play, and that nothing passes through walls. Tell the person what you tested and what you didn't.`,
+  },
+  {
     ...base, slug: "one-file-game", title: "One file, ready to publish",
     summary: "Turns any browser game into one HTML file that runs everywhere and uploads without changes. Use before publishing, or when the code is React or needs a build step.",
     body: `Deliver one complete HTML file that runs when it's opened, with nothing to install.

@@ -45,5 +45,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     if (!file) return missing();
     html = await new Response(file as BodyInit).text();
   }
-  return new Response(addShim(html), { headers: { ...SANDBOX, "Content-Type": type, "Cache-Control": "private, no-cache" } });
+  // Streamed, because Vercel refuses a whole response of more than 4.5 MB, and a page from a zip can be bigger.
+  return new Response(new Blob([addShim(html)]).stream(), { headers: { ...SANDBOX, "Content-Type": type, "Cache-Control": "private, no-cache" } });
 }

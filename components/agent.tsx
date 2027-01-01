@@ -33,7 +33,7 @@ export function AgentPanel() {
     <section className="agent-big">
       <div className="agent-say">
         <h2>Let your AI publish your game</h2>
-        <p>Paste this snippet into Claude Code, Codex or Cursor. Your AI does the rest and asks you before it sends.</p>
+        <p>Paste this snippet into Claude Code, Codex or Cursor. Your AI does the rest and asks you before it sends. We host the game for free.</p>
         <div className="row"><Link className="btn btn-lg" href="/submit"><Copy weight="fill" aria-hidden />Get the snippet</Link></div>
         <p className="agent-form">Or <Link href="/submit">fill in the form yourself</Link>.</p>
       </div>
