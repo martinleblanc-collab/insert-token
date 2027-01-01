@@ -6,7 +6,7 @@ import { Grid, Verdict } from "@/components/bits";
 import { FollowButton } from "@/components/follow";
 import { getUser, type User } from "@/lib/auth";
 import { followers } from "@/lib/fans";
-import { allGames, getPlays, getReviews, makerStats, percent } from "@/lib/games";
+import { allGames, getPlays, getReviews, makerStats, percent, PLAYS_FROM, RATINGS_FROM } from "@/lib/games";
 import { validHandle } from "@/lib/messages";
 import { getPicks, pastPicks } from "@/lib/picks";
 import { NOINDEX, pageMeta } from "@/lib/seo";
@@ -50,7 +50,7 @@ export default async function Profile(props: Props) {
   const fans = u.unclaimed ? 0 : (await followers(u.handle)).length;
   const role = u.admin ? "Admin" : u.mod ? "Moderator" : null;
   const facts: [string, string][] = [
-    ...(visible.length ? [["Games", String(stats.games)], ["Plays", stats.plays.toLocaleString("en-GB")], ["Of ratings say Love it", stats.ratings ? percent(stats.loved) : "None yet"]] as [string, string][] : []),
+    ...(visible.length ? [["Games", String(stats.games)], ...(own || stats.plays >= PLAYS_FROM ? [["Plays", stats.plays.toLocaleString("en-GB")]] : []), ...(stats.ratings >= RATINGS_FROM ? [["Of ratings say Love it", percent(stats.loved)]] : [])] as [string, string][] : []),
     ...(u.unclaimed ? [] : [["Reviews written", String(u.reviewed.length)] as [string, string]]),
     ...(fans ? [["Followers", fans.toLocaleString("en-GB")] as [string, string]] : []),
     ...(wins ? [["Games of the day or month", String(wins)] as [string, string]] : []),

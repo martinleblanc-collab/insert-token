@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { deleteComment, deleteReview } from "@/app/actions";
 import { resubmitGame } from "@/app/staff-actions";
 import { Award, Developer, Save, GameCard, Stats, Verdict } from "@/components/bits";
+import { PickGameForm } from "@/components/pick";
 import { LoveForm } from "@/components/love";
 import { CommentForm, CopyPrompt, ReplyForm, ReportForm } from "@/components/forms";
 import { DecideForm } from "@/components/decide";
@@ -22,9 +23,9 @@ import { Crumbs } from "@/components/crumbs";
 import { genreHref } from "@/content/genres";
 import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
-import { ChartBar, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
+import { ChartBar, Medal, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
-import { getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, loved, loves, percent, publicGames, score, type Comment } from "@/lib/games";
+import { getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, enoughRatings, loved, loves, percent, PLAYS_FROM, publicGames, score, type Comment } from "@/lib/games";
 import { emailOn } from "@/lib/email";
 import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
 import { requestOrigin } from "@/lib/oauth";
@@ -66,7 +67,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const ld = {
     "@context": "https://schema.org", "@type": "VideoGame", name: game.title, description: game.tagline, genre: game.genre,
     author: { "@type": "Person", name: game.makerName }, url: `${siteUrl()}/games/${slug}`, datePublished: new Date(game.created).toISOString(), dateModified: new Date(game.updated).toISOString(), isAccessibleForFree: true, image: game.shots?.length ? game.shots.map((s) => siteUrl() + mediaUrl("s", slug, s)) : `${siteUrl()}/games/${slug}/opengraph-image`, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any",
-    ...(game.ratingCount ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round(loved(game) * 100), bestRating: 100, worstRating: 0, ratingCount: game.ratingCount } } : {}),
+    ...(enoughRatings(game) ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round(loved(game) * 100), bestRating: 100, worstRating: 0, ratingCount: game.ratingCount } } : {}),
   };
   const note = (c: Comment) => c.gone ? <p className="muted">This comment was removed.</p> : (
     <div className={c.dev ? "by-dev" : undefined}>
@@ -103,6 +104,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             <h1>{game.title}</h1>
             <p className="lead">{game.tagline}</p>
             <Stats game={game} link />
+            {game.pick && <figure className="our-pick"><figcaption><Medal weight="fill" aria-hidden />Picked by Insert Token</figcaption><blockquote>{game.pick.note}</blockquote><p><Link href={`/u/${game.pick.by}`}>{game.pick.name}</Link>{game.pick.by === game.maker && ", who also made this game"}</p></figure>}
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>
             <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update or edit</Link>}{canSeeStats(game, user) && <Link className="btn btn-secondary" href={`/games/${slug}/stats`}><ChartBar weight="fill" aria-hidden />Stats</Link>}</div>
@@ -127,8 +129,9 @@ export default async function GamePage({ params, searchParams }: Props) {
             {(game.touch || !isUnclaimed(game.maker)) && <><dt>Phones</dt><dd>{game.touch ? "Works on phones" : "Best on a computer"}</dd></>}
             <dt>Last updated</dt><dd>{ago(game.updated).replace(/^./, (c) => c.toUpperCase())}</dd>
             <dt>Added</dt><dd>{when(game.created)}</dd>
-            {played > 0 && <><dt>Played</dt><dd>{played.toLocaleString("en-GB")} {played === 1 ? "time" : "times"}{people > 0 && people < played && ` by ${people.toLocaleString("en-GB")} ${people === 1 ? "person" : "people"}`}</dd></>}
+            {(played >= PLAYS_FROM || (played > 0 && canSeeStats(game, user))) && <><dt>Played</dt><dd>{played.toLocaleString("en-GB")} {played === 1 ? "time" : "times"}{people > 0 && people < played && ` by ${people.toLocaleString("en-GB")} ${people === 1 ? "person" : "people"}`}</dd></>}
           </dl>
+          {user?.admin && !game.hidden && <PickGameForm slug={slug} note={game.pick?.note} />}
           {!owner && <div className="small"><ReportForm slug={slug} /></div>}
         </aside>
         <div className="game-main">
@@ -145,7 +148,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {tree && <section><h2>Family tree</h2><Family tree={tree} here={slug} /></section>}
           <section id="reviews" >
             <h2>Reviews</h2>
-            {game.ratingCount > 0 && (
+            {enoughRatings(game) && (
               <div className="spread">
                 <p className="spread-big">{percent(loved(game))}<span>love it</span></p>
                 <ul>{([["Love it", game.loveCount ?? 0], ["Needs work", game.ratingCount - (game.loveCount ?? 0)]] as const).map(([name, c]) => <li key={name}><span>{name}</span><span className="bar"><span style={{ width: `${(c / game.ratingCount) * 100}%` }} /></span><span>{c}</span></li>)}</ul>
@@ -154,7 +157,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             {owner ? <p className="muted">You made this, so you can reply to reviews but not write one.</p>
               : tried || mine ? <>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} mails={emailOn()} /></>
               : <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>}
-            {!reviews.length && <p>No reviews yet. The first one means the most to a maker.</p>}
+            {!reviews.length && !owner && <p>Be the first to rate it. It takes one tap, and the first one means the most to a maker.</p>}
             <ul className="reviews">
               {reviews.slice(0, 200).map((r) => (
                 <li key={r.handle}>

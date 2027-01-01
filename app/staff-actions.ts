@@ -57,3 +57,10 @@ export const savePost: Action = async (_, form) => guard(async () => {
   refresh();
   redirect(`/${kind === "guide" ? "guides" : "blog"}/${slug}`);
 });
+/** An admin's own line about a game. */
+export const pickGame: Action = async (_, form) => guard(async () => {
+  const note = field(form, "note");
+  await staff.pickGame(await member(), field(form, "slug"), note);
+  refresh();
+  return { ok: note ? "Saved" : "The pick is removed." };
+});

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChatCircle, GameController, Heart, Medal, Shuffle, Wrench } from "@phosphor-icons/react/dist/ssr";
-import { getPlays, loved, loves, percent, wasUpdated, type Game } from "@/lib/games";
+import { ChatCircle, GameController, Heart, Medal, Shuffle, Sparkle, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { enoughRatings, getPlays, isNew, loved, loves, percent, PLAYS_FROM, wasUpdated, type Game } from "@/lib/games";
 import { ago, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
 import { CardClip } from "./gallery";
@@ -15,20 +15,22 @@ export const Verdict = ({ rating }: { rating: number }) => loves({ rating }) ? <
 /** How often a game was played. It counts once a day per person. Long numbers are shortened: 1.2K. */
 export async function Plays({ slug }: { slug: string }) {
   const n = (await getPlays())[slug] ?? 0;
+  if (n < PLAYS_FROM) return null;
   return <span title={n >= 1000 ? `${n.toLocaleString("en-GB")} plays` : undefined}><GameController weight="fill" aria-hidden />{n.toLocaleString("en", { notation: "compact", maximumFractionDigits: 1 })} {n === 1 ? "play" : "plays"}</span>;
 }
 
 /** Rating and comments, the same on every card and at the top of the game page. The game page also shows plays, which cards have a line higher. */
 export function Stats({ game, link }: { game: Game; link?: boolean }) {
   const n = game.commentCount ?? 0;
-  const rating = game.ratingCount
+  const rated = enoughRatings(game);
+  const rating = rated
     ? <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>
-    : <><Heart weight="fill" aria-hidden />Not rated</>;
+    : game.pick && !link ? <><Medal weight="fill" aria-hidden />Our pick</> : link ? <><Heart weight="fill" aria-hidden />{game.ratingCount ? "Be one of the first to rate it" : "Be the first to rate it"}</> : isNew(game) ? <><Sparkle weight="fill" aria-hidden />New</> : null;
   const comments = <><ChatCircle weight="fill" aria-hidden />{n}<span className={link ? undefined : "sr"}> {n === 1 ? "comment" : "comments"}</span></>;
   return (
     <p className="stats">
-      {link ? <a className={game.ratingCount ? "" : "off"} href="#reviews">{rating}</a> : <span className={game.ratingCount ? "" : "off"}>{rating}</span>}
-      {link ? <a className={n ? "" : "off"} href="#comments">{comments}</a> : <span className={n ? "" : "off"}>{comments}</span>}
+      {link ? <a className={rated ? "" : "off"} href="#reviews">{rating}</a> : rating && <span className={rated ? "" : "off"}>{rating}</span>}
+      {n > 0 && (link ? <a href="#comments">{comments}</a> : <span>{comments}</span>)}
       {link && <Plays slug={game.slug} />}
     </p>
   );

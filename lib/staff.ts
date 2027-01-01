@@ -59,6 +59,15 @@ export async function featureGame(user: User, slug: string, on: boolean) {
   if (on && !game.featured) await notify(game.maker, { kind: "featured", slug });
   await logDecision({ by: user.handle, slug, title: game.title, what: on ? "featured" : "stopped featuring" });
 }
+/** An admin's own words about a game they like. Picking it also features it. An empty note takes the pick away. */
+export async function pickGame(user: User, slug: string, text: string) {
+  needAdmin(user);
+  const note = text.replace(/\s+/g, " ").trim().slice(0, 160), game = await find(slug);
+  if (!note) return updateGame(slug, ({ pick: _, ...g }) => g);
+  if (game.hidden) throw new UserError("Only public games can be picked.");
+  await updateGame(slug, (g) => ({ ...g, pick: { note, by: user.handle, name: user.name, at: Date.now() } }));
+  if (!game.featured) await featureGame(user, slug, true);
+}
 /** For the game's own developer and for admins. Gone for good. */
 export async function removeGame(user: User, slug: string) {
   const game = await find(slug);
