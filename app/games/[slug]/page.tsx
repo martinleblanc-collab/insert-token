@@ -128,7 +128,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {!owner && <div className="small"><ReportForm slug={slug} /></div>}
         </aside>
         <div className="game-main">
-          {origin && !game.hidden && <AwardBanner origin={origin} code={game.kind === "link" ? "" : newTicket(user!, slug)} slug={slug} title={game.title} award={awards[0].label.replace(/^G/, "g")} image={`${origin}/badge/${slug}/${awards[0].key}`} hosted={game.kind !== "link"} />}
+          {origin && !game.hidden && <AwardBanner origin={origin} code={game.kind === "link" ? "" : newTicket(user!, slug)} slug={slug} title={game.title} award={awards[0].label.replace(/^G/, "g")} image={`${origin}/badge/${slug}/${awards[0].key}?flat`} hosted={game.kind !== "link"} />}
           {game.description && <section><h2>About this game</h2><p className="pre">{game.description}</p></section>}
           {story && <section><h2>How it was made</h2><p><Link href={`/guides/${story.slug}`}>{story.title}</Link>. {story.summary}</p></section>}
           {game.prompt && (

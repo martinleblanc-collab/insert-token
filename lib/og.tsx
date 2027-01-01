@@ -49,15 +49,19 @@ export const gameImage = async (game: { title: string; tagline: string; maker: s
     </div>
   </div>, await options());
 
-/** The banner a developer puts in a game that won. Shown at 280 x 72, drawn at twice that. */
-export const awardImage = async (kind: "day" | "month") => new ImageResponse(
-  <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", color: "#0e022c", fontFamily: "Chakra Petch" }}>
-    <svg width={560} height={144} viewBox="0 0 560 144" style={{ position: "absolute", left: 0, top: 0 }}>
-      <path fill="#f9e600" d="M0 0H532L560 28V144H28L0 116z" />
-      <path fill="#0e022c" d="M44 32h48v8h12v28H92v8h-8v8h-8v12h12v12H48V96h12V84h-8v-8h-8v-8H32V40h12zM40 48v12h4V48zM92 48v12h4V48z" />
-    </svg>
-    <div style={{ position: "absolute", left: 132, top: 0, height: 144, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
-      <div style={{ display: "flex", fontSize: 44, lineHeight: 1 }}>{`Game of the ${kind}`}</div>
-      <Word width={200} color="#0e022c" />
-    </div>
-  </div>, { ...(await options()), width: 560, height: 144 });
+/** The banner a developer puts in a game that won: one flat strip, shown at 360 x 48 and drawn at twice that.
+ *  `tall` is for games that added the first version, which was 280 x 72. They get the same strip without it being stretched. */
+export const awardImage = async (kind: "day" | "month", tall: boolean) => {
+  const w = tall ? 560 : 720, h = tall ? 75 : 96, s = w / 720;
+  return new ImageResponse(
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", color: "#0e022c", fontFamily: "Chakra Petch" }}>
+      <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", paddingLeft: 32 * s, paddingRight: 36 * s }}>
+        <svg width={w} height={h} viewBox="0 0 720 96" style={{ position: "absolute", left: 0, top: 0 }}><path fill="#f9e600" d="M0 0H696L720 24V96H24L0 72z" /></svg>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 * s }}>
+          <svg width={36 * s} height={38 * s} viewBox="32 32 72 76"><path fill="#0e022c" d="M44 32h48v8h12v28H92v8h-8v8h-8v12h12v12H48V96h12V84h-8v-8h-8v-8H32V40h12zM40 48v12h4V48zM92 48v12h4V48z" /></svg>
+          <div style={{ display: "flex", fontSize: 38 * s, lineHeight: 1 }}>{`Game of the ${kind}`}</div>
+        </div>
+        <Word width={196 * s} color="#0e022c" />
+      </div>
+    </div>, { ...(await options()), width: w, height: tall ? 144 : h });
+};
