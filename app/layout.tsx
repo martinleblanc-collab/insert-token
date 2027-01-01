@@ -10,6 +10,7 @@ import "./motion.css";
 import "./menus.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Pulse } from "@/components/pulse";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
 import { Bell, BookmarkSimple, BookOpen, ChartBar, Fire, Medal, Newspaper, PlugsConnected, Robot, Scroll, ShareNetwork, SquaresFour, Star, Toolbox, TrendUp, Trophy, UploadSimple, Users, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
@@ -112,6 +113,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </div>
         </footer>
         <Analytics />
+        <Pulse />
       </body>
     </html>
   );

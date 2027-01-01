@@ -8,14 +8,14 @@ import { getDoc, updateDoc } from "./store";
 
 /** v: visits to the game's page, p: plays, n: players who never played it before, f: where visits came from. */
 type Day = { v?: number; p?: number; n?: number; f?: Record<string, number> };
-type Doc = { days: Record<string, Day> };
+export type StatsDoc = { days: Record<string, Day> };
 export const statsKey = (slug: string) => `stats/${slug}`;
 /** Before this day only the totals were counted. */
 export const COUNTING_SINCE = "2027-01-01";
 export const RANGES = [7, 30, 90] as const;
 const KEEP = 400, SOURCES = 20;
 
-const add = (slug: string, fn: (d: Day) => Day) => updateDoc<Doc>(statsKey(slug), (cur) => {
+const add = (slug: string, fn: (d: Day) => Day) => updateDoc<StatsDoc>(statsKey(slug), (cur) => {
   const key = today(), days = { ...cur?.days, [key]: fn(cur?.days[key] ?? {}) };
   return { days: Object.fromEntries(Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).slice(-KEEP)) };
 });
@@ -25,13 +25,13 @@ export const countVisit = (slug: string, from: string) => add(slug, (d) => {
   return { ...d, v: (d.v ?? 0) + 1, f: { ...f, [name]: (f[name] ?? 0) + 1 } };
 });
 
-const dayOf = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+export const dayOf = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
 export const canSeeStats = (game: Game, user: User | null) => !!user && (game.maker === user.handle || !!user.admin);
 export const readRange = (v: unknown) => RANGES.find((r) => r === Number(v)) ?? 30;
 
 export type GameStats = Awaited<ReturnType<typeof gameStats>>;
 export async function gameStats(game: Game, range: number) {
-  const [doc, reviews, comments, plays, players] = await Promise.all([getDoc<Doc>(statsKey(game.slug)), getReviews(game.slug), getComments(game.slug), getPlays(), getPlayers()]);
+  const [doc, reviews, comments, plays, players] = await Promise.all([getDoc<StatsDoc>(statsKey(game.slug)), getReviews(game.slug), getComments(game.slug), getPlays(), getPlayers()]);
   const end = Date.parse(today());
   const days = Array.from({ length: range }, (_, i) => new Date(end - (range - 1 - i) * 864e5).toISOString().slice(0, 10))
     .map((day) => { const d = doc?.days[day]; return { day, visits: d?.v ?? 0, plays: d?.p ?? 0, fresh: d?.n ?? 0, from: d?.f ?? {} }; });
