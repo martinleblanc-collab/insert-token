@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowSquareOut, Play } from "@phosphor-icons/react/dist/ssr";
 import { getUser } from "@/lib/auth";
+import { emailOn } from "@/lib/email";
 import { getAllReviews, loves, publicGames, score, type Game } from "@/lib/games";
 import { isUnclaimed } from "@/lib/site";
 import { Save } from "./bits";
@@ -18,7 +19,7 @@ export async function GamePanel({ game }: { game: Game }) {
     .sort((a, b) => Number(b.genre === game.genre) - Number(a.genre === game.genre) || score(b) - score(a) || b.created - a.created).slice(0, 3);
   return (
     <>
-      {!owner && !game.hidden && <section><h3>What do you think?</h3><LoveForm slug={game.slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} /></section>}
+      {!owner && !game.hidden && <section><h3>What do you think?</h3><LoveForm slug={game.slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} mails={emailOn()} /></section>}
       <div className="row"><Save game={game} full /><ShareButton title={game.title} path={`/games/${game.slug}`} /></div>
       <section><h3>Made by</h3><div className="row panel-maker">{game.maker === "house" ? game.makerName : <Link href={`/u/${game.maker}`}>{game.makerName}</Link>}{!owner && game.maker !== "house" && !isUnclaimed(game.maker) && <FollowButton handle={game.maker} name={game.makerName} on={!!user?.following?.includes(game.maker)} member={!!user} small />}</div></section>
       {next.length > 0 && <section><h3>Play next</h3><ul className="panel-next">{next.map((g) => {

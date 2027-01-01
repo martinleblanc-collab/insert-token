@@ -27,11 +27,11 @@ export const isMailKind = (k: unknown): k is MailKind => typeof k === "string" &
 /** There used to be one choice, "games", for everything about someone's games. Turning that off still counts. */
 const OLD: MailKind[] = ["replies", "reviews", "remixes", "milestones", "status", "followers"];
 export const wantsMail = (user: User, kind: MailKind) => !user.mailOff?.includes(kind) && !(OLD.includes(kind) && user.mailOff?.includes("games"));
-/** The free plan sends 100 emails a day. Alerts stop before that, so password resets always get through. The alert is on the site either way. */
-const ALERTS_A_DAY = Number(process.env.EMAIL_ALERTS_A_DAY) || 80;
+/** The free plan sends 100 emails a day. Alerts stop before that, so codes and password resets get through. The alert is on the site either way. */
+const ALERTS_A_DAY = Number(process.env.EMAIL_ALERTS_A_DAY) || 50;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-export type Mail = { to: string; subject: string; lines: string[]; button: [string, string]; /** Alerts can be turned off. Emails that someone asked for can't. */ off?: { handle: string; kind: MailKind }; /** For emails to people without an account: how to stop them, and why they come. */ stop?: { token: string; why: string }; /** Between the text and the button. The HTML must already be safe. */ extra?: { html: string; text: string } };
+export type Mail = { to: string; subject: string; lines: string[]; button?: [string, string]; /** Alerts can be turned off. Emails that someone asked for can't. */ off?: { handle: string; kind: MailKind }; /** For emails to people without an account: how to stop them, and why they come. */ stop?: { token: string; why: string }; /** Between the text and the button. The HTML must already be safe. */ extra?: { html: string; text: string } };
 
 /** Counts one of today's emails. False, and nothing counted, when `max` are already sent. */
 async function spend(max: number) {
@@ -40,16 +40,16 @@ async function spend(max: number) {
   if (!free) console.warn(`email: ${max} sent today, so the rest waits`);
   return free;
 }
-async function send({ to, subject, lines, button: [label, path], off, stop: list, extra }: Mail): Promise<boolean> {
-  const url = path.startsWith("http") ? path : siteUrl() + path;
+async function send({ to, subject, lines, button, off, stop: list, extra }: Mail): Promise<boolean> {
+  const [label, path] = button ?? ["", ""], url = path.startsWith("http") ? path : siteUrl() + path;
   const token = list ? list.token : off && seal("mail-off", { h: off.handle, k: off.kind }, 60 * 24 * 365);
   const stop = token && `${siteUrl()}/email/unsubscribe?t=${token}`;
   const foot = list ? `You get this because ${list.why}.` : off ? `You get this because ${MAIL_KINDS[off.kind].why}.` : `If you didn't ask for this, you can ignore it.`;
-  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fcfaff;color:#0e022c;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:480px;margin:0 auto"><p style="font-weight:700;font-size:18px;margin:0 0 24px">${SITE.name}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join("")}${extra?.html ?? ""}<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#6d40f6;color:#fcfaff;text-decoration:none;font-weight:600">${esc(label)}</a></p><p style="margin:32px 0 0;color:#5d5478;font-size:13px">${esc(foot)}${stop ? ` <a href="${esc(stop)}" style="color:#5d5478">${list ? "Stop this email" : "Turn off emails like this"}</a>${list ? "" : ` or <a href="${siteUrl()}/settings#email" style="color:#5d5478">choose your emails</a>`}.` : ""}</p></div></body></html>`;
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fcfaff;color:#0e022c;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:480px;margin:0 auto"><p style="font-weight:700;font-size:18px;margin:0 0 24px">${SITE.name}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join("")}${extra?.html ?? ""}${button ? `<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#6d40f6;color:#fcfaff;text-decoration:none;font-weight:600">${esc(label)}</a></p>` : ""}<p style="margin:32px 0 0;color:#5d5478;font-size:13px">${esc(foot)}${stop ? ` <a href="${esc(stop)}" style="color:#5d5478">${list ? "Stop this email" : "Turn off emails like this"}</a>${list ? "" : ` or <a href="${siteUrl()}/settings#email" style="color:#5d5478">choose your emails</a>`}.` : ""}</p></div></body></html>`;
   if (off && !(await spend(ALERTS_A_DAY))) return false;
   const post = () => fetch(API, {
     method: "POST", signal: AbortSignal.timeout(15_000), headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, text: `${lines.join("\n\n")}\n\n${extra ? `${extra.text}\n\n` : ""}${label}: ${url}\n\n${foot}${stop ? `\n${list ? "Stop this email" : "Turn off emails like this"}: ${stop}${list ? "" : `\nChoose your emails: ${siteUrl()}/settings#email`}` : ""}`, ...(stop ? { headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, text: `${lines.join("\n\n")}\n\n${extra ? `${extra.text}\n\n` : ""}${button ? `${label}: ${url}\n\n` : ""}${foot}${stop ? `\n${list ? "Stop this email" : "Turn off emails like this"}: ${stop}${list ? "" : `\nChoose your emails: ${siteUrl()}/settings#email`}` : ""}`, ...(stop ? { headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}) }),
   });
   let res = await post();
   // Resend takes a few emails a second.
@@ -69,6 +69,8 @@ export function mail(m: Mail) {
   const job = () => (line = line.then(() => send(m)).catch((e) => console.error("email", e)));
   try { after(job); } catch { void job(); }
 }
+/** Sends now, and says whether it worked. For what someone is waiting for on the page. */
+export const deliver = (m: Mail) => emailOn() ? send(m).catch((e) => { console.error("email", e); return false; }) : Promise.resolve(false);
 /** An alert, if this member has a confirmed address and wants this kind. */
 export async function alert(handle: string, kind: MailKind, m: Pick<Mail, "subject" | "lines" | "button">) {
   if (!emailOn()) return;
