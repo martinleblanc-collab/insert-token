@@ -3,13 +3,13 @@
    Anything with an outline is drawn in two layers, because a border can't follow a cut corner. */
 :root { --round: .125rem; --round-sm: .125rem; --round-image: 0; --pill: .125rem; --dot: .125rem; }
 .btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
-.agent, .agent .chat p, .snippet, .choices li, .mega-tip, .todo, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .tags > *, .award-tag, .articles li, .picks-list li, .makers li, .threads li, .shots img, .foot, input[type=file]::file-selector-button {
+.agent, .agent .chat p, .snippet, .choices li, .mega-tip, .todo, .plan-form, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .tags > *, .award-tag, .articles li, .picks-list li, .makers li, .threads li, .shots img, .foot, input[type=file]::file-selector-button {
   --cut: .5rem; --cut-b: var(--cut);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut-b) 100%, 0 calc(100% - var(--cut-b)));
 }
 @supports (clip-path: shape(from 0 0, line to 1px 1px)) {
   .btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
-  .agent, .agent .chat p, .snippet, .choices li, .mega-tip, .todo, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .articles li, .picks-list li, .makers li, .threads li, .shots img, input[type=file]::file-selector-button {
+  .agent, .agent .chat p, .snippet, .choices li, .mega-tip, .todo, .plan-form, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .articles li, .picks-list li, .makers li, .threads li, .shots img, input[type=file]::file-selector-button {
     clip-path: shape(from 0 var(--dot-a, var(--dot)), curve to var(--dot-a, var(--dot)) 0 with 0 0,
       line to calc(100% - var(--cut) - var(--dot)) 0, curve to calc(100% - var(--cut) + var(--dot) * .7) calc(var(--dot) * .7) with calc(100% - var(--cut)) 0,
       line to calc(100% - var(--dot) * .7) calc(var(--cut) - var(--dot) * .7), curve to 100% calc(var(--cut) + var(--dot)) with 100% var(--cut),
@@ -154,3 +154,14 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .todo ol { display: grid; gap: .875rem; margin: 0; padding: 0; list-style: none; } .todo li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .625rem; } .todo li > svg { width: 1.25rem; height: 1.25rem; margin-top: .0625rem; fill: var(--field); } .todo li.is-done > svg { padding: .25rem; border-radius: 50%; background: var(--cyan); fill: var(--on-color); }
 .todo li strong { font-size: .9375rem; font-weight: var(--strong); } .todo li.is-done strong { color: var(--soft); font-weight: 400; } .todo li p { margin-top: .125rem; color: var(--soft); font-size: var(--t-small); } .todo li .btn { margin-top: .5rem; }
 .todo.is-wide ol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem var(--s5); }
+
+/* Admin: the calendar of picks. Lemon marks the game of the day, magenta the game of the month. */
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--s5) var(--s6); align-items: start; } .plan-month, .plan-form { display: grid; gap: var(--s3); } .plan-form { --cut: 1.25rem; position: sticky; top: 5rem; padding: var(--s4); background: var(--surface); }
+.plan-top { display: flex; align-items: center; gap: .5rem; } .plan-top > span { margin-right: auto; margin-left: .25rem; font: .75rem var(--mono); }
+.plan-big { display: flex; flex-wrap: wrap; gap: .25rem .75rem; padding: .625rem .75rem; border: 1px dashed var(--field); background: none; color: var(--soft); text-align: left; cursor: pointer; } .plan-big b { font-weight: 600; } .plan-big.is-set { border: 1px solid transparent; background: var(--magenta); color: var(--on-color); }
+.plan-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; } .plan-week { color: var(--soft); font: .75rem var(--mono); }
+.plan-day { display: grid; gap: .25rem; align-content: start; min-height: 5rem; padding: .375rem .5rem; border: 1px dashed var(--edge); background: none; color: var(--soft); text-align: left; cursor: pointer; } .plan-day i { font: .75rem var(--mono); } .plan-day span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: .75rem; line-height: 1rem; overflow-wrap: anywhere; }
+.plan-day.is-set { border: 1px solid transparent; background: var(--lemon); color: var(--on-color); font-weight: 600; } .plan-day.is-today i { width: fit-content; padding: 0 .3125rem; background: var(--ink); color: var(--bg); } .plan-day:disabled, .plan-big:disabled { cursor: default; opacity: .55; }
+.plan-day:not(:disabled):hover, .plan-big:not(:disabled):hover { border-color: var(--ink); } .plan-day[aria-pressed=true], .plan-big[aria-pressed=true] { border: 1px solid var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.plan-key { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--soft); font-size: var(--t-small); } .plan-key span { display: inline-flex; align-items: center; gap: .375rem; } .plan-key i { width: .875rem; height: .875rem; border: 1px dashed var(--field); } .plan-key i.is-set { border: 0; background: var(--lemon); }
+@media (max-width: 56rem) { .plan { grid-template-columns: minmax(0, 1fr); } .plan-form { position: static; } } @media (max-width: 40rem) { .plan-day { min-height: 2.75rem; padding: .375rem; } .plan-day span { display: none; } }

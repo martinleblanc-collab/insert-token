@@ -3,16 +3,17 @@ import { teamSaw } from "@/lib/team";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteComment, deleteReview } from "@/app/actions";
-import { approveReview, closeReport, decideSkill, deletePost, removeModerator, removePick, setFeatured, setHidden } from "@/app/staff-actions";
+import { approveReview, closeReport, decideSkill, deletePost, removeModerator, setFeatured, setHidden } from "@/app/staff-actions";
 import { Cover } from "@/components/cover";
+import { Planner } from "@/components/planner";
 import { Pages } from "@/components/pages";
 import { PlayButton } from "@/components/play";
 import { DecideForm } from "@/components/decide";
-import { ClaimForm, CloseAccountForm, ModeratorForm, PickForm, PostForm } from "@/components/forms";
+import { ClaimForm, CloseAccountForm, ModeratorForm, PostForm } from "@/components/forms";
 import { isStaff, requireUser } from "@/lib/auth";
 import { allGames, getAllReviews, getComments, getPlayers, getPlays, getReviews, loved, loves, percent, type Report } from "@/lib/games";
 import { getHeld, WHY } from "@/lib/fair";
-import { getPicks, pickLabel, today } from "@/lib/picks";
+import { getPicks, today, turns } from "@/lib/picks";
 import type { Post } from "@/lib/posts";
 import { gamesToReview, getDecisions } from "@/lib/queue";
 import { ago, hostOf, when } from "@/lib/site";
@@ -39,8 +40,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const sent = games.filter((g) => g.review && g.review.state !== "waiting");
   const todo = fresh.length + held.length + open.length + waiting.length;
   const day = today();
-  const upcoming = (["month", "day"] as const).flatMap((kind) => Object.entries(picks[kind])
-    .filter(([k]) => k >= day.slice(0, k.length)).sort(([a], [b]) => a.localeCompare(b)).map(([when, p]) => ({ kind, when, ...p })));
   return (
     <div className="wrap page">
       <h1>{user.admin ? "Admin" : "Moderation"}</h1>
@@ -119,14 +118,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           ))}</tbody>
         </table></div>
       </section> },
-        ...(user.admin ? [{ id: "picks", name: "Picks", body: <section className="narrow">
+        ...(user.admin ? [{ id: "picks", name: "Picks", body: <section>
         <h2>Game of the day and month</h2>
-        <p>Without a pick for today, the featured games take turns as game of the day. A new day starts at midnight in Copenhagen.</p>
-        <PickForm day={day} games={games.filter((g) => !g.hidden).sort((a, b) => a.title.localeCompare(b.title)).map(({ slug, title, maker }) => ({ slug, title, maker }))} />
-        {upcoming.length > 0 && <ul className="reviews">{upcoming.map((p) => (
-          <li key={p.kind + p.when}><p className="review-by"><strong>{games.find((g) => g.slug === p.slug)?.title ?? "Deleted game"}</strong> <span className="muted">game of the {p.kind}, {pickLabel(p.when)}</span></p>{p.note && <p>{p.note}</p>}
-            <form action={removePick} className="small"><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="when" value={p.when} /><button className="link">Remove</button></form></li>
-        ))}</ul>}
+        <p>Choose a day to pick its game. Developers hear about it on the day. A new day starts at midnight in Copenhagen.</p>
+        <Planner today={day} days={picks.day} months={picks.month} games={games.filter((g) => !g.hidden).sort((a, b) => a.title.localeCompare(b.title)).map(({ slug, title, maker }) => ({ slug, title, maker }))} titles={Object.fromEntries(games.map((g) => [g.slug, g.title]))} turns={turns(games.filter((g) => !g.hidden)).map((g) => g.slug)} />
       </section> },
         { id: "write", name: "Posts", body: <section className="narrow">
         <h2>{editing ? `Edit ${editing.title}` : "Write a post or guide"}</h2>
