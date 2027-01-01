@@ -141,7 +141,6 @@ export const loved = (g: Game) => (g.ratingCount ? (g.loveCount ?? 0) / g.rating
 /** Small numbers say little and make a good game look ignored, so visitors see them from here on. Developers and the API always get the real ones. */
 export const PLAYS_FROM = 25, RATINGS_FROM = 3;
 export const enoughRatings = (g: { ratingCount: number }) => g.ratingCount >= RATINGS_FROM;
-export const isNew = (g: Game) => Date.now() - g.created < 14 * 864e5;
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export function makerStats(games: Game[], plays: Record<string, number> = {}) {
