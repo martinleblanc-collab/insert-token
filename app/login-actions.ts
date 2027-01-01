@@ -8,6 +8,7 @@ import { addLogin, byEmail, byLogin, cleanEmail, createMember, dropEmail, dropLo
 import { unseal } from "@/lib/sealed";
 import type { Identity } from "@/lib/social";
 import { getDoc, UserError } from "@/lib/store";
+import { getsWeekly, joinWeekly, leaveById, leaveWeekly } from "@/lib/weekly";
 import { claimByLogin } from "@/lib/unclaimed";
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -60,18 +61,22 @@ export const saveEmail: Action = async (_, form) => guard(async () => {
 export const saveMailKinds: Action = async (_, form) => guard(async () => {
   const user = await member();
   await editUser(user.handle, (u) => ({ ...u, mailOff: (Object.keys(MAIL_KINDS) as MailKind[]).filter((k) => form.get(k) !== "on") }));
+  if (user.email) await (form.get("weekly") === "on" ? joinWeekly : leaveWeekly)(user.email);
   refresh();
   return { ok: "Saved" };
 });
 export const confirmEmail: Action = async (_, form) => guard(async () => {
   const t = unseal<{ h: string; e: string }>("mail-confirm", form.get("t")), user = t && (await getDoc<User>(`users/${t.h}`));
   if (!t || !user || user.banned || user.newEmail !== t.e) throw new UserError(user && user.email === t?.e ? "This address is already confirmed." : OLD);
-  const before = user.email;
+  const before = user.email, weekly = !!before && (await getsWeekly(before));
   await setEmail(user.handle, t.e);
+  if (weekly) { await leaveWeekly(before); await joinWeekly(t.e); }
   if (before) mail({ to: before, subject: "Your email address was changed", lines: [`Your account, ${user.handle}, now uses another email address. If that wasn't you, sign in and change your password.`], button: ["Open settings", "/settings"] });
   return { ok: "Your email address is confirmed." };
 });
 export const stopMail: Action = async (_, form) => guard(async () => {
+  const list = unseal<{ i: string }>("weekly-off", form.get("t"));
+  if (list) { await leaveById(list.i); return { ok: "Done. You won't get the weekly email any more." }; }
   const t = unseal<{ h: string; k: MailKind }>("mail-off", form.get("t"));
   if (!t) throw new UserError("This link is too old. Sign in and change it under Settings.");
   if (await getDoc(`users/${t.h}`)) await editUser(t.h, (u) => ({ ...u, mailOff: [...new Set([...(u.mailOff ?? []), t.k])] }));

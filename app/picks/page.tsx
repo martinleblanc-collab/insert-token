@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { GameCard } from "@/components/bits";
 import { publicGames } from "@/lib/games";
@@ -14,7 +15,7 @@ export default async function Page() {
   return (
     <div className="wrap page">
       <h1>Game of the day</h1>
-      <p className="lead">A new game every day, and one for each month.</p>
+      <p className="lead">A new game every day, and one for each month. <Link href="/weekly">Get the week&apos;s best by email</Link>.</p>
       {now && <div className="grid"><GameCard game={now} label="Today" /></div>}
       {lists.filter((l) => l.items.length).map(({ kind, items }) => (
         <section key={kind}>
