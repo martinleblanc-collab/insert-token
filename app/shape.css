@@ -10,7 +10,7 @@
 @supports (clip-path: shape(from 0 0, line to 1px 1px)) {
   .btn::before, .btn::after, .chips a::before, .chips a::after, .cover, .card-clip, .gallery-main, .gallery-row button, .gallery-go, .search-box button, .skill-art, .card, .skill-grid li, .tabs, .tabs button, .mega-top, .top .account,
   .agent, .agent .chat p, .snippet, .choices li, .mega-tip, .panel, .skill-why > div, .note, .empty, .by-dev, .code, .code-box, .prose pre, .articles li, .picks-list li, .makers li, .threads li, .shots img, input[type=file]::file-selector-button {
-    clip-path: shape(from 0 var(--dot), curve to var(--dot) 0 with 0 0,
+    clip-path: shape(from 0 var(--dot-a, var(--dot)), curve to var(--dot-a, var(--dot)) 0 with 0 0,
       line to calc(100% - var(--cut) - var(--dot)) 0, curve to calc(100% - var(--cut) + var(--dot) * .7) calc(var(--dot) * .7) with calc(100% - var(--cut)) 0,
       line to calc(100% - var(--dot) * .7) calc(var(--cut) - var(--dot) * .7), curve to 100% calc(var(--cut) + var(--dot)) with 100% var(--cut),
       line to 100% calc(100% - var(--dot)), curve to calc(100% - var(--dot)) 100% with 100% 100%,
@@ -55,8 +55,8 @@
 /* ---------- Exceptions ---------- */
 input[type=file]::file-selector-button { border: 0; background: var(--surface-2); } input[type=file]::file-selector-button:hover { background: var(--edge); }
 :is(.page, .game-main) > section.snippet:not(.panel):has(> h2:first-child) { border-top: 0; }
-/* A label overlaps what it sits on or hangs from, so no hairline shows between them on any screen. */
-.tags { position: relative; z-index: 1; margin-bottom: -2px; } .head h2, :is(.page, .game-main) > section:not(.panel):not(.snippet) > h2:first-child, .shelf-tabs { margin-top: -1px; } .shelf-tabs button:not([aria-selected=true]) { margin-top: 1px; }
+/* A label stands right on its picture, which covers the label's last pixel, so no hairline shows. The corner there is square. A label under a line overlaps the line. */
+.tags { margin-bottom: -1px; } .head h2, :is(.page, .game-main) > section:not(.panel):not(.snippet) > h2:first-child, .shelf-tabs { margin-top: -1px; } .shelf-tabs button:not([aria-selected=true]) { margin-top: 1px; }
 /* The footer stays at the bottom when a page is short. */
 body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex: 1 0 auto; width: 100%; } .foot { width: 100%; }
 /* Inside a panel a heading is plain text. A black tab next to a black button reads as a second button. */
@@ -133,3 +133,5 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .play-panel-top { position: sticky; top: calc(var(--s3) * -1); z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-inline: calc(var(--s4) * -1); padding: var(--s2) var(--s4); background: var(--bg); } .play-panel-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .play-panel section { display: grid; gap: .75rem; } .play-panel h3 { font-size: .875rem; } .panel-maker { align-items: center; justify-content: space-between; } .panel-next { display: grid; gap: .5rem; } .panel-next .recent-game { max-width: none; } .panel-next strong { flex: 1; }
 @media (max-width: 40rem) { .play-panel { inset: auto 0 0; width: 100%; max-height: 80%; border: 0; border-top: 1px solid var(--line); } }
 .with-password h1 { display: none; } .code-input.code-input { max-width: 12rem; font: 600 1.5rem/1.4 var(--mono); letter-spacing: .2em; } .love-login { display: grid; gap: var(--s3); }
+.gallery-go.is-pause { top: auto; bottom: .75rem; left: auto; right: .75rem; translate: none; } .gallery-main video { cursor: pointer; }
+.tags + .gallery .gallery-main, .tags + .card-top :is(.cover, .card-clip) { --dot-a: 0px; }
