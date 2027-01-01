@@ -4,13 +4,14 @@ import { useState } from "react";
 import * as act from "@/app/account-actions";
 import { Field, Message, useForm } from "./form-kit";
 
-function RecoveryCode({ code, next, lead }: { code: string; next: string; lead: string }) {
+function RecoveryCode({ code, next, lead, also }: { code: string; next: string; lead: string; also?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="stack">
       <h1>{lead}</h1>
       <p>Save this recovery code. It&apos;s the only way back in if you forget your password, and we can&apos;t show it again.</p>
       <p className="code-box">{code}</p>
+      {also && <p>{also}</p>}
       <div className="row">
         <button className="btn btn-secondary" onClick={() => navigator.clipboard.writeText(code).then(() => setCopied(true))}>{copied ? "Copied" : "Copy code"}</button>
         <Link className="btn" href={next}>I&apos;ve saved it</Link>
@@ -20,14 +21,15 @@ function RecoveryCode({ code, next, lead }: { code: string; next: string; lead: 
 }
 const Username = () => <input name="handle" required minLength={3} maxLength={20} autoComplete="username" autoCapitalize="none" spellCheck={false} />;
 
-export function SignUpForm({ next }: { next: string }) {
+export function SignUpForm({ next, mails }: { next: string; mails?: boolean }) {
   const { state, pending, onSubmit, error } = useForm(act.signUp);
-  if (state.code) return <RecoveryCode code={state.code} next={next} lead="You're in" />;
+  if (state.code) return <RecoveryCode code={state.code} next={next} lead="You're in" also={state.ok} />;
   return (
     <form className="stack" onSubmit={onSubmit}>
       <h1>Create an account</h1>
       <Field label="Username" hint="3 to 20 letters, numbers or underscores. Everyone can see it."><Username /></Field>
       <Field label="Password" hint="At least 8 characters."><input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
+      {mails && <Field label="Email (optional)" hint="Resets your password, and tells you about replies, new versions and news about your games. Turn any of it off in Settings."><input name="email" type="email" maxLength={200} autoComplete="email" /></Field>}
       <label className="check"><input type="checkbox" name="agree" required /> <span>I accept the <Link href="/rules" target="_blank">rules and privacy notes</Link>.</span></label>
       <Message error={error} />
       <button className="btn" disabled={pending}>{pending ? "Creating account" : "Create account"}</button>
