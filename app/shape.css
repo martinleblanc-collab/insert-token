@@ -135,3 +135,4 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .with-password h1 { display: none; } .code-input.code-input { max-width: 12rem; font: 600 1.5rem/1.4 var(--mono); letter-spacing: .2em; } .love-login { display: grid; gap: var(--s3); }
 .gallery-go.is-pause { top: auto; bottom: .75rem; left: auto; right: .75rem; translate: none; } .gallery-main video { cursor: pointer; }
 .tags + .gallery .gallery-main, .tags + .card-top :is(.cover, .card-clip) { --dot-a: 0px; }
+.our-pick { display: grid; gap: .375rem; margin: 0; padding: .75rem .875rem; background: var(--surface); border-left: 3px solid var(--lemon); } .our-pick figcaption { display: flex; align-items: center; gap: .375rem; font: 600 .75rem/1.4 var(--mono); } .our-pick svg { width: .875rem; height: .875rem; } .our-pick blockquote { font-size: .9375rem; } .our-pick p { color: var(--soft); font-size: var(--t-small); } .our-pick a { color: inherit; }
