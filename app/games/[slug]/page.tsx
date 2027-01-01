@@ -13,12 +13,14 @@ import { GenreIcon } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
 import { WhenBack } from "@/components/refresher";
 import { CopyText } from "@/components/from-post";
+import { Visit } from "@/components/stats";
+import { canSeeStats } from "@/lib/stats";
 import { claimMessage } from "@/lib/unclaimed";
 import { Crumbs } from "@/components/crumbs";
 import { genreHref } from "@/content/genres";
 import { pageMeta } from "@/lib/seo";
 import { PlayButton } from "@/components/play";
-import { PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
+import { ChartBar, PencilSimple, Shuffle } from "@phosphor-icons/react/dist/ssr";
 import { getUser, isStaff } from "@/lib/auth";
 import { average, getAllReviews, getComments, getGame, getPlayers, getPlays, getReviews, isDeveloper, publicGames, score, type Comment } from "@/lib/games";
 import { getHeld, hasPlayed, isWaiting } from "@/lib/fair";
@@ -78,6 +80,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const threads = comments.filter((c) => !c.parent).reverse().slice(0, 200);
   return (
     <div className="game">
+      {!game.hidden && !owner && <Visit slug={slug} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <Crumbs quiet items={[["Games", "/games"], [game.genre, genreHref(game.genre)]]} here={game.title} />
       <div className="hero">
@@ -99,7 +102,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             <Stats game={game} link />
             <PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} full className="btn btn-play" />
             <p className="hero-note">{game.kind === "link" ? `Opens ${hostOf(game.url)}, the developer's own site` : "Free, opens in a new tab"}</p>
-            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update or edit</Link>}</div>
+            <div className="row"><Save game={game} full />{canRemix(game) && <Link className="btn btn-secondary" href={`/games/${slug}/remix`}><Shuffle weight="bold" aria-hidden />Remix</Link>}{(owner || user?.admin) && <Link className="btn btn-secondary" href={`/games/${slug}/edit`}><PencilSimple weight="fill" aria-hidden />Update or edit</Link>}{canSeeStats(game, user) && <Link className="btn btn-secondary" href={`/games/${slug}/stats`}><ChartBar weight="fill" aria-hidden />Stats</Link>}</div>
           </div>
         </div>
       </div>

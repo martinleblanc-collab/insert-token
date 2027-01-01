@@ -1,0 +1,49 @@
+// Day by day numbers for a game's developer. Only counts: nothing here says who visited or played.
+import "server-only";
+import type { User } from "./auth";
+import { getComments, getPlayers, getPlays, getReviews, type Game } from "./games";
+import { today } from "./picks";
+import { TIME_ZONE } from "./site";
+import { getDoc, updateDoc } from "./store";
+
+/** v: visits to the game's page, p: plays, n: players who never played it before, f: where visits came from. */
+type Day = { v?: number; p?: number; n?: number; f?: Record<string, number> };
+type Doc = { days: Record<string, Day> };
+export const statsKey = (slug: string) => `stats/${slug}`;
+/** Before this day only the totals were counted. */
+export const COUNTING_SINCE = "2026-12-31";
+export const RANGES = [7, 30, 90] as const;
+const KEEP = 400, SOURCES = 20;
+
+const add = (slug: string, fn: (d: Day) => Day) => updateDoc<Doc>(statsKey(slug), (cur) => {
+  const key = today(), days = { ...cur?.days, [key]: fn(cur?.days[key] ?? {}) };
+  return { days: Object.fromEntries(Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).slice(-KEEP)) };
+});
+export const countPlayDay = (slug: string, first: boolean) => add(slug, (d) => ({ ...d, p: (d.p ?? 0) + 1, ...(first ? { n: (d.n ?? 0) + 1 } : {}) }));
+export const countVisit = (slug: string, from: string) => add(slug, (d) => {
+  const f = d.f ?? {}, name = f[from] || Object.keys(f).length < SOURCES ? from : "Other sites";
+  return { ...d, v: (d.v ?? 0) + 1, f: { ...f, [name]: (f[name] ?? 0) + 1 } };
+});
+
+const dayOf = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+export const canSeeStats = (game: Game, user: User | null) => !!user && (game.maker === user.handle || !!user.admin);
+export const readRange = (v: unknown) => RANGES.find((r) => r === Number(v)) ?? 30;
+
+export type GameStats = Awaited<ReturnType<typeof gameStats>>;
+export async function gameStats(game: Game, range: number) {
+  const [doc, reviews, comments, plays, players] = await Promise.all([getDoc<Doc>(statsKey(game.slug)), getReviews(game.slug), getComments(game.slug), getPlays(), getPlayers()]);
+  const end = Date.parse(today());
+  const days = Array.from({ length: range }, (_, i) => new Date(end - (range - 1 - i) * 864e5).toISOString().slice(0, 10))
+    .map((day) => { const d = doc?.days[day]; return { day, visits: d?.v ?? 0, plays: d?.p ?? 0, fresh: d?.n ?? 0, from: d?.f ?? {} }; });
+  const within = (t: number) => dayOf(t) >= days[0].day;
+  const sum = (k: "visits" | "plays" | "fresh") => days.reduce((n, d) => n + d[k], 0);
+  const from: Record<string, number> = {};
+  for (const d of days) for (const [k, n] of Object.entries(d.from)) from[k] = (from[k] ?? 0) + n;
+  return {
+    days, from: Object.entries(from).sort((a, b) => b[1] - a[1]),
+    visits: sum("visits"), plays: sum("plays"), fresh: sum("fresh"),
+    ratings: reviews.filter((r) => within(r.at)).length,
+    comments: comments.filter((c) => !c.gone && !c.dev && within(c.at)).length,
+    all: { plays: plays[game.slug] ?? 0, players: players[game.slug] ?? 0 },
+  };
+}

@@ -6,6 +6,7 @@ import { OPEN, originOf, userFromToken } from "@/lib/oauth";
 import { canRemix, readCode } from "@/lib/remix";
 import { mediaHelp, ownGame, patchGame, publishGame, REVIEW_NOTE, statusOf } from "@/lib/publish";
 import { GENRES, SITE, TOOLS } from "@/lib/site";
+import { COUNTING_SINCE, gameStats } from "@/lib/stats";
 import { UserError } from "@/lib/store";
 import { addStaffTools, staffNote } from "./staff";
 import { newTicket } from "@/lib/ticket";
@@ -93,6 +94,15 @@ function build(user: User, isStaff: boolean, origin: string) {
     () => reply(async () => {
       const plays = await getPlays();
       return (await allGames()).filter((g) => g.maker === user.handle).map((g) => ({ ...show(g), ...statusOf(g), plays: plays[g.slug] ?? 0 }));
+    }));
+  server.registerTool("game_stats", { title: "See a game's stats", description: "Page visits, plays, new players, ratings and comments of one of the user's games, day by day, and which sites visitors came from.", inputSchema: z.object({ slug: z.string().max(60), days: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("30 if left out") }), annotations: readOnly },
+    ({ slug, days }) => reply(async () => {
+      const g = await getGame(slug);
+      if (!g || (g.maker !== user.handle && !(isStaff && user.admin))) throw new UserError("You can only see the stats of your own games.");
+      const s = await gameStats(g, days ?? 30);
+      return { title: g.title, last_days: days ?? 30, visits: s.visits, plays: s.plays, new_players: s.fresh, ratings: s.ratings, comments: s.comments, all_time: { ...s.all, average_rating: g.ratingCount ? Number(average(g).toFixed(1)) : null },
+        visitors_came_from: Object.fromEntries(s.from), per_day: s.days.filter((d) => d.visits || d.plays).map(({ day, visits, plays, fresh }) => ({ day, visits, plays, new_players: fresh })),
+        note: `Counting per day started on ${COUNTING_SINCE}. A person counts once a day. Plays can come from cards too, so there can be more plays than visits.`, page: `${origin}/games/${slug}/stats` };
     }));
   server.registerTool("game_reviews", { title: "Read reviews and comments", description: "Reads the newest reviews and comments of a game. Useful for deciding what to improve.", inputSchema: z.object({ slug: z.string().max(60) }), annotations: readOnly },
     ({ slug }) => reply(async () => {
