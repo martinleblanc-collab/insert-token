@@ -7,6 +7,7 @@ import { cache } from "react";
 import { getUser, sign, type User } from "./auth";
 import type { Game, Review } from "./games";
 import { getDoc, updateDoc } from "./store";
+import { tellTeam } from "./team";
 
 const COOKIE = "played";
 const KEEP = 24;
@@ -102,6 +103,7 @@ export async function screen(game: Game, reviews: Review[]) {
   const why: Held["why"] | null = near[game.maker] ? "maker" : others.some((r) => near[r.handle]) ? "twin" : !(await hasPlayed(game.slug)) ? "unplayed"
     : others.filter((r) => r.at > Date.now() - 3_600_000).length >= 10 ? "burst" : null;
   const same = (h: Held) => h.slug === game.slug && h.handle === user.handle;
+  if (why) tellTeam(`A rating of ${game.title} is held back and needs a look.`, user.handle);
   if (why || (await getHeld()).some((h) => same(h) && !h.ok))
     await updateDoc<Held[]>("held", (all) => {
       const list = all ?? [];

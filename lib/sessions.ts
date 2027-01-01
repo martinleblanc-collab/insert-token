@@ -12,7 +12,7 @@ export type Play = { s?: number; t?: number; b?: number[]; l?: number[]; x?: num
 /** The newest problems in a game. */
 export type Problem = { n: number; at: number; v: number };
 export const LENGTHS = ["Under 1 minute", "1 to 5 minutes", "5 to 15 minutes", "Over 15 minutes"] as const;
-const STEPS = 40, PROBLEMS = 30, LONGEST = 6 * 3600;
+const WARN_AT = 3, STEPS = 40, PROBLEMS = 30, LONGEST = 6 * 3600;
 
 const group = (t: number) => (t < 60 ? 0 : t < 300 ? 1 : t < 900 ? 2 : 3);
 const num = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0);
@@ -29,7 +29,10 @@ export function readReport(text: string): Report | null {
   } catch { return null; }
 }
 
-export const addReport = (slug: string, version: number, r: Report, host?: string) => updateDoc<StatsDoc>(statsKey(slug), (cur) => {
+/** True when an error has now hit enough players to tell the developer. That happens once a day at most. */
+export async function addReport(slug: string, version: number, r: Report, host?: string): Promise<boolean> {
+  let warn = false;
+  await updateDoc<StatsDoc>(statsKey(slug), (cur) => {
   const key = today(), d = cur?.days[key] ?? {}, now = Date.now();
   const b = [...(d.b ?? [0, 0, 0, 0])], l = [...(d.l ?? [0, 0])], ev = { ...d.ev };
   if (!r.n && b[group(r.w)] > 0) b[group(r.w)]--;
@@ -38,8 +41,11 @@ export const addReport = (slug: string, version: number, r: Report, host?: strin
   for (const s of r.s) if (s in ev || Object.keys(ev).length < STEPS) ev[s] = (ev[s] ?? 0) + 1;
   const wrong = { ...cur?.wrong };
   for (const e of r.e) wrong[e] = { n: (wrong[e]?.v === version ? wrong[e].n : 0) + 1, at: now, v: version };
+  warn = r.e.some((e) => wrong[e].n === WARN_AT) && now - (cur?.warned ?? 0) > 864e5;
   return {
-    ...cur, days: { ...cur?.days, [key]: { ...d, s: (d.s ?? 0) + (r.n ? 1 : 0), t: (d.t ?? 0) + r.t - r.w, b, l, x: (d.x ?? 0) + (r.e.length ? 1 : 0), ev } },
+    ...cur, ...(warn ? { warned: now } : {}), days: { ...cur?.days, [key]: { ...d, s: (d.s ?? 0) + (r.n ? 1 : 0), t: (d.t ?? 0) + r.t - r.w, b, l, x: (d.x ?? 0) + (r.e.length ? 1 : 0), ev } },
     wrong: Object.fromEntries(Object.entries(wrong).sort((a, z) => z[1].at - a[1].at).slice(0, PROBLEMS)), ...(host ? { heard: { host, at: now } } : {}),
   };
-});
+  });
+  return warn;
+}

@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { limit, type User } from "./auth";
 import { addGame, allGames, getGame, sameModel, updateGame, type Game } from "./games";
+import { alert } from "./email";
 import { tellFans } from "./fans";
 import { dropUpload, takeUpload } from "./incoming";
 import { notify } from "./notes";
@@ -10,6 +11,7 @@ import { canRemix, readCode } from "./remix";
 import { GENRES, MAX_SHOTS, TOOLS, type Genre } from "./site";
 import { deleteFiles, UserError } from "./store";
 import { readGameFiles, removeAllFiles, removeVersion, saveCover, saveClip, saveGameFiles, saveImage, saveShot } from "./upload";
+import { tellTeam } from "./team";
 import { readVideo } from "./video";
 
 export const text = (form: FormData, key: string, max: number, label?: string) => {
@@ -137,6 +139,10 @@ export async function publishGame(user: User, form: FormData): Promise<string> {
   await done(user, form);
   if (from && user.admin) await notify((await getGame(from))?.maker ?? "", { kind: "remix", slug, by: user.handle });
   if (user.admin) tellFans(game, "release");
+  else {
+    await alert(user.handle, "status", { subject: `We got ${game.title}`, lines: [`Thanks for sending ${game.title}. A moderator looks at it before it goes public, and you'll get an email when it's decided.`, "Until then only you can see its page. You can still update the game and add images and a video."], button: ["Open the game's page", `/games/${slug}`] });
+    tellTeam(`${game.title} by ${user.name} is waiting for review.`, user.handle);
+  }
   return slug;
 }
 
@@ -177,6 +183,7 @@ export async function changeGame(user: User, form: FormData): Promise<string> {
   if (news) patch.told = Date.now();
   // Saving a game that was sent back puts it in line again.
   await updateGame(slug, (g) => ({ ...g, ...patch, ...(g.review?.state === "changes" ? { review: { ...g.review, state: "waiting" as const, at: Date.now() } } : {}) }));
+  if (game.review?.state === "changes") tellTeam(`${patch.title} by ${game.makerName} has been changed and is waiting for review again.`, user.handle);
   if (replace) { await removeVersion(slug, game.version); await done(user, form); }
   if (news) tellFans(game, "update");
   return slug;

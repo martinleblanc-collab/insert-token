@@ -2,6 +2,7 @@
 import "server-only";
 import { editUser, gamesBy } from "./action-kit";
 import { isStaff, type User } from "./auth";
+import { alert } from "./email";
 import { dropSavers, tellFans } from "./fans";
 import type { Held } from "./fair";
 import { getGame, refreshComments, refreshRating, updateGame, type Comment, type Report, type Review } from "./games";
@@ -143,6 +144,8 @@ export async function decideSkill(user: User, slug: string, approve: boolean) {
   if (!skill) throw new UserError("That skill isn't waiting for review.");
   await updateItem<Skill>("skills", slug, (s) => (approve ? s && { ...s, live: true } : null));
   if (approve) await notify(skill.by, { kind: "skill", slug });
+  if (validHandle(skill.by)) await alert(skill.by, "status", approve ? { subject: `Your skill ${skill.title} is approved`, lines: [`${skill.title} is now listed, so anyone can install it.`], button: ["See your skill", `/skills/${slug}`] }
+    : { subject: `Your skill ${skill.title} wasn't added`, lines: [`A moderator looked at ${skill.title} and decided not to list it.`, "You're welcome to share another one."], button: ["Read the rules", "/rules"] });
   await logDecision({ by: user.handle, title: skill.title, what: approve ? "approved the skill" : "deleted the skill" });
 }
 
@@ -159,9 +162,24 @@ export async function setPick(user: User, kind: "day" | "month", when: string, s
     const cur = p ?? { day: {}, month: {} };
     return { ...cur, [kind]: { ...cur[kind], [when]: { slug, note: note.trim().slice(0, 160) } } };
   });
-  // Scheduled picks stay secret until their day.
-  if (when === today().slice(0, when.length)) await notify(game.maker, { kind, slug });
+  // Scheduled picks stay secret until their day. Then announcePicks tells the developer.
+  if (when === today().slice(0, when.length)) await announce(kind, when, slug);
   return game;
+}
+/** Tells a developer about a pick once. */
+async function announce(kind: "day" | "month", when: string, slug: string) {
+  const game = await getGame(slug), key = `${when}:${slug}`;
+  let first = false;
+  await updateDoc<Record<string, string>>("picks-told", (t) => { first = t?.[kind] !== key; return { ...t, [kind]: key }; });
+  if (!first || !game || game.hidden) return false;
+  await notify(game.maker, { kind, slug });
+  return true;
+}
+/** Runs every morning. A game of the month is announced on the first day of its month. */
+export async function announcePicks() {
+  const picks = await getDoc<Picks>("picks"), day = today(), month = day.slice(0, 7);
+  const a = picks?.day[day], b = day.endsWith("-01") ? picks?.month[month] : undefined;
+  return [a && (await announce("day", day, a.slug)) ? `game of the day ${a.slug}` : "", b && (await announce("month", month, b.slug)) ? `game of the month ${b.slug}` : ""].filter(Boolean).join(", ") || "nothing to announce";
 }
 export async function dropPick(user: User, kind: "day" | "month", when: string) {
   needAdmin(user);
