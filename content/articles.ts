@@ -121,7 +121,7 @@ When I said braking felt pointless, that test proved it. The same test showed wh
 
 - **Polish later.** I tuned colours on parts that were later rebuilt.
 - **Decide the keys early.** I changed them several times, and players have to learn them again each time.
-- **Watch the size from day one.** The full game is over 100 MB. Fitting it into 4 MB for Insert Token meant smaller models, fewer sounds and three tracks out of four.`,
+- **Watch the size from day one.** The full game is over 100 MB. Insert Token took up to 4 MB then, and fitting into that meant smaller models, fewer sounds and three tracks out of four.`,
   },
   {
     kind: "guide", slug: "the-second-landing", title: "How The Second Landing was made", builtIn: true, author: A, date: Date.UTC(2026, 11, 31), next: ["your-first-game", "prompts-that-work"], game: "the-second-landing",
@@ -273,7 +273,7 @@ We checked the rules below on 31 December 2026. They change often, so follow the
 
 This is our site, so we're not neutral. The games here are made with AI, so nobody will ask you to defend that. You get a page with screenshots, a video, ratings and reviews. It's free, and you keep all rights. A moderator looks at each new game before it's public.
 
-We host games up to 4 MB as one HTML file or a zip. A bigger game, or one that needs its own server, goes in as a link to your site. [Submit a game](/submit), or [let your AI do it](/connect).
+We host games up to 100 MB, as one HTML file or a zip, for free. A bigger game, or one that needs its own server, goes in as a link to your site. [Submit a game](/submit), or [let your AI do it](/connect).
 
 ## itch.io
 
@@ -478,7 +478,9 @@ Swap the game for your own idea and keep the rest.
 
 ## Mind the size
 
-Uploads to Insert Token can be up to 4 MB. The four libraries in that prompt come to 4.9 MB as one HTML file, before you've added any game. **As a zip, the same file is 1.8 MB.** So if you use Rapier, upload a zip.
+Uploads to Insert Token can be up to 100 MB, but players wait for every megabyte. The four libraries in that prompt come to 4.9 MB as one HTML file, before you've added any game. **As a zip, the same file is 1.8 MB.**
+
+For a game with many pictures, sounds or models, upload a zip with separate files instead of one big HTML file. Browsers then keep the files, and the game starts faster the next time.
 
 ## Check the licence
 
@@ -617,7 +619,7 @@ Shrinking the browser window catches size problems only. Submit the game here, o
 | A folder with images and scripts | Zip it with index.html inside and upload the zip |
 | A game that's already online | Choose **Link to it** |
 
-Uploads can be up to 4 MB. A zip can unpack to at most 30 MB and 300 files. For anything bigger, host the game elsewhere and submit a link.
+Uploads can be up to 100 MB. A zip can unpack to at most 250 MB and 1,000 files. Smaller is still better, because many people leave while a game loads. For anything bigger, host the game elsewhere and submit a link.
 
 ## If your AI gave you a React component
 

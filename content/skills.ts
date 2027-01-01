@@ -22,7 +22,7 @@ export const SKILLS: Skill[] = [
 A moderator looks at every new game before it's public. Updates to a public game show right away. Show the user what will be published and wait for their OK, every time. Skip this only if they told you to publish updates without asking.
 
 ## Get the game ready
-- One HTML file that runs on its own, or a .zip of the finished build with index.html at the top and relative paths. 4 MB at most.
+- One HTML file that runs on its own, or a .zip of the finished build with index.html at the top and relative paths. 100 MB at most, but aim for under 20 MB, because players wait while it loads.
 - It runs in a sandboxed frame. localStorage works. Cookies, IndexedDB, pop-ups and links that leave the page don't.
 - Does the game call its own server, such as for accounts, leaderboards or multiplayer? Or is it already online on its own site? Then don't upload it. Replace the file line in the commands with --form-string "url=https://...", and the Play button opens that site. Sending url in an update also turns an uploaded game into a link.
 - Play one full round before you send it: start, lose, restart. Fix every error in the console.
@@ -39,6 +39,13 @@ curl -sS -X POST https://www.inserttoken.games/publish \\
   --form-string "controls=..." --form-string "made_with=Claude" --form-string "model=..." \\
   --form-string "services=..." --form-string "works_on_phones=yes" \\
   --form-string "allow_remixes=no" --form-string "owns_rights=yes"
+\`\`\`
+
+Is the file over 4 MB? Then ask for an upload link first, send the file as the answer explains, and replace the file line with --form-string "upload=...". The same works for updates.
+
+\`\`\`
+curl -sS -X POST https://www.inserttoken.games/publish/file \\
+  -H "Authorization: Bearer $INSERT_TOKEN_KEY" --form-string "name=game.zip"
 \`\`\`
 
 Send owns_rights=yes only after the user confirms that the game is theirs to share.
@@ -197,8 +204,8 @@ Each was built into one file and run in the site's sandboxed frame on 1 January 
 
 ## Package it
 1. Build with Vite and vite-plugin-singlefile, so everything ends up in one index.html.
-2. Under 4 MB: publish the HTML file. Over 4 MB: put index.html in a .zip, which shrinks it a lot. Three, Rapier, postprocessing and ZzFX together are 4.9 MB as HTML and 1.8 MB as a zip.
-3. The limit is 4 MB for the upload and 30 MB unpacked.
+2. Put index.html in a .zip when the file is over 1 MB, which shrinks it a lot. With many pictures, sounds or models, keep them as separate files in the zip, so browsers can keep them for the next time. Three, Rapier, postprocessing and ZzFX together are 4.9 MB as HTML and 1.8 MB as a zip.
+3. The limit is 100 MB for the upload, and 250 MB and 1,000 files unpacked. Aim for under 20 MB.
 
 ## Test it
 Play it in a real browser at desktop and phone size. Check the console, the frame rate after two minutes of play, and that nothing passes through walls. Tell the person what you tested and what you didn't.`,
