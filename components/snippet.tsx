@@ -12,7 +12,7 @@ const snippet = (origin: string, code: string, from?: { slug: string; title: str
 2. Make the images and video for the game page. Run the game in a browser, play it and capture real gameplay, not the menu:
    - a 16:9 cover, 1280x720 or larger
    - 4 to 6 screenshots in the same size, each showing something different
-   - a 10 to 30 second gameplay video, MP4 (H.264) or WebM, under 4 MB
+   - a 10 to 30 second gameplay video, MP4 (H.264) or WebM, best under 20 MB so it starts fast
    Look at every image before you use it. If you can't run a browser here, skip this and tell me.
 3. Suggest a title, a short description, a genre and how to play. List the services we used for art, music, voices or 3D models. Ask me if others may remix the game. Then wait for my OK. A moderator looks at new games before they're public.${from ? `\n   It's a remix of ${from.title}, so give it a new name.` : ""}
 4. Send the game. The code publishes one game in my name and works for 24 hours, so don't save it or put it in a repo.
@@ -81,9 +81,9 @@ C. Change the text. Send only what changes, with the same command and one or mor
 
 D. Make the images and video.
    1. Run the game in a browser, play it and capture real gameplay, not the menu:
-      - a 16:9 cover, 1280x720 or larger, JPG, PNG or WebP under 2 MB
+      - a 16:9 cover, 1280x720 or larger, JPG, PNG or WebP
       - 4 to 6 screenshots in the same format, each showing something different
-      - a 10 to 30 second gameplay video, 16:9, MP4 (H.264) or WebM, under 4 MB. It plays without sound.
+      - a 10 to 30 second gameplay video, 16:9, MP4 (H.264) or WebM, best under 20 MB so it starts fast. It plays without sound.
    2. Look at every image. Drop the ones that are blurry, empty or show an error.
    3. Send the files one by one. type is cover, screenshot or video.
 
@@ -93,6 +93,7 @@ curl -sS -X POST ${origin}/publish/media \\
   -F "file=@shot-1.jpg"
 
    Add -F "replace=yes" to the first screenshot if the page already has some.
+   A file over 4 MB? Get a link first: curl -sS -X POST ${origin}/publish/file -H "Authorization: Bearer ${code}" --form-string "name=video.mp4". Send the file as the answer explains, then use --form-string "upload=..." instead of the file line.
 
 When you're done, open the page and check that everything is right.`;
 

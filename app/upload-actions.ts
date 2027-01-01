@@ -3,7 +3,7 @@ import { member } from "@/lib/action-kit";
 import { openUpload } from "@/lib/incoming";
 import { UserError } from "@/lib/store";
 
-/** The submit form asks for this when a file is too big to send with the form itself. */
+/** The form asks for this when a file is too big to send with the form itself. */
 export async function startUpload(name: string, size: number): Promise<{ id?: string; url?: string; error?: string }> {
   try {
     return await openUpload(await member(), String(name).slice(0, 200), Number(size) || 0);
