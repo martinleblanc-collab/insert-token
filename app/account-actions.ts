@@ -7,6 +7,7 @@ import { eraseMessages } from "@/lib/messages";
 import { text } from "@/lib/publish";
 import { dropSkills } from "@/lib/skills";
 import { dropComments, dropReview } from "@/lib/staff";
+import { statsKey } from "@/lib/stats";
 import { deleteDoc, deleteFiles, getDoc, updateDoc, UserError } from "@/lib/store";
 import { removeAllFiles } from "@/lib/upload";
 
@@ -94,6 +95,7 @@ export const deleteAccount: Action = async (_, form) => guard(async () => {
     await removeAllFiles(g.slug);
     await deleteDoc(`reviews/${g.slug}`);
     await deleteDoc(`comments/${g.slug}`);
+    await deleteDoc(statsKey(g.slug));
   }
   for (const slug of user.reviewed) await dropReview(slug, user.handle);
   for (const slug of user.commented ?? []) await dropComments(slug, (c) => c.handle === user.handle);
