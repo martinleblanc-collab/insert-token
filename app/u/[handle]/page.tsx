@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
-import { Grid, Stars } from "@/components/bits";
+import { Grid, Verdict } from "@/components/bits";
 import { FollowButton } from "@/components/follow";
 import { getUser, type User } from "@/lib/auth";
 import { followers } from "@/lib/fans";
-import { allGames, getPlays, getReviews, makerStats } from "@/lib/games";
+import { allGames, getPlays, getReviews, makerStats, percent } from "@/lib/games";
 import { validHandle } from "@/lib/messages";
 import { getPicks, pastPicks } from "@/lib/picks";
 import { NOINDEX, pageMeta } from "@/lib/seo";
@@ -50,7 +50,7 @@ export default async function Profile(props: Props) {
   const fans = u.unclaimed ? 0 : (await followers(u.handle)).length;
   const role = u.admin ? "Admin" : u.mod ? "Moderator" : null;
   const facts: [string, string][] = [
-    ...(visible.length ? [["Games", String(stats.games)], ["Plays", stats.plays.toLocaleString("en-GB")], ["Average rating", stats.average ? stats.average.toFixed(1) : "None yet"]] as [string, string][] : []),
+    ...(visible.length ? [["Games", String(stats.games)], ["Plays", stats.plays.toLocaleString("en-GB")], ["Of ratings say Love it", stats.ratings ? percent(stats.loved) : "None yet"]] as [string, string][] : []),
     ...(u.unclaimed ? [] : [["Reviews written", String(u.reviewed.length)] as [string, string]]),
     ...(fans ? [["Followers", fans.toLocaleString("en-GB")] as [string, string]] : []),
     ...(wins ? [["Games of the day or month", String(wins)] as [string, string]] : []),
@@ -76,7 +76,7 @@ export default async function Profile(props: Props) {
       <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {(games.length > 0 || own) && <section><h2>Games</h2>{games.length ? <Grid games={games} /> : <p>Nothing here yet. <Link href="/submit">Submit your first game</Link>.</p>}</section>}
       {!u.unclaimed && <section><h2>Reviews</h2>{reviewed.length ? <ul className="reviews">
-        {reviewed.map(({ game, review }) => <li key={game.slug}><p className="review-by"><Link href={`/games/${game.slug}`}>{game.title}</Link> <Stars value={review.rating} /></p>{review.text && <p className="pre">{review.text}</p>}</li>)}
+        {reviewed.map(({ game, review }) => <li key={game.slug}><p className="review-by"><Link href={`/games/${game.slug}`}>{game.title}</Link> <Verdict rating={review.rating} /></p>{review.text && <p className="pre">{review.text}</p>}</li>)}
       </ul> : <p className="muted">No reviews yet.</p>}</section>}
     </div>
   );
