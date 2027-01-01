@@ -52,15 +52,15 @@ export function Planner({ today, days, months, games, titles, turns }: { today: 
 
 function PickOne({ kind, when, pick, games, name, days }: { kind: Kind; when: string; pick?: { slug: string; note: string }; games: Option[]; name: (slug: string) => string; days: Picked }) {
   const { state, pending, onSubmit, error } = useForm(staff.savePick);
-  // So the same game isn't picked twice by accident.
-  const used = (slug: string) => { const d = Object.keys(days).filter((k) => days[k].slug === slug && !(kind === "day" && k === when)).sort().at(-1); return d ? `, picked ${say(d, { day: "numeric", month: "short" })}` : ""; };
+  // Shown after the title, so the same game isn't picked twice by accident.
+  const used = (slug: string) => { const d = Object.keys(days).filter((k) => days[k].slug === slug && !(kind === "day" && k === when)).sort().at(-1); return d ? ` (also ${say(d, { day: "numeric", month: "short" })})` : ""; };
   return (
-    <div className="plan-form">
+    <div className={kind === "month" ? "plan-form is-month" : "plan-form"}>
       <h3>{long(when)}</h3>
       <p className="muted">{pick ? <>Game of the {kind}: <strong>{name(pick.slug)}</strong></> : `No game of the ${kind} picked yet.`}</p>
       <form key={pick?.slug ?? ""} className="stack" onSubmit={onSubmit}>
         <input type="hidden" name="kind" value={kind} /><input type="hidden" name="when" value={when} />
-        <Field label={pick ? "Change to" : "Game"}><select name="slug" required defaultValue={games.some((g) => g.slug === pick?.slug) ? pick!.slug : ""}><option value="" disabled>Choose one</option>{games.map((g) => <option key={g.slug} value={g.slug}>{g.title} (by {g.maker}{used(g.slug)})</option>)}</select></Field>
+        <Field label={pick ? "Change to" : "Game"}><select name="slug" required defaultValue={games.some((g) => g.slug === pick?.slug) ? pick!.slug : ""}><option value="" disabled>Choose one</option>{games.map((g) => <option key={g.slug} value={g.slug}>{g.title}{used(g.slug)}</option>)}</select></Field>
         <Field label="Why you picked it (optional)" hint="Shown next to the game."><input name="note" maxLength={160} defaultValue={pick?.note} /></Field>
         <Message error={error} ok={pick ? state.ok : undefined} />
         <button className="btn" disabled={pending}>{pick ? "Save changes" : "Save pick"}</button>
