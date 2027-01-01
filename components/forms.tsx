@@ -168,25 +168,6 @@ export function CopyLine({ text }: { text: string }) {
 
 /* ---------- Admin ---------- */
 
-export function PickForm({ games, day }: { games: { slug: string; title: string; maker: string }[]; day: string }) {
-  const { state, pending, onSubmit, error } = useForm(staff.savePick);
-  const [kind, setKind] = useState<"day" | "month">("day");
-  return (
-    <form className="stack" onSubmit={onSubmit}>
-      <input type="hidden" name="kind" value={kind} />
-      <div className="tabs" role="radiogroup" aria-label="Kind of pick">
-        {(["day", "month"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>Game of the {k}</button>)}
-      </div>
-      <Field label="Game"><select name="slug" required defaultValue=""><option value="" disabled>Choose one</option>{games.map((g) => <option key={g.slug} value={g.slug}>{g.title} (by {g.maker})</option>)}</select></Field>
-      <Field label={kind === "day" ? "Day" : "Month"} hint="Pick a later one to schedule it.">
-        {kind === "day" ? <input key="day" type="date" name="when" required defaultValue={day} min={day} /> : <input key="month" type="month" name="when" required defaultValue={day.slice(0, 7)} min={day.slice(0, 7)} pattern="\d{4}-\d{2}" placeholder="2027-01" />}
-      </Field>
-      <Field label="Why you picked it (optional)" hint="Shown next to the game."><input name="note" maxLength={160} /></Field>
-      <Message error={error} ok={state.ok} />
-      <button className="btn" disabled={pending}>Save pick</button>
-    </form>
-  );
-}
 export function ModeratorForm() {
   const { state, pending, onSubmit, error } = useForm(staff.addModerator);
   return (
