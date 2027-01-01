@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import type { User } from "@/lib/auth";
-import { makerStats, publicGames } from "@/lib/games";
+import { makerStats, percent, publicGames } from "@/lib/games";
 import { isUnclaimed } from "@/lib/site";
 import { getDoc } from "@/lib/store";
 
@@ -33,7 +33,7 @@ export default async function Makers({ searchParams }: { searchParams: Promise<{
             <Avatar user={m.user!} size={60} />
             <div>
               <h2><Link href={`/u/${m.handle}`}>{m.user!.name}</Link></h2>
-              <p className="muted">{m.games} {m.games === 1 ? "game" : "games"}{m.average > 0 && `, rated ${m.average.toFixed(1)}`}</p>
+              <p className="muted">{m.games} {m.games === 1 ? "game" : "games"}{m.ratings > 0 && `, ${percent(m.loved)} love ${m.games === 1 ? "it" : "them"}`}</p>
               {m.user!.bio && <p className="clip2">{m.user!.bio}</p>}
               {m.user!.collab && <p><span className="badge">Open to building together</span></p>}
             </div>

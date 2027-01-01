@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowClockwise, ArrowLeft, ArrowsOut, Star } from "@phosphor-icons/react/dist/ssr";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowClockwise, ArrowLeft, ArrowsOut, Heart, X } from "@phosphor-icons/react/dist/ssr";
 import { countPlay } from "@/app/actions";
 
 const MAX_SAVE = 200_000;
 
-/** The game in a tab of its own, with one slim bar on top. */
-export function Player({ slug, title, src }: { slug: string; title: string; src: string }) {
+/** The game in a tab of its own, with one slim bar on top. `panel` slides in over it. `ask`: they can rate it and haven't. */
+export function Player({ slug, title, src, panel, ask }: { slug: string; title: string; src: string; panel: ReactNode; ask: boolean }) {
+  const [open, setOpen] = useState(false), [nudge, setNudge] = useState(false);
+  const close = useRef<HTMLButtonElement>(null);
   const [name, setName] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [canFill, setCanFill] = useState(false);
@@ -43,17 +45,41 @@ export function Player({ slug, title, src }: { slug: string; title: string; src:
     return () => { removeEventListener("message", onMessage); clearInterval(clock); };
   }, [slug]);
 
+  useEffect(() => {
+    if (!open) return;
+    setNudge(false);
+    close.current?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") shut(); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [open]);
+  // A small dot after a minute of playing. Nothing pops up over the game by itself.
+  useEffect(() => {
+    if (!ask) return setNudge(false);
+    let left = 60;
+    const clock = setInterval(() => { if (!document.hidden && --left === 0) { setNudge(true); clearInterval(clock); } }, 1000);
+    return () => clearInterval(clock);
+  }, [ask]);
+  const shut = () => { setOpen(false); frame.current?.focus(); };
+  const opener = (name: string, full?: boolean) => <button type="button" className={name} aria-haspopup="dialog" aria-expanded={open} aria-label={nudge ? "Rate this game and more" : "Rate, save and share"} onClick={() => setOpen(true)}><Heart weight="fill" aria-hidden />{full && <b>Rate</b>}{nudge && <i aria-hidden="true" />}</button>;
+
   return (
     <div className="play-page">
       <div className="play-bar">
         <Link href={`/games/${slug}`}><ArrowLeft weight="bold" aria-hidden /><strong>{title}</strong></Link>
-        <Link className="btn btn-secondary btn-sm" href={`/games/${slug}#reviews`}><Star weight="fill" aria-hidden />Rate</Link>
+        {opener("btn btn-secondary btn-sm play-rate", true)}
         <button className="btn btn-secondary btn-sm" aria-label="Restart" onClick={() => { setName(null); setRound(round + 1); }}><ArrowClockwise weight="bold" aria-hidden /><span>Restart</span></button>
         {canFill && <button className="btn btn-secondary btn-sm" aria-label="Full screen" onClick={() => { stage.current?.requestFullscreen().catch(() => {}); frame.current?.focus(); }}><ArrowsOut weight="bold" aria-hidden /><span>Full screen</span></button>}
       </div>
       <div ref={stage} className="play-stage">
         {name !== null && <iframe key={round} ref={frame} name={name} src={src} title={title} allow="fullscreen; autoplay; gamepad"
           sandbox="allow-scripts allow-forms allow-pointer-lock allow-orientation-lock allow-modals" onLoad={() => frame.current?.focus()} />}
+        {opener("play-float")}
+        <div className="play-shade" hidden={!open} onClick={shut} />
+        <div className="play-panel" role="dialog" aria-modal="true" aria-label={title} hidden={!open}>
+          <div className="play-panel-top"><strong>{title}</strong><button ref={close} type="button" className="theme" aria-label="Back to the game" onClick={shut}><X weight="bold" aria-hidden /></button></div>
+          {panel}
+        </div>
       </div>
     </div>
   );
