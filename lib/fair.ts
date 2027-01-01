@@ -17,7 +17,11 @@ const ip = async () => (await headers()).get("x-forwarded-for")?.split(",")[0].t
 /** A scrambled code for the visitor's network. The address itself is never stored. */
 const network = async () => sign(`net:${await ip()}`).slice(0, 24);
 const playKey = (slug: string, who: string) => `played/${slug}-${sign(`player:${who}`).slice(0, 24)}`;
-const cookieList = async () => ((await cookies()).get(COOKIE)?.value ?? "").split(",").filter((s) => /^[a-z0-9-]{1,80}$/.test(s));
+/** What this browser played, newest first: "star-hop:20819" is a game and the day it last counted. Older cookies have no day. */
+const cookieGames = async () => ((await cookies()).get(COOKIE)?.value ?? "").split(",").filter((s) => /^[a-z0-9-]{1,80}(:\d{1,6})?$/.test(s)).map((s) => { const [slug, day] = s.split(":"); return { slug, day: Number(day) || 0 }; });
+const cookieList = async () => (await cookieGames()).map((g) => g.slug);
+/** Plays without an account from one network, per game and day. Enough for a family or an office, too few to push a game up. */
+const NET_PLAYS = 10;
 
 /** Remembers which accounts use a network, for 30 days. */
 async function linkNetwork(user: User) {
@@ -31,33 +35,42 @@ async function linkNetwork(user: User) {
 export async function firstToday(what: string, slug: string) {
   const user = await getUser(), today = Math.floor(Date.now() / DAY);
   let first = false;
-  await updateDoc<{ day: number }>(`${what}/${slug}-${sign(`player:${user ? `u:${user.handle}` : `n:${await ip()}`}`).slice(0, 24)}`, (cur) => { first = cur?.day !== today; return { day: today }; }, { ttlDays: 2 });
+  await updateDoc<{ day: number }>(`${what}/${slug}-${sign(`player:${user ? `u:${user.handle}` : `n:${await ip()}|${(await headers()).get("user-agent") ?? ""}`}`).slice(0, 24)}`, (cur) => { first = cur?.day !== today; return { day: today }; }, { ttlDays: 2 });
   return first;
 }
 
-/** Notes a play. `counts` is true once a day per person, `first` when they're new to the game. */
+/** Notes a play. `counts` is true once a day per person, `first` when they're new to the game. Without an account, a person is a browser. */
 export async function notePlay(slug: string): Promise<{ counts: boolean; first: boolean }> {
   const user = (await getUser()) as Player | null;
   const today = Math.floor(Date.now() / DAY);
   let counts = false, first = false;
-  await updateDoc<{ day: number }>(playKey(slug, user ? `u:${user.handle}` : `n:${await ip()}`), (cur) => {
-    first = !cur;
-    counts = cur?.day !== today;
-    return { day: today };
-  }, { ttlDays: 365 });
   const latest = (list: string[]) => [slug, ...list.filter((s) => s !== slug)].slice(0, KEEP);
   if (user) {
+    await updateDoc<{ day: number }>(playKey(slug, `u:${user.handle}`), (cur) => {
+      first = !cur;
+      counts = cur?.day !== today;
+      return { day: today };
+    }, { ttlDays: 365 });
     await linkNetwork(user);
     if (user.played?.[0] !== slug) await updateDoc<Player>(`users/${user.handle}`, (u) => ({ ...(u ?? user), played: latest(u?.played ?? []) }));
   } else {
-    (await cookies()).set(COOKIE, latest(await cookieList()).join(","), { httpOnly: true, secure: !!process.env.VERCEL, sameSite: "lax", path: "/", maxAge: 180 * 86400 });
+    const games = await cookieGames(), old = games.find((g) => g.slug === slug);
+    first = !old;
+    counts = old?.day !== today;
+    if (counts) await updateDoc<{ day: number; n: number }>(`playnet/${slug}-${await network()}`, (cur) => {
+      const n = cur?.day === today ? cur.n : 0;
+      counts = n < NET_PLAYS;
+      return { day: today, n: counts ? n + 1 : n };
+    }, { ttlDays: 2 });
+    first &&= counts;
+    (await cookies()).set(COOKIE, [{ slug, day: today }, ...games.filter((g) => g.slug !== slug)].slice(0, KEEP).map((g) => (g.day ? `${g.slug}:${g.day}` : g.slug)).join(","), { httpOnly: true, secure: !!process.env.VERCEL, sameSite: "lax", path: "/", maxAge: 180 * 86400 });
   }
   return { counts, first };
 }
 
 /** The games this person played last, newest first. What they played before signing in comes after. */
 export const recentSlugs = cache(async () => [...new Set([...(((await getUser()) as Player | null)?.played ?? []), ...(await cookieList())])]);
-export const hasPlayed = async (slug: string) => (await recentSlugs()).includes(slug) || !!(await getDoc(playKey(slug, `n:${await ip()}`))) || (await playedAs(slug));
+export const hasPlayed = async (slug: string) => (await recentSlugs()).includes(slug) || (await playedAs(slug));
 async function playedAs(slug: string) {
   const user = await getUser();
   return !!user && !!(await getDoc(playKey(slug, `u:${user.handle}`)));
