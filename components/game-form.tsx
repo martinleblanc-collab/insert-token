@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import * as act from "@/app/actions";
-import { GENRES, MAX_SHOTS, MAX_UPLOAD, mediaUrl, SERVICES, TOOLS } from "@/lib/site";
+import { GENRES, MAX_GAME, MAX_GAME_MB, MAX_SHOTS, MAX_UPLOAD, mediaUrl, SERVICES, TOOLS } from "@/lib/site";
+import { startUpload } from "@/app/upload-actions";
 import { cropImage, Field, Message, shrink, useForm } from "./form-kit";
 
 /** Makes every new screenshot small enough to send, in its own proportions. */
@@ -18,6 +19,21 @@ async function shrinkShots(form: FormData) {
     } catch { return "One of the screenshots couldn't be read. Try JPG or PNG images."; }
   }
 }
+/** Sends a big game straight to storage and says how far it is. */
+async function sendFile(f: File, onPart: (n: number) => void): Promise<{ id?: string; error?: string }> {
+  onPart(0);
+  const to = await startUpload(f.name, f.size);
+  if (!to.url) return { error: to.error };
+  const ok = await new Promise<boolean>((done) => {
+    const x = new XMLHttpRequest();
+    x.upload.onprogress = (e) => e.lengthComputable && onPart(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+    x.onload = () => done(x.status >= 200 && x.status < 300);
+    x.onerror = x.onabort = () => done(false);
+    x.open("PUT", to.url!);
+    x.send(f);
+  });
+  return ok ? { id: to.id } : { error: "The upload stopped. Check your connection and try again." };
+}
 type Editable = {
   slug: string; title: string; tagline: string; description: string; controls: string; prompt: string;
   genre: string; tool: string; touch: boolean; kind: string; url?: string; remix?: boolean; model?: string; shots?: string[]; video?: string; clip?: string; services?: string;
@@ -30,7 +46,7 @@ type From = { slug: string; title: string; genre: string; controls: string; touc
 export function GameForm({ game, from, models }: { game?: Editable; from?: From; models: string[] }) {
   const { pending, onSubmit, error } = useForm(game ? act.editGame : act.submitGame);
   const [source, setSource] = useState<Source>(game?.kind === "link" ? "link" : game ? "file" : "paste");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [part, setPart] = useState<number | null>(null);
   const options: [Source, string][] = game ? [["file", "Upload a file"], ["paste", "Paste code"], ["link", "Open my own site"]]
     : [["paste", "Paste code"], ["file", "Upload a file"], ...(from ? [] : [["link", "Link to it"] as [Source, string]])];
   // An uploaded game keeps its file unless a new one is added. A linked game needs one to move here.
@@ -38,13 +54,22 @@ export function GameForm({ game, from, models }: { game?: Editable; from?: From;
 
   const prepare = async (form: FormData) => {
     const f = form.get("file");
-    if (f instanceof File && f.size > MAX_UPLOAD) return "The file is larger than 4 MB. Host it elsewhere and submit a link instead.";
+    if (f instanceof File && f.size > MAX_GAME) return `The file is larger than ${MAX_GAME_MB} MB. Host it elsewhere and submit a link instead.`;
+    const clip = form.get("clip");
+    if (clip instanceof File && clip.size > MAX_UPLOAD) return "The video is larger than 4 MB. Make it shorter or smaller, or use a YouTube link.";
     setBusy(true);
     try {
       const problem = (await cropImage(form, "cover", 960, 540)) || (await shrinkShots(form));
       const total = [...form.values()].reduce((n, v) => n + (v instanceof File ? v.size : 0), 0);
-      return problem || (total > 4.3e6 ? "The game and the images are too big to send together. Publish the game first, then add the images and video under Edit." : undefined);
-    } finally { setBusy(false); }
+      if (problem || total <= 4.3e6) return problem || undefined;
+      if (f instanceof File && f.size) {
+        const sent = await sendFile(f, setPart);
+        if (sent.error) return sent.error;
+        form.delete("file");
+        form.set("upload", sent.id!);
+      }
+      return total - (f instanceof File ? f.size : 0) > 4.3e6 ? "The images and the video are too big to send together. Publish the game first, then add the video under Edit." : undefined;
+    } finally { setBusy(false); setPart(null); }
   };
   return (
     <form className="stack game-form" onSubmit={(e) => onSubmit(e, prepare)}>
@@ -63,7 +88,7 @@ export function GameForm({ game, from, models }: { game?: Editable; from?: From;
           <Field label="Game code" hint={need ? "Paste the whole HTML file your AI gave you. We host it for you." : "Only if you want to replace the game. Paste the whole HTML file."}><textarea name="code" rows={8} className="mono" spellCheck={false} required={need} placeholder="<!doctype html>…" /></Field>
         )}
         {source === "file" && (
-          <Field label="Game file" hint={`${need ? "" : "Only if you want to replace the game. "}One .html file, or a .zip with index.html inside. Up to 4 MB. We host it for you.`}><input type="file" name="file" accept=".html,.htm,.zip" required={need} /></Field>
+          <Field label="Game file" hint={`${need ? "" : "Only if you want to replace the game. "}One .html file, or a .zip with index.html inside. Up to ${MAX_GAME_MB} MB. We host it for you.`}><input type="file" name="file" accept=".html,.htm,.zip" required={need} /></Field>
         )}
         {source === "link" && (
           <Field label="Address of your game" hint="The Play button opens it in a new tab."><input name="url" inputMode="url" placeholder="https://" defaultValue={game?.url} required maxLength={300} /></Field>
@@ -105,7 +130,7 @@ export function GameForm({ game, from, models }: { game?: Editable; from?: From;
       </fieldset>
       {!game && <label className="check"><input type="checkbox" name="rights" required /> <span>{from ? "My changes are mine to share, and it follows" : "I made this or have the right to share it, and it follows"} <Link href="/rules" target="_blank">the rules</Link>.</span></label>}
       <Message error={error} />
-      <button className="btn" disabled={pending || busy}>{pending || busy ? (game ? "Saving" : "Publishing") : game ? "Save changes" : "Publish game"}</button>
+      <button className="btn" disabled={pending || busy}>{part !== null ? `Uploading ${part}%` : pending || busy ? (game ? "Saving" : "Publishing") : game ? "Save changes" : "Publish game"}</button>
     </form>
   );
 }

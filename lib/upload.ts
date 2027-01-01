@@ -1,7 +1,7 @@
 import "server-only";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { deleteFiles, putFile, UserError } from "./store";
-import { MAX_UPLOAD } from "./site";
+import { MAX_GAME, MAX_GAME_MB, MAX_UPLOAD } from "./site";
 
 const TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
@@ -15,8 +15,8 @@ const TYPES: Record<string, string> = {
 };
 export const typeOf = (name: string) => TYPES[name.split(".").pop()?.toLowerCase() ?? ""];
 
-const MAX_FILES = 300;
-const MAX_UNPACKED = 30 * 1024 * 1024;
+const MAX_FILES = 1000;
+const MAX_UNPACKED_MB = 250, MAX_UNPACKED = MAX_UNPACKED_MB * 1024 * 1024;
 
 const FIX = `Ask your AI: "Turn this into one self-contained HTML file that runs in a browser with no build step."`;
 
@@ -38,7 +38,7 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
         if (!typeOf(f.name)) return false;
         count++; total += f.originalSize;
         if (count > MAX_FILES) throw new UserError(`The zip has more than ${MAX_FILES} files. Upload only the finished build.`);
-        if (total > MAX_UNPACKED) throw new UserError("The zip unpacks to more than 30 MB.");
+        if (total > MAX_UNPACKED) throw new UserError(`The zip unpacks to more than ${MAX_UNPACKED_MB} MB.`);
         return true;
       },
     });
@@ -63,12 +63,12 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
 export async function readGameFiles(file: File | null, pasted: string): Promise<Record<string, Uint8Array>> {
   if (pasted.trim()) {
     const code = pasted.trim().replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "");
-    if (code.length > MAX_UPLOAD) throw new UserError("The code is larger than 4 MB.");
+    if (code.length > MAX_UPLOAD) throw new UserError("The code is larger than 4 MB. Save it as an .html file and upload that instead.");
     checkHtml(code);
     return { "index.html": strToU8(code) };
   }
   if (!file?.size) throw new UserError("Choose a game file first.");
-  if (file.size > MAX_UPLOAD) throw new UserError("The file is larger than 4 MB. Host it elsewhere and submit a link instead.");
+  if (file.size > MAX_GAME) throw new UserError(`The file is larger than ${MAX_GAME_MB} MB. Host it elsewhere and submit a link instead.`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return readZip(bytes);
   if (!/\.html?$/i.test(file.name)) throw new UserError(`Upload an .html file or a .zip. ${FIX}`);

@@ -5,7 +5,8 @@ import { allGames, loved, loves, getComments, getGame, getPlays, getReviews, pub
 import { OPEN, originOf, userFromToken } from "@/lib/oauth";
 import { canRemix, readCode } from "@/lib/remix";
 import { mediaHelp, ownGame, patchGame, publishGame, REVIEW_NOTE, statusOf } from "@/lib/publish";
-import { GENRES, SITE, TOOLS } from "@/lib/site";
+import { openUpload } from "@/lib/incoming";
+import { GENRES, MAX_GAME_MB, SITE, TOOLS } from "@/lib/site";
 import { COUNTING_SINCE, gameStats } from "@/lib/stats";
 import { UserError } from "@/lib/store";
 import { addStaffTools, staffNote } from "./staff";
@@ -31,7 +32,8 @@ const fields = {
   allow_remixes: z.boolean().optional().describe("True if the user agrees that others may take the code and publish their own version, with credit. Ask them"),
   works_on_phones: z.boolean().describe("True only if the game has touch controls"),
 };
-const html = z.string().describe("The complete HTML file, from <!doctype html> to </html>. Never shorten it. About 4 MB at most");
+const html = z.string().describe("The complete HTML file, from <!doctype html> to </html>. Never shorten it. About 4 MB at most. For a bigger game or a .zip, use get_game_upload");
+const uploadId = z.string().max(60).optional().describe("The id from get_game_upload, for a .zip or a game over 4 MB");
 const optional = <T extends z.ZodRawShape>(shape: T) => z.object(shape).partial().shape;
 
 function toForm(v: Record<string, unknown>) {
@@ -59,15 +61,15 @@ function build(user: User, isStaff: boolean, origin: string) {
     title: "Publish a game",
     description: "Sends the user's game to Insert Token. A moderator looks at every new game before it's public. Send either html (hosted here) or url (a link to a game that is already online), not both.",
     inputSchema: z.object({
-      ...fields, html: html.optional(), url: z.string().max(300).optional().describe("https link, only for games hosted elsewhere"),
+      ...fields, html: html.optional(), upload: uploadId, url: z.string().max(300).optional().describe("https link, only for games hosted elsewhere"),
       remix_of: z.string().max(60).optional().describe("Slug of the game this is a remix of"),
       owns_rights: z.boolean().describe("True only if the user confirmed they made the game or may share it"),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, (a) => reply(async () => {
-    if (!a.html === !a.url) throw new UserError("Send either html or url.");
+    if ([a.html, a.upload, a.url].filter(Boolean).length !== 1) throw new UserError("Send one of html, upload or url.");
     const slug = await publishGame(user, toForm({
-      ...a, tool: a.made_with, touch: a.works_on_phones, rights: a.owns_rights, remix: a.allow_remixes ? "yes" : "no", from: a.remix_of, code: a.html, source: a.html ? "paste" : "link",
+      ...a, tool: a.made_with, touch: a.works_on_phones, rights: a.owns_rights, remix: a.allow_remixes ? "yes" : "no", from: a.remix_of, code: a.html, source: a.html ? "paste" : a.upload ? "file" : "link",
     }));
     return { submitted: true, ...statusOf((await getGame(slug))!), about_review: REVIEW_NOTE, page: `${origin}/games/${slug}`, slug, next: "Send a cover, screenshots and a gameplay video.", media: mediaHelp(origin, newTicket(user, slug)) };
   }));
@@ -75,7 +77,7 @@ function build(user: User, isStaff: boolean, origin: string) {
   server.registerTool("update_game", {
     title: "Update a game",
     description: "Changes a game the user has published. Send only what should change. New html replaces the current version for all players. Ratings and reviews stay.",
-    inputSchema: z.object({ slug: z.string().max(60), ...optional(fields), html: html.optional(), url: z.string().max(300).optional() }),
+    inputSchema: z.object({ slug: z.string().max(60), ...optional(fields), html: html.optional(), upload: uploadId, url: z.string().max(300).optional() }),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   }, (a) => reply(async () => {
     const { slug: name, works_on_phones, allow_remixes, ...rest } = a;
@@ -83,6 +85,11 @@ function build(user: User, isStaff: boolean, origin: string) {
     const slug = await patchGame(user, name, { ...rest, works_on_phones: word(works_on_phones), allow_remixes: word(allow_remixes) });
     return { updated: true, page: `${origin}/games/${slug}` };
   }));
+
+  server.registerTool("get_game_upload", {
+    title: "Upload a big game", description: `Gives a link to send a game file to: a .zip with index.html at the top, or an .html file, ${MAX_GAME_MB} MB at most. Then call publish_game or update_game with the upload id.`,
+    inputSchema: z.object({ file_name: z.string().max(200).describe("Such as game.zip") }), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, ({ file_name }) => reply(async () => { const { id, url } = await openUpload(user, file_name); return { upload: id, send_with: `curl -sS -X PUT -T ${/\.zip$/i.test(file_name) ? "game.zip" : "game.html"} "${url}"`, works_for: "1 hour" }; }));
 
   server.registerTool("get_media_upload", {
     title: "Add screenshots and video", description: "Explains how to send a cover, screenshots and a gameplay video for one of the user's games, with a code that works for a day.",
