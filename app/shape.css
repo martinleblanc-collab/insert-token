@@ -143,3 +143,6 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .for-devs .head h2 { margin: 0; } .for-devs .choices { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-top: var(--s4); } .for-devs h3 { font-size: 1rem; } .for-devs .choices p { font-size: .9375rem; }
 .narrow > .choices:has(li:nth-child(3)) { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); } .for-devs { margin-bottom: var(--s5); }
 .one-page { display: grid; gap: var(--s6); } .one-page[hidden] { display: none; } .one-page > section { display: grid; gap: var(--s4); }
+
+/* Small text links that do something are at least 24 tall, so a thumb can hit them. */
+.stats a, .row.small .link, .row.small > a, .small > .link { display: inline-flex; align-items: center; min-height: 1.5rem; } .hero-text > .row { gap: .5rem; } .hero-text > .row .btn { padding-inline: .6875rem; }
