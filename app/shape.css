@@ -156,7 +156,7 @@ body { display: flex; flex-direction: column; min-height: 100dvh; } main { flex:
 .todo.is-wide ol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem var(--s5); }
 
 /* Admin: the calendar of picks. Lemon marks the game of the day, magenta the game of the month. */
-.plan { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--s5) var(--s6); align-items: start; } .plan-month, .plan-form { display: grid; gap: var(--s3); } .plan-form { --cut: 1.25rem; position: sticky; top: 5rem; padding: var(--s4); background: var(--surface); }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--s5) var(--s6); align-items: start; } .plan-month, .plan-form { display: grid; gap: var(--s3); } .plan-form { --cut: 1.25rem; position: sticky; top: 5rem; padding: var(--s4); background: var(--lemon-bg); } .plan-form.is-month { background: var(--magenta-bg); } .plan-form .note { padding: 0; background: none; clip-path: none; } .plan-form .note-good { display: flex; align-items: center; gap: .375rem; } .plan-form .note-bad { color: var(--ink); font-weight: 600; }
 .plan-top { display: flex; align-items: center; gap: .5rem; } .plan-top > span { margin-right: auto; margin-left: .25rem; font: .75rem var(--mono); }
 .plan-big { display: flex; flex-wrap: wrap; gap: .25rem .75rem; padding: .625rem .75rem; border: 1px dashed var(--field); background: none; color: var(--soft); text-align: left; cursor: pointer; } .plan-big b { font-weight: 600; } .plan-big.is-set { border: 1px solid transparent; background: var(--magenta); color: var(--on-color); }
 .plan-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; } .plan-week { color: var(--soft); font: .75rem var(--mono); }

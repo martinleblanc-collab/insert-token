@@ -5,7 +5,7 @@
   --display: "Chakra Petch", "Inter Variable", system-ui, sans-serif; --mono: "Kode Mono Variable", ui-monospace, monospace;
   /* The palette. Violet carries light text, the others dark text (--on-color). --link is the only one used for text. */
   --on-color: #0e022c; --violet: #6d40f6; --magenta: #fb28fe; --flame: #ff632d; --lemon: #f9e600; --cyan: #00f0f8; --link: light-dark(#6d40f6, #c0aaff);
-  --cyan-bg: light-dark(#dcfbfc, #0d2426); --magenta-bg: light-dark(#ffe6ff, #2b142c); --violet-bg: light-dark(#eee6ff, #1f182e);
+  --lemon-bg: light-dark(#fdf8c4, #28250c); --cyan-bg: light-dark(#dcfbfc, #0d2426); --magenta-bg: light-dark(#ffe6ff, #2b142c); --violet-bg: light-dark(#eee6ff, #1f182e);
   --t-title: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); --t-heading: 1.0625rem; --t-body: .9375rem; --t-small: .8125rem;
   --s6: 2.5rem; --s7: 3.5rem; --s8: 6rem;
   --round-image: .125rem; --round: .375rem; --round-sm: .3125rem; --width: 70rem;
