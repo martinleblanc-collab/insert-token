@@ -73,7 +73,7 @@ async function menus(): Promise<Menu[]> {
 const FOOT: { title: string; links: [string, string][] }[] = [
   { title: "Games", links: [["All games", "/games"], ["Genres", "/genres"], ["Game of the day", "/picks"], ["Model leaderboard", "/models"], ["Makers", "/makers"]] },
   { title: "Developers", links: [["Submit a game", "/submit"], ["Publish from your AI app", "/connect"], ["Skills", "/skills"], ["Guides", "/guides"]] },
-  { title: "Insert Token", links: [["About", "/about"], ["Blog", "/blog"], ["Rules and privacy", "/rules"]] },
+  { title: "Insert Token", links: [["About", "/about"], ["Blog", "/blog"], ["Weekly email", "/weekly"], ["Rules and privacy", "/rules"]] },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

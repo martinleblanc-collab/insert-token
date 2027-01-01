@@ -4,6 +4,7 @@ import { DeleteAccountForm, PasswordForm, ProfileForm } from "@/components/forms
 import { ConnectedLogins, EmailForm, MailKindsForm } from "@/components/login-forms";
 import { emailOn, MAIL_KINDS, wantsMail, type MailKind } from "@/lib/email";
 import { problemText } from "@/lib/problems";
+import { getsWeekly } from "@/lib/weekly";
 import { loginSites } from "@/lib/social";
 import { requireUser } from "@/lib/auth";
 
@@ -18,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {connected && <p className="note note-good">Connected. You can sign in with it from now on.</p>}
       <section><h2>Profile</h2><ProfileForm user={{ name, bio, link, collab: !!collab, dms: !dmsOff }} /></section>
       {emailOn() && <section id="email"><h2>Email</h2><EmailForm email={email} waiting={newEmail} locked={!!password} />
-        {email && <MailKindsForm kinds={(Object.keys(MAIL_KINDS) as MailKind[]).map((k) => ({ k, group: MAIL_KINDS[k].group, label: MAIL_KINDS[k].label, on: wantsMail(user, k) }))} />}</section>}
+        {email && <MailKindsForm kinds={(Object.keys(MAIL_KINDS) as MailKind[]).map((k) => ({ k, group: MAIL_KINDS[k].group, label: MAIL_KINDS[k].label, on: wantsMail(user, k) }))} weekly={await getsWeekly(email)} />}</section>}
       {sites.length > 0 && <section id="logins"><h2>Ways to sign in</h2><ConnectedLogins sites={sites.map((s) => ({ ...s, as: logins?.[s.p]?.name }))} /></section>}
       <section><h2>Password</h2>{!password && <p>You sign in with another site. Add a password if you want a second way in.</p>}<PasswordForm has={!!password} /></section>
       <section id="agent"><h2>Key for your agent</h2><AgentKeyForm has={!!agentKey} /></section>

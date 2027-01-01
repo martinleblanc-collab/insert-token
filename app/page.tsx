@@ -60,7 +60,7 @@ export default async function Home() {
         <Picks title="Guides" href="/guides" items={guides.slice(0, 3).map((p) => ({ href: `/guides/${p.slug}`, title: p.title, text: p.summary }))} />
         <Picks title="Blog" href="/blog" items={posts.slice(0, 3).map((p) => ({ href: `/blog/${p.slug}`, title: p.title, text: p.summary }))} />
       </div>
-      <p className="home-learn">{ranked.length ? <>The best-rated AI model right now is {ranked[0].model}. </> : <>Players rate the games, and the ratings rank the AI models that made them. </>}<Link href="/models">See the model leaderboard</Link>.</p>
+      <p className="home-learn">{ranked.length ? <>The best-rated AI model right now is {ranked[0].model}. </> : <>Players rate the games, and the ratings rank the AI models that made them. </>}<Link href="/models">See the model leaderboard</Link>. <Link href="/weekly">Get the best new games by email</Link> every Friday.</p>
     </div>
   );
 }
