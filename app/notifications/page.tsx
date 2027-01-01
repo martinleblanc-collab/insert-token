@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Notifications", robots: { index: fal
 
 const WHAT: Record<Note["kind"], (title: string) => string> = {
   review: (t) => `rated ${t}`, comment: (t) => `commented on ${t}`, reply: (t) => `replied to your comment on ${t}`, answer: (t) => `replied to your review of ${t}`,
-  remix: (t) => `remixed your game into ${t}`, day: (t) => `${t} is game of the day. Get a banner for your game`, month: (t) => `${t} is game of the month. Get a banner for your game`, approved: (t) => `${t} is approved. Anyone can play it now`, changes: (t) => `A moderator asked for changes to ${t} before it can go public`, rejected: (t) => `${t} was turned down. Open it to see why`, featured: (t) => `We picked ${t} as a featured game. It now shows under Featured on the front page`, milestone: (t) => t, follow: () => "follows you", release: (t) => `published ${t}`, update: (t) => `released a new version of ${t}`, skill: (t) => `Your skill ${t} is now listed`,
+  remix: (t) => `remixed your game into ${t}`, day: (t) => `${t} is game of the day. Get a banner for your game`, month: (t) => `${t} is game of the month. Get a banner for your game`, approved: (t) => `${t} is approved. Anyone can play it now`, changes: (t) => `A moderator asked for changes to ${t} before it can go public`, rejected: (t) => `${t} was turned down. Open it to see why`, featured: (t) => `We picked ${t} as a featured game. It now shows under Featured on the front page`, milestone: (t) => t, follow: () => "follows you", release: (t) => `published ${t}`, update: (t) => `released a new version of ${t}`, errors: (t) => `Several players got the same error in ${t}`, skill: (t) => `Your skill ${t} is now listed`,
 };
 const PLACE: Partial<Record<Note["kind"], string>> = { review: "#reviews", answer: "#reviews", comment: "#comments", reply: "#comments", day: "#banner", month: "#banner" };
 
@@ -30,7 +30,7 @@ export default async function Notifications() {
     if (n.kind === "follow") { const name = people.get(n.by!); return name ? [{ ...n, name, href: `/u/${n.by}`, text: WHAT.follow("") }] : []; }
     const game = games.find((g) => g.slug === n.slug && (!g.hidden || g.maker === me.handle));
     const name = n.by ? people.get(n.by) : "";
-    return game && name !== null && name !== undefined ? [{ ...n, name, href: n.kind === "milestone" ? `/games/${n.slug}/stats` : `/games/${n.slug}${PLACE[n.kind] ?? ""}`, text: n.kind === "milestone" ? `${(n.n ?? 0).toLocaleString("en-GB")} people have played ${game.title}` : WHAT[n.kind](game.title) }] : [];
+    return game && name !== null && name !== undefined ? [{ ...n, name, href: n.kind === "milestone" || n.kind === "errors" ? `/games/${n.slug}/stats${n.kind === "errors" ? "#errors" : ""}` : `/games/${n.slug}${PLACE[n.kind] ?? ""}`, text: n.kind === "milestone" ? `${(n.n ?? 0).toLocaleString("en-GB")} people have played ${game.title}` : WHAT[n.kind](game.title) }] : [];
   });
   after(() => markSeen(me.handle));
   return (

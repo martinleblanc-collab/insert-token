@@ -13,6 +13,7 @@ import { changeGame, file, link, publishGame, slugify, text } from "@/lib/publis
 import { allSkills, type Skill } from "@/lib/skills";
 import { removeComment, removeGame, removeReview } from "@/lib/staff";
 import { updateDoc, updateItem, UserError } from "@/lib/store";
+import { tellTeam } from "@/lib/team";
 import { saveImage } from "@/lib/upload";
 
 export const saveProfile: Action = async (_, form) => guard(async () => {
@@ -161,6 +162,7 @@ export const report: Action = async (_, form) => guard(async () => {
   const comment = String(form.get("comment") ?? "").slice(0, 40) || undefined;
   await limit("report", 10, 60);
   await updateDoc<Report[]>("reports", (all) => [{ id: randomUUID(), slug, review, comment, reason, at: Date.now() }, ...(all ?? [])].slice(0, 500));
+  tellTeam("Someone reported something on a game's page.");
   return { ok: "Thanks. A moderator will look at it." };
 });
 
@@ -177,6 +179,7 @@ export const submitSkill: Action = async (_, form) => guard(async () => {
   const base = slugify(title);
   const slug = (await allSkills()).some((s) => s.slug === base) || base === "new" ? `${base}-${randomUUID().slice(0, 5)}` : base;
   await updateItem<Skill>("skills", slug, (cur) => cur ?? { slug, title, summary, body, by: user.handle, byName: user.name, created: Date.now(), live: false });
+  tellTeam(`The skill ${title} by ${user.name} is waiting for review.`, user.handle);
   refresh();
   return { ok: "Thanks. A moderator reads every skill before it's listed, and you'll get a notification when yours is up." };
 });
@@ -207,6 +210,7 @@ export const reportThread: Action = async (_, form) => guard(async () => {
   const reason = text(form, "reason", 600, "Reason");
   await limit("report", 10, 60);
   await updateDoc<Report[]>("reports", (all) => [{ id: randomUUID(), slug: "", dm: { by: user.handle, about, lines }, reason, at: Date.now() }, ...(all ?? [])].slice(0, 500));
+  tellTeam("Someone reported a private conversation.");
   return { ok: "Thanks. A moderator will look at it." };
 });
 

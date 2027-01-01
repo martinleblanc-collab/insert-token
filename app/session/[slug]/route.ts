@@ -1,5 +1,6 @@
 import { getUser, limit } from "@/lib/auth";
 import { getGame } from "@/lib/games";
+import { notify } from "@/lib/notes";
 import { addReport, readReport } from "@/lib/sessions";
 import { hostOf } from "@/lib/site";
 import { UserError } from "@/lib/store";
@@ -26,7 +27,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   try {
     if (!link && (await getUser())?.handle === game.maker) return done;
     await limit(`session-${slug.slice(0, 40)}`, 60, 60);
-    await addReport(slug, game.version, report, link ? hostOf(origin!) : undefined);
+    if (await addReport(slug, game.version, report, link ? hostOf(origin!) : undefined)) await notify(game.maker, { kind: "errors", slug });
   } catch (e) { if (!(e instanceof UserError)) console.error("session", e); }
   return done;
 }

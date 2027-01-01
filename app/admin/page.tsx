@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { teamSaw } from "@/lib/team";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteComment, deleteReview } from "@/app/actions";
@@ -26,6 +28,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const user = await requireUser("/admin");
   if (!isStaff(user)) return <div className="wrap page slim"><ClaimForm /></div>;
   const [games, plays, reports, posts, { edit }, picks, team] = await Promise.all([allGames(), getPlays(), getDoc<Report[]>("reports"), getDoc<Post[]>("posts"), searchParams, getPicks(), getDoc<string[]>("team")]);
+  after(teamSaw);
   const editing = posts?.find((p) => `${p.kind}:${p.slug}` === edit);
   const open = await Promise.all((reports ?? []).map(async (r) => ({ ...r, game: games.find((g) => g.slug === r.slug), text: r.review ? (await getReviews(r.slug)).find((x) => x.handle === r.review) : undefined, said: r.comment ? (await getComments(r.slug)).find((x) => x.id === r.comment && !x.gone) : undefined })));
   const waiting = (await allSkills()).filter((s) => !s.live);
