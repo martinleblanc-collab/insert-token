@@ -55,7 +55,7 @@ function PickOne({ kind, when, pick, games, name, days }: { kind: Kind; when: st
   // Shown after the title, so the same game isn't picked twice by accident.
   const used = (slug: string) => { const d = Object.keys(days).filter((k) => days[k].slug === slug && !(kind === "day" && k === when)).sort().at(-1); return d ? ` (also ${say(d, { day: "numeric", month: "short" })})` : ""; };
   return (
-    <div className={kind === "month" ? "plan-form is-month" : "plan-form"}>
+    <div className="plan-form">
       <h3>{long(when)}</h3>
       <p className="muted">{pick ? <>Game of the {kind}: <strong>{name(pick.slug)}</strong></> : `No game of the ${kind} picked yet.`}</p>
       <form key={pick?.slug ?? ""} className="stack" onSubmit={onSubmit}>

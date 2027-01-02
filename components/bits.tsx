@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChatCircle, GameController, Heart, Medal, Shuffle, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { ChatCircle, GameController, Heart, Medal, Shuffle, Wrench, Star } from "@phosphor-icons/react/dist/ssr";
 import { enoughRatings, getLastPlayed, getPlays, loved, loves, percent, PLAYS_FROM, wasUpdated, type Game } from "@/lib/games";
 import { ago, mediaUrl, when } from "@/lib/site";
 import { Cover } from "./cover";
@@ -57,10 +57,10 @@ export async function Save({ game, full }: { game: Pick<Game, "slug" | "title">;
   return <SaveToggle slug={game.slug} title={game.title} saved={!!user?.saved?.includes(game.slug)} member={!!user} full={full} />;
 }
 
-/** Game of the day or month: on the picture of a card, and above the title on the game page. */
+/** A medal for the game of the day, a star for the month: on the picture of a card, and above the title on the game page. */
 export function Award({ label, href, note }: { label: string; href?: string; note?: string }) {
-  const name = `award-tag${label.includes("month") ? " is-month" : ""}`;
-  const inside = <><Medal weight="fill" aria-hidden />{label}</>;
+  const name = "award-tag", Icon = label.includes("month") ? Star : Medal;
+  const inside = <><Icon weight="fill" aria-hidden />{label}</>;
   return href ? <Link className={name} href={href} title={note}>{inside}</Link> : <span className={name}>{inside}</span>;
 }
 
