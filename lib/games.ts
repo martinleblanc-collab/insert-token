@@ -93,9 +93,9 @@ export const addGame = (game: Game) =>
   });
 
 export const getPlays = cache(async () => (await getShared<Record<string, number>>("plays")) ?? {});
-/** Recent plays per game. A play counts half after three days, a quarter after six, and so on. */
+/** Recent plays per game. A play counts half after a day, a quarter after two, and so on. */
 type Heat = Record<string, { n: number; at: number }>;
-const cool = (h: Heat[string] | undefined, now: number) => (h ? h.n * 0.5 ** ((now - h.at) / (3 * 864e5)) : 0);
+const cool = (h: Heat[string] | undefined, now: number) => (h ? h.n * 0.5 ** ((now - h.at) / 864e5) : 0);
 export const getHeat = cache(async () => {
   const now = Date.now();
   return Object.fromEntries(Object.entries((await getShared<Heat>("heat")) ?? {}).map(([slug, h]) => [slug, cool(h, now)]));
@@ -177,10 +177,13 @@ export function rankModels(games: Game[], plays: Record<string, number>) {
   };
 }
 
+/** Plays count half as much after a day, and the same plays weigh more for a game that just came out. Otherwise this is the same list as the most played. */
+const trend = (g: Game, heat: Record<string, number>) => (heat[g.slug] ?? 0) / (1 + Math.max(0, Date.now() - g.created) / 864e5) ** 0.8;
+
 export function sortGames(games: Game[], sort: Sort, plays: Record<string, number>, heat: Record<string, number> = {}) {
   const by: Record<Sort, (a: Game, b: Game) => number> = {
     featured: (a, b) => Number(!!b.featured) - Number(!!a.featured) || score(b) - score(a) || b.created - a.created,
-    hot: (a, b) => (heat[b.slug] ?? 0) - (heat[a.slug] ?? 0) || b.updated - a.updated,
+    hot: (a, b) => trend(b, heat) - trend(a, heat) || b.updated - a.updated,
     new: (a, b) => b.created - a.created,
     top: (a, b) => score(b) - score(a) || b.created - a.created,
     played: (a, b) => (plays[b.slug] ?? 0) - (plays[a.slug] ?? 0) || score(b) - score(a) || a.title.localeCompare(b.title),

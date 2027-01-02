@@ -36,8 +36,11 @@ export default async function Home() {
   const SHOWN = 8;
   const by = (sort: Sort) => sortGames(games, sort, plays, heat).slice(0, SHOWN);
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g).slice(0, SHOWN);
+  const hot = by("hot"), most = by("played");
+  // On a quiet or a new site these can be the same list. Then one tab is enough.
+  const same = hot.slice(0, 4).every((g, i) => g === most[i]);
   const tabs = [
-    { label: "Featured", href: "/games?sort=featured", games: featured }, { label: "Trending", href: "/games?sort=hot", games: by("hot") }, { label: "Popular", href: "/games?sort=played", games: by("played") },
+    { label: "Featured", href: "/games?sort=featured", games: featured }, { label: "Trending", href: "/games?sort=hot", games: hot }, ...(same ? [] : [{ label: "Popular", href: "/games?sort=played", games: most }]),
     { label: "Newest", href: "/games?sort=new", games: by("new") }, { label: "Top rated", href: "/games?sort=top", games: by("top") },
   ];
   const { ranked } = rankModels(games, plays);
