@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { Grid } from "@/components/bits";
+import { Featured } from "@/components/featured";
 import { Filters } from "@/components/filters";
 import { getHeat, getPlays, publicGames, searchGames, sortGames } from "@/lib/games";
 import { getPicks, today } from "@/lib/picks";
@@ -48,20 +49,22 @@ export default async function Games({ searchParams }: Props) {
     return `/games${p.size ? `?${p}` : ""}`;
   };
   const heading = genre === "Tech demo" ? "Tech demos" : genre ? `${genre} games` : model ? `Made with ${model}` : sort === "featured" ? "Featured games" : "Games";
+  // Without other filters, Featured shows our picks the way a magazine would.
+  const spotlight = sort === "featured" && !q && !genre && !tool && !model && !touch;
   const filtered = !!(q || genre || tool || model || touch || sort);
   return (
     <div className="wrap page browse">
-      <div className="browse-top"><h1>{heading}</h1><p className="muted count" role="status">{list.length === 1 ? "1 game" : `${list.length} games`}{q && <> for “{q}”</>}</p>{filtered && <Link className="browse-clear" href="/games">Clear filters</Link>}</div>
+      <div className="browse-top"><h1>{heading}</h1>{!spotlight && <p className="muted count" role="status">{list.length === 1 ? "1 game" : `${list.length} games`}{q && <> for “{q}”</>}</p>}{filtered && <Link className="browse-clear" href="/games">Clear filters</Link>}</div>
       {model && genre && <p className="muted">Made with {model}.</p>}
       <Filters now={{ q, genre, tool, sort, touch, model }} />
-      {list.length ? <><h2 className="sr">Results</h2><Grid games={list.slice((page - 1) * PER_PAGE, page * PER_PAGE)} /></> : (
+      {spotlight ? <Featured /> : list.length ? <><h2 className="sr">Results</h2><Grid games={list.slice((page - 1) * PER_PAGE, page * PER_PAGE)} /></> : (
         <div className="empty">
           <h2>No games found</h2>
           <p>Try fewer filters, or submit the first one.</p>
           <div className="row"><Link className="btn" href="/games">Clear filters</Link><Link className="btn btn-secondary" href="/submit">Submit a game</Link></div>
         </div>
       )}
-      {pages > 1 && (
+      {pages > 1 && !spotlight && (
         <nav className="row pager" aria-label="Pages">
           {page > 1 && <Link className="btn btn-secondary" href={href({ page: String(page - 1) })}>Previous</Link>}
           <span>Page {page} of {pages}</span>

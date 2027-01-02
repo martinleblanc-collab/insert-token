@@ -20,9 +20,9 @@ export async function Plays({ slug }: { slug: string }) {
 }
 
 /** A percentage once there are enough ratings, and before that the number of people who love it. Nothing when nobody does yet. */
-const Rating = ({ game }: { game: Game }) => !enoughRatings(game) ? <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{game.loveCount}</strong></> : <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>;
+export const Rating = ({ game }: { game: Game }) => !enoughRatings(game) ? <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{game.loveCount}</strong></> : <><Heart weight="fill" aria-hidden /><span className="sr">Loved by </span><strong>{percent(loved(game))}</strong><span className="muted">({game.ratingCount}<span className="sr"> {game.ratingCount === 1 ? "rating" : "ratings"}</span>)</span></>;
 
-const hasRating = (g: Game) => enoughRatings(g) || !!g.loveCount;
+export const hasRating = (g: Game) => enoughRatings(g) || !!g.loveCount;
 
 /** Rating, comments and plays at the top of the game page. */
 export function Stats({ game }: { game: Game }) {
@@ -42,7 +42,7 @@ export function Freshness({ game }: { game: Game }) {
 }
 
 /** "Played 5 min ago" when someone played it in the last day, otherwise when it was added or updated. */
-async function LastPlayed({ game }: { game: Game }) {
+export async function LastPlayed({ game }: { game: Game }) {
   const at = (await getLastPlayed())[game.slug] ?? 0, min = Math.floor((Date.now() - at) / 6e4);
   if (min >= 24 * 60) return <Freshness game={game} />;
   return <span className={min < 60 ? "is-live" : undefined}>Played {min < 1 ? "just now" : min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ago`}</span>;

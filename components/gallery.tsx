@@ -49,7 +49,7 @@ export function CardClip({ src }: { src: string }) {
   const [on, setOn] = useState(false);
   const spot = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const card = spot.current?.closest(".card");
+    const card = spot.current?.closest(".card, .spot");
     if (!card || !matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
     const start = () => setOn(true), stop = () => setOn(false);
     card.addEventListener("pointerenter", start); card.addEventListener("pointerleave", stop);
