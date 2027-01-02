@@ -14,7 +14,7 @@ import { Family } from "@/components/family";
 import { Cover } from "@/components/cover";
 import { GenreIcon } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
-import { WhenBack } from "@/components/refresher";
+import { RateGate } from "@/components/refresher";
 import { CopyText } from "@/components/from-post";
 import { Visit } from "@/components/stats";
 import { canSeeStats } from "@/lib/stats";
@@ -159,8 +159,7 @@ export default async function GamePage({ params, searchParams }: Props) {
               </div>
             )}
             {owner ? <p className="muted">You made this, so you can reply to reviews but not write one.</p>
-              : tried || mine ? <>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} mails={emailOn()} /></>
-              : <div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /><WhenBack /></div>}
+              : <RateGate slug={slug} open={tried || !!mine} locked={<div className="note played-first"><p>Play the game first, then rate it here.</p><PlayButton game={{ slug, title: game.title, kind: game.kind, url: game.url }} className="btn btn-secondary btn-sm" /></div>}>{waiting && <p className="note">Thanks for your rating. A moderator looks at it before it shows and counts. We check some ratings to keep the ratings fair.</p>}<LoveForm slug={slug} mine={mine && { love: loves(mine), text: mine.text }} member={!!user} mails={emailOn()} /></RateGate>}
             {!reviews.length && !owner && <p>Be the first to rate it. It takes one tap, and the first one means the most to a maker.</p>}
             <ul className="reviews">
               {reviews.slice(0, 200).map((r) => (
