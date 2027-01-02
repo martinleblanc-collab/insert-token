@@ -39,6 +39,10 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ publis
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGame((await params).slug);
+  if (game?.hidden) {
+    const user = await getUser();
+    if (user && (user.handle === game.maker || isStaff(user))) return { title: `${game.title} (not public)`, robots: { index: false } };
+  }
   if (!game || game.hidden) return { title: "Game not found", robots: { index: false } };
   const kind = game.genre === "Tech demo" ? "tech demo" : `${game.genre.toLowerCase()} game`;
   // The short description alone doesn't say what the page is, so search results get a sentence more.
