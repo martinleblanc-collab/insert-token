@@ -4,7 +4,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The starter games are read from disk at request time, so they must ship with the functions.
   outputFileTracingIncludes: { "/**": ["./games/*.html"], "/guides/*/opengraph-image*": ["./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"], "/blog/*/opengraph-image*": ["./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"], "/games/*/opengraph-image*": ["./public/house/*/1.jpg", "./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"], "/opengraph-image*": ["./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"], "/badge/**": ["./node_modules/@expo-google-fonts/chakra-petch/600SemiBold/*.ttf"] },
-  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
+  // Going back to a page within half a minute shows it at once. Saving something always loads it again.
+  experimental: { staleTimes: { dynamic: 30 }, serverActions: { bodySizeLimit: "4.5mb" } },
   // Every vercel.app address leads to the real one. /publish and /mcp stay, so snippets copied earlier still work.
   async redirects() {
     if (process.env.VERCEL_ENV !== "production") return [];

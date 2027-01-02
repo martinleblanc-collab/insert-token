@@ -4,12 +4,11 @@
 // Every write is a compare-and-swap, so simultaneous writes never overwrite each other.
 import "server-only";
 import { get, put, del, list, BlobPreconditionFailedError } from "@vercel/blob";
-import { attachDatabasePool } from "@vercel/functions";
+import { attachDatabasePool, getCache, waitUntil } from "@vercel/functions";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
-import { revalidateTag, unstable_cache } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 
 export class UserError extends Error {}
@@ -61,7 +60,8 @@ const STEPS = 3;
 
 /** Creates the table, and the first time copies everything over from the storage used before. Once that's done it's a single quick question. */
 async function prepare(p: Pool) {
-  const c = await p.connect();
+  const start = Date.now(), c = await p.connect();
+  console.log(`database: connected in ${Date.now() - start} ms, ${/\.([a-z]+-[a-z]+-\d)\./.exec(databaseUrl() ?? "")?.[1] ?? "local"}`);
   try {
     const steps = await c.query("select value->>'steps' as n from docs where key = 'meta/ready'").catch((e) => { if (e.code === "42P01") return null; throw e; });
     if (Number(steps?.rows[0]?.n) >= STEPS) return;
@@ -205,8 +205,8 @@ const files: Backend = {
 
 const backend = () => (databaseUrl() ? postgres : files);
 
-export const getDoc = async <T>(key: string) => (await backend().read(key)).value as T | null;
-export const deleteDoc = async (key: string) => { await backend().remove(key); changed(key); };
+export const getDoc = <T>(key: string) => through<T>(key, async () => (await backend().read(key)).value as T | null);
+export const deleteDoc = async (key: string) => { await backend().remove(key); await changed(key, null); };
 /** Every document whose key starts like this. For admin pages, not for pages everyone opens. */
 export async function listDocs<T>(prefix: string): Promise<{ key: string; value: T }[]> {
   if (databaseUrl()) return (await (await db()).query("select key, value from docs where starts_with(key, $1) and (expires is null or expires > now())", [prefix])).rows as { key: string; value: T }[];
@@ -220,7 +220,7 @@ async function swap(key: string, fn: (current: unknown) => unknown, ttlDays?: nu
     const { value, tag } = await backend().read(key);
     const next = await fn(value);
     if (next === null) return next;
-    if (await backend().write(key, next, tag, ttlDays)) { changed(key); return next; }
+    if (await backend().write(key, next, tag, ttlDays)) { await changed(key, next); return next; }
     await new Promise((r) => setTimeout(r, 15 * (attempt + 1) + Math.random() * 100));
   }
   throw new UserError("The site is busy right now. Try again in a moment.");
@@ -237,8 +237,7 @@ const COLLECTIONS = ["games", "skills"];
 
 export async function listItems<T extends { slug: string }>(name: string): Promise<T[]> {
   if (!databaseUrl()) return (await getDoc<T[]>(name)) ?? [];
-  const { rows } = await (await db()).query("select value from docs where key like $1 order by key", [`${name}/%`]);
-  return rows.map((r) => r.value as T);
+  return (await through<T[]>(name, async () => (await (await db()).query("select value from docs where key like $1 order by key", [`${name}/%`])).rows.map((r) => r.value as T))) ?? [];
 }
 /** Return null from fn to remove the item. */
 export async function updateItem<T extends { slug: string }>(name: string, slug: string, fn: (current: T | null) => T | null | Promise<T | null>) {
@@ -258,33 +257,44 @@ export async function updateItem<T extends { slug: string }>(name: string, slug:
   });
 }
 
-/* ---------- Lists that nearly every page shows ----------
-   The database goes to sleep when nobody is here and needs about a second to wake up. Someone who is only looking around gets these
-   from Vercel's cache instead, at most a minute behind while the site is in use. Everyone else reads the database: signed-in people
-   always see their own changes right away, and so do forms, AI agents and scheduled jobs. */
+/* ---------- What pages read ----------
+   The database goes to sleep when nobody is here and needs about a second to wake up, and every question to it takes time. So pages read
+   these from Vercel's cache. Every write puts the new value there as well, so a change shows right away. A copy older than a minute is
+   still shown, and checked against the database in the background. Forms, AI agents and scheduled jobs always read the database itself. */
 
-const SHARED = ["games", "plays", "heat", "players", "picks", "posts"] as const;
-type Shared = (typeof SHARED)[number];
-/** Play counts change all the time, so they only get refreshed once a minute. The others are refreshed when someone changes them. */
-const COUNTS: readonly string[] = ["plays", "heat", "players"];
+const CACHED = ["games", "skills", "plays", "heat", "players", "picks", "posts", "users", "notes", "inbox", "reviews", "comments", "held", "reports", "played"];
+const FRESH = 60_000, KEEP = 86400;
+type Copy = { v: unknown; at: number };
+const cached = (key: string) => !!process.env.DATABASE_URL && CACHED.includes(key.split("/")[0]);
+// The full key, not the short fingerprint that is the default: two documents must never share a place.
+const store = () => getCache({ namespace: "docs", keyHashFunction: (key) => key });
+const remember = (key: string, v: unknown) => store().set(key, { v: v ?? null, at: Date.now() } satisfies Copy, { ttl: KEEP }).catch((e) => console.error("cache", key, e));
 
+/** True when someone opens a page, not when they send something. */
 async function looking() {
   try {
     const h = await headers();
-    return !(await cookies()).has("omp_session") && !h.has("next-action") && (h.has("rsc") || !!h.get("accept")?.includes("text/html"));
+    return !h.has("next-action") && !h.has("content-type") && !h.has("authorization") && (h.has("sec-fetch-site") || !!h.get("accept")?.includes("text/html"));
   } catch (e) {
     unstable_rethrow(e);
     return false;
   }
 }
-export async function getShared<T>(key: Shared): Promise<T | null> {
-  const read = () => (key === "games" ? listItems(key) : getDoc(key)) as Promise<T | null>;
-  return databaseUrl() && (await looking()) ? unstable_cache(read, ["shared", key], { tags: [`shared-${key}`], revalidate: 60 })() : read();
+async function through<T>(key: string, read: () => Promise<T | null>): Promise<T | null> {
+  if (!cached(key) || !(await looking())) return read();
+  const copy = (await store().get(key).catch(() => null)) as Copy | null;
+  if (copy && Date.now() - copy.at < FRESH) return copy.v as T | null;
+  const load = async () => { const v = await read(); await remember(key, v); return v; };
+  if (!copy) return load();
+  waitUntil(load().catch((e) => console.error("cache", key, e)));
+  return copy.v as T | null;
 }
-function changed(key: string) {
+/** After a write. Games and skills are kept as whole lists, so those are read again. */
+async function changed(key: string, value: unknown) {
+  if (!cached(key)) return;
   const name = key.split("/")[0];
-  if (!databaseUrl() || COUNTS.includes(name) || !(SHARED as readonly string[]).includes(name)) return;
-  try { revalidateTag(`shared-${name}`, { expire: 0 }); } catch (e) { console.error("cache", key, e); }
+  if (COLLECTIONS.includes(name)) await store().delete(name).catch((e) => console.error("cache", key, e));
+  else await remember(key, value);
 }
 
 /* ---------- Files ---------- */

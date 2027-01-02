@@ -10,6 +10,7 @@ import "./motion.css";
 import "./menus.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { QuickLink } from "@/components/quick-link";
 import { Pulse } from "@/components/pulse";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
@@ -56,7 +57,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [unread, fresh, queue] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle), isStaff(user) ? queueCount() : 0]) : [0, 0, 0];
+  const [unread, fresh, queue] = user ? await Promise.all([unreadCount(user.handle), unseenCount(user.handle), isStaff(user) ? queueCount(user.handle) : 0]) : [0, 0, 0];
   const day = await gameOfToday();
   return (
     <html lang="en" data-theme={await getTheme()} suppressHydrationWarning>
@@ -64,7 +65,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <a className="skip" href="#main">Skip to content</a>
         <header className="top">
           <div className="wrap top-in">
-            <Link className="logo" href="/"><Logo /></Link>
+            <QuickLink className="logo" href="/"><Logo /></QuickLink>
             <Mega feature={day && <GameCard game={day} label="Game of the day" />} unread={user ? unread : null} account={<>{isStaff(user) && <Link href="/admin">Moderation{queue > 0 && ` (${queue})`}</Link>}{user && <Link href="/saved">Saved games</Link>}<Link href={user ? `/u/${user.handle}` : "/login"}>{user ? user.name : "Sign in"}</Link></>} theme={<ThemeToggle />} />
             <div className="top-user">
               <ThemeToggle />

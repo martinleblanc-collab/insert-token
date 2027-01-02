@@ -33,7 +33,7 @@ export default async function Home() {
   const day = gameOfDay(games, picks);
   const month = games.find((g) => g.slug === picks.month[today().slice(0, 7)]?.slug);
   const label = (g: Game) => (g === day ? "Game of the day" : g === month ? "Game of the month" : undefined);
-  const SHOWN = 8;
+  const SHOWN = 16;
   const by = (sort: Sort) => sortGames(games, sort, plays, heat).slice(0, SHOWN);
   const featured = [...new Set([day, month, ...turns(games), ...sortGames(games, "top", plays)])].filter((g) => !!g).slice(0, SHOWN);
   const hot = by("hot"), most = by("played");

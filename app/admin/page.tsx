@@ -38,7 +38,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const held = (await Promise.all((await getHeld()).filter((h) => !h.ok).map(async (h) => ({ ...h, game: games.find((g) => g.slug === h.slug), review: (await getAllReviews(h.slug)).find((r) => r.handle === h.handle) })))).filter((h) => h.game && h.review);
   const [fresh, decisions] = await Promise.all([gamesToReview(), getDecisions()]);
   const sent = games.filter((g) => g.review && g.review.state !== "waiting");
-  const todo = fresh.length + held.length + open.length + waiting.length;
+  const todo = fresh.length + held.filter((h) => h.handle !== user.handle).length + open.length + waiting.length;
   const day = today();
   return (
     <div className="wrap page">
@@ -74,7 +74,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             {h.review!.text && <blockquote className="reply pre">{h.review!.text}</blockquote>}
             <p className="muted">{WHY[h.why]}</p>
             <div className="row small">
-              <form action={approveReview}><input type="hidden" name="slug" value={h.slug} /><input type="hidden" name="handle" value={h.handle} /><button className="link">Approve</button></form>
+              {h.handle === user.handle ? <span className="muted">This is your own rating, so someone else on the team has to approve it.</span> : <form action={approveReview}><input type="hidden" name="slug" value={h.slug} /><input type="hidden" name="handle" value={h.handle} /><button className="link">Approve</button></form>}
               <form action={deleteReview}><input type="hidden" name="slug" value={h.slug} /><input type="hidden" name="handle" value={h.handle} /><button className="link">Delete review</button></form>
             </div>
           </li>
