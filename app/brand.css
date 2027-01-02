@@ -4,8 +4,8 @@
 :root {
   --display: "Chakra Petch", "Inter Variable", system-ui, sans-serif; --mono: "Kode Mono Variable", ui-monospace, monospace;
   /* The palette. Violet carries light text, the others dark text (--on-color). --link is the only one used for text. */
-  --on-color: #0e022c; --violet: #6d40f6; --magenta: #fb28fe; --flame: #ff632d; --lemon: #f9e600; --cyan: #00f0f8; --link: light-dark(#6d40f6, #c0aaff);
-  --lemon-bg: light-dark(#fdf8c4, #28250c); --cyan-bg: light-dark(#dcfbfc, #0d2426); --magenta-bg: light-dark(#ffe6ff, #2b142c); --violet-bg: light-dark(#eee6ff, #1f182e);
+  --on-color: #0e022c; --violet: #6d40f6; --magenta: #fb28fe; --flame: #ff632d; --month: #f3b6f4; --lemon: #f9e600; --cyan: #00f0f8; --link: light-dark(#6d40f6, #c0aaff);
+  --lemon-bg: light-dark(#fdf8c4, #323014); --cyan-bg: light-dark(#dcfbfc, #142d2f); --magenta-bg: light-dark(#ffe6ff, #351d36); --violet-bg: light-dark(#eee6ff, #2a223c);
   --t-title: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); --t-heading: 1.0625rem; --t-body: .9375rem; --t-small: .8125rem;
   --s6: 2.5rem; --s7: 3.5rem; --s8: 6rem;
   --round-image: .125rem; --round: .375rem; --round-sm: .3125rem; --width: 70rem;
@@ -61,7 +61,7 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 /* ---------- Mono labels. Black tabs name a section or an image. Small facts are set in the same type ---------- */
 .tags, .head h2, :is(.page, .game-main) > section:not(.panel) > h2:first-child, .shelf-tabs button, .foot-title, .mega-title, .game-info h2 { font-family: var(--mono); font-size: .75rem; font-weight: 600; line-height: 1rem; letter-spacing: .07em; text-transform: uppercase; }
 .stats, .card-meta, .badge, .game-info dt, .review-by > .muted, .browse-top p, .spread, .gallery-video { font-family: var(--mono); font-size: .75rem; letter-spacing: 0; }
-.tags { display: flex; flex-wrap: wrap; } .tags > * { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .625rem; background: var(--ink); color: var(--bg); text-decoration: none; } .tags svg { width: .875rem; height: .875rem; } main p.tags a:hover { background: var(--violet); color: var(--on-main); } .award-tag { display: inline-flex; align-items: center; gap: .375rem; width: fit-content; padding: .375rem .875rem .375rem .625rem; background: var(--lemon); color: var(--on-color); font: 600 .75rem/1rem var(--mono); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; } .award-tag.is-month { background: var(--magenta); } .award-tag svg { width: .875rem; height: .875rem; } a.award-tag:hover { background: var(--ink); color: var(--bg); }
+.tags { display: flex; flex-wrap: wrap; } .tags > * { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .625rem; background: var(--ink); color: var(--bg); text-decoration: none; } .tags svg { width: .875rem; height: .875rem; } main p.tags a:hover { background: var(--violet); color: var(--on-main); } .award-tag { display: inline-flex; align-items: center; gap: .375rem; width: fit-content; padding: .375rem .875rem .375rem .625rem; background: var(--lemon); color: var(--on-color); font: 600 .75rem/1rem var(--mono); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; } .award-tag.is-month { background: var(--month); } .award-tag svg { width: .875rem; height: .875rem; } a.award-tag:hover { background: var(--ink); color: var(--bg); }
 .card-top .award-tag { position: absolute; left: 0; bottom: .625rem; }
 .tags + .card-top .cover, .tags + .gallery .gallery-main { border-top-left-radius: 0; } .card { gap: 0; } .card h3 { margin-bottom: .125rem; } 
 .head, .shelf .shelf-top, :is(.page, .game-main) > section:not(.panel):has(> h2:first-child) { border-top: 2px solid var(--ink); } .head { align-items: center; } .head h2, :is(.page, .game-main) > section:not(.panel) > h2:first-child { width: fit-content; padding: .4375rem .75rem; background: var(--ink); color: var(--bg); } :is(.page, .game-main) > section:not(.panel) > h2:first-child { margin-bottom: var(--s2); }
@@ -95,7 +95,7 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 
 /* ---------- Browse: title, one row of filters, games ---------- */
 .page.browse { gap: var(--s3); padding-top: var(--s5); } .browse-top { display: flex; align-items: baseline; gap: .75rem; } .browse-top h1 { font-size: 1.625rem; } .browse-top p { font-size: var(--t-small); } .browse-clear { margin-left: auto; padding: .25rem .5rem; border-radius: .375rem; color: var(--soft); font-size: var(--t-small); text-decoration: none; } .browse-clear:hover { background: var(--surface-2); color: var(--ink); }
-.page.browse .filters { display: flex; flex-wrap: nowrap; gap: var(--s2); } .browse .filters .search-box { flex: 1; min-width: 0; } .browse .filters .search-box input:not([type=checkbox], [type=radio], [type=file], [type=hidden]) { min-height: 2.25rem; font-size: .875rem; } .filter-menus { display: flex; flex: none; gap: var(--s2); } .filters .is-set { border-color: var(--ink); background-color: var(--surface); } .filters[aria-busy=true] ~ * { opacity: .5; } .browse > .grid { gap: var(--s5) var(--s4); margin-top: var(--s2); }
+.page.browse .filters { display: flex; flex-wrap: nowrap; gap: var(--s2); } .browse .filters .search-box { flex: 1; min-width: 0; } .browse .filters .search-box input:not([type=checkbox], [type=radio], [type=file], [type=hidden]) { min-height: 2.25rem; font-size: .875rem; } .filter-menus { display: flex; flex: none; gap: var(--s2); } .filters .is-set { border-color: var(--ink); --under: var(--surface); background-color: var(--surface); } .filters[aria-busy=true] ~ * { opacity: .5; } .browse > .grid { gap: var(--s5) var(--s4); margin-top: var(--s2); }
 
 /* ---------- Skills ---------- */
 .page.skills-page > section { margin-top: var(--s3); gap: var(--s4); } .skills-page > .lead { max-width: 46rem; } #install > * { max-width: 46rem; } #install > h2 { margin-bottom: 0; }
@@ -104,7 +104,7 @@ html { scroll-padding-top: 5rem; } .page { padding-top: var(--s7); }
 .skill-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: auto; } .skill-foot span { color: var(--soft); font: .6875rem/1.4 var(--mono); } .skill-foot .btn { flex: none; } .apps .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .apps .tabs button { flex: none; } .apps .code-box { overflow-wrap: anywhere; font-size: var(--t-small); }
 
 /* ---------- Light and dark. The footer and the gallery look the same in both ---------- */
-.foot, .gallery-main, .gallery-row, .mega-shade { color-scheme: light; --bg: #fcfaff; --ink: #0e022c; }
+.foot, .gallery-main, .gallery-row { color-scheme: light; --bg: #fcfaff; --ink: #0e022c; }
 .theme { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--round-sm); background: none; color: var(--soft); cursor: pointer; } .theme:hover { background: var(--surface-2); color: var(--ink); } .theme svg { width: 1.125rem; height: 1.125rem; }
 .theme-sun, [data-theme=dark] .theme-moon { display: none; } [data-theme=dark] .theme-sun { display: block; } @media (prefers-color-scheme: dark) { html:not([data-theme]) .theme-moon { display: none; } html:not([data-theme]) .theme-sun { display: block; } }
 

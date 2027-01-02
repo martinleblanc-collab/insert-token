@@ -3,10 +3,10 @@
 :root {
   /* Color, as light and dark. Never pure white or pure black. A part that stays the same in both sets its own color-scheme. */
   color-scheme: light dark;
-  --bg: light-dark(#fcfaff, #0b0a0d); --ink: light-dark(#0e022c, #f3f1f7); --soft: light-dark(#645a80, #a8a3b3);
-  --surface: light-dark(#f5f0ff, #151418); --surface-2: light-dark(#ece4ff, #201e25); --line: light-dark(#e8dfff, #26232b); --edge: light-dark(#d6c8fa, #3a3641); --field: light-dark(#9c8cc6, #77717f);
+  --bg: light-dark(#fcfaff, #17161b); --ink: light-dark(#0e022c, #f3f1f7); --soft: light-dark(#645a80, #b0abbb);
+  --surface: light-dark(#f5f0ff, #201f25); --surface-2: light-dark(#ece4ff, #2b2932); --line: light-dark(#e8dfff, #302d37); --edge: light-dark(#d6c8fa, #46424f); --field: light-dark(#9c8cc6, #837d8c);
   --main: #6d40f6; --main-hover: light-dark(#270370, #8660ff); --on-main: #fcfaff;
-  --bad: light-dark(#b3261e, #ff8f80); --bad-hover: light-dark(#8f1d17, #ffb0a5); --bad-bg: light-dark(#ffe9e2, #341613); --good-bg: light-dark(#dcfbfc, #0d2426);
+  --bad: light-dark(#b3261e, #ff8f80); --bad-hover: light-dark(#8f1d17, #ffb0a5); --bad-bg: light-dark(#ffe9e2, #3d1d19); --good-bg: light-dark(#dcfbfc, #142d2f);
 
   /* Type. Four sizes, two weights. */
   --font: "Inter Variable", system-ui, sans-serif; --mono: ui-monospace, Menlo, Consolas, monospace;
