@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const all = pageMeta({ title: "Free vibe coded games", description: "Find free browser games made with AI. Search by genre, AI tool, model and rating, and play right away without an account.", path: "/games" });
   return only ? { ...all, alternates: { canonical: genreHref(genre) } } : all;
 }
-const PER_PAGE = 24;
+const PER_PAGE = 48;
 
 export default async function Games({ searchParams }: Props) {
   const raw = await searchParams;

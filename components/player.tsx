@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, ArrowLeft, ArrowsOut, Heart, X } from "@phosphor-icons/react/dist/ssr";
 import { countPlay } from "@/app/actions";
+import { tellPlayed } from "./played";
 
 const MAX_SAVE = 200_000;
 
@@ -32,7 +33,7 @@ export function Player({ slug, title, src, panel, ask }: { slug: string; title: 
       if (document.hidden || --left > 0) return;
       clearInterval(clock);
       try { if (sessionStorage.getItem(`played:${slug}`)) return; sessionStorage.setItem(`played:${slug}`, "1"); } catch {}
-      void countPlay(slug).catch(() => {});
+      void countPlay(slug).then(() => tellPlayed(slug, true)).catch(() => {});
     }, 1000);
     // For the developer's stats: how long a session is, how far it gets and what breaks. See lib/sessions.ts.
     let total = 0, was = 0, fresh = 1, load: number | undefined, steps: string[] = [], errors: string[] = [];

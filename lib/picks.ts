@@ -1,14 +1,14 @@
 import "server-only";
 import { cache } from "react";
 import type { Game } from "./games";
-import { getShared } from "./store";
+import { getDoc } from "./store";
 import { TIME_ZONE } from "./site";
 
 export type Pick = { slug: string; note: string };
 /** Keys are "2026-12-30" for days and "2026-12" for months. */
 export type Picks = { day: Record<string, Pick>; month: Record<string, Pick> };
 
-export const getPicks = cache(async (): Promise<Picks> => (await getShared<Picks>("picks")) ?? { day: {}, month: {} });
+export const getPicks = cache(async (): Promise<Picks> => (await getDoc<Picks>("picks")) ?? { day: {}, month: {} });
 
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const pickLabel = (key: string) =>
