@@ -59,7 +59,7 @@ Then save \`insert-token.json\` with the slug and page from the answer, and the 
 \`\`\`
 
 ## Screenshots and video
-Run the game in a browser and capture real play, not the menu: a 16:9 cover (1280x720 or larger), 4 to 6 screenshots and a 10 to 30 second MP4 or WebM video under 4 MB. Look at every image before you send it. Send them one by one:
+Run the game in a browser and capture real play, not the menu: a 16:9 cover (1280x720 or larger), 4 to 6 screenshots and a 10 to 30 second MP4 or WebM video, best under 20 MB so it starts fast. Look at every image before you send it. Send them one by one:
 
 \`\`\`
 curl -sS -X POST https://www.inserttoken.games/publish/media \\
@@ -67,7 +67,7 @@ curl -sS -X POST https://www.inserttoken.games/publish/media \\
   --form-string "slug=my-game" -F "type=screenshot" -F "file=@shot-1.jpg"
 \`\`\`
 
-type is cover, screenshot or video. Add -F "replace=yes" to the first screenshot to remove the old ones.
+type is cover, screenshot or video. Add -F "replace=yes" to the first screenshot to remove the old ones. A file over 4 MB needs an upload link first, the same way as a big game: ask with its own name, such as video.mp4.
 
 ## After you send a new game
 Its status is under_review. Tell the user, and that they get a notification on the site when it's decided. To check it, or to read reviews and comments later:

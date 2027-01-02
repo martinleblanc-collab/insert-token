@@ -1,7 +1,7 @@
 import "server-only";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { deleteFiles, putFile, UserError } from "./store";
-import { MAX_GAME, MAX_GAME_MB, MAX_UPLOAD } from "./site";
+import { MAX_GAME, MAX_GAME_MB, MAX_IMAGE_MB } from "./site";
 
 const TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
@@ -63,7 +63,6 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
 export async function readGameFiles(file: File | null, pasted: string): Promise<Record<string, Uint8Array>> {
   if (pasted.trim()) {
     const code = pasted.trim().replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "");
-    if (code.length > MAX_UPLOAD) throw new UserError("The code is larger than 4 MB. Save it as an .html file and upload that instead.");
     checkHtml(code);
     return { "index.html": strToU8(code) };
   }
@@ -83,22 +82,29 @@ export async function saveGameFiles(slug: string, version: number, files: Record
 }
 
 export const saveCover = (slug: string, version: number, file: File) => saveImage(`covers/${slug}/${version}`, file);
-export const saveShot = (slug: string, id: string, file: File) => saveImage(`shots/${slug}/${id}/0`, file, 2);
+export const saveShot = (slug: string, id: string, file: File) => saveImage(`shots/${slug}/${id}/0`, file);
 /** A short gameplay video. */
 export async function saveClip(slug: string, id: string, file: File) {
-  if (file.size > MAX_UPLOAD) throw new UserError("The video is larger than 4 MB. Make it shorter or smaller, or use a YouTube link.");
+  if (file.size > MAX_GAME) throw new UserError(`The video is larger than ${MAX_GAME_MB} MB. Make it shorter or smaller, or use a YouTube link.`);
   const b = new Uint8Array(await file.arrayBuffer());
   const mp4 = strFromU8(b.slice(4, 8)) === "ftyp", webm = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
   if (!mp4 && !webm) throw new UserError("The video must be an MP4 or WebM file.");
   await putFile(`clips/${slug}/${id}/0`, b, mp4 ? "video/mp4" : "video/webm");
 }
-export async function saveImage(path: string, file: File, mb = 1) {
-  if (file.size > mb * 1024 * 1024) throw new UserError(`The image is larger than ${mb} MB.`);
+/** Big images are stored in the largest size we ever show, so pages stay quick. */
+export async function saveImage(path: string, file: File) {
+  if (file.size > MAX_IMAGE_MB * 1024 * 1024) throw new UserError(`The image is larger than ${MAX_IMAGE_MB} MB.`);
   const b = new Uint8Array(await file.arrayBuffer());
   const jpg = b[0] === 0xff && b[1] === 0xd8;
   const webp = strFromU8(b.slice(0, 4)) === "RIFF" && strFromU8(b.slice(8, 12)) === "WEBP";
   const png = b[0] === 0x89 && b[1] === 0x50;
   if (!jpg && !webp && !png) throw new UserError("The image must be a JPG, PNG or WebP image.");
+  if (b.length > 1.5e6) {
+    const { default: sharp } = await import("sharp");
+    const small = await sharp(b, { limitInputPixels: 100_000_000 }).rotate().resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true }).webp({ quality: 88 }).toBuffer().catch(() => null);
+    if (!small) throw new UserError("That image couldn't be read. Try a smaller JPG or PNG.");
+    return putFile(path, new Uint8Array(small), "image/webp");
+  }
   await putFile(path, b, jpg ? "image/jpeg" : png ? "image/png" : "image/webp");
 }
 

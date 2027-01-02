@@ -32,7 +32,7 @@ const fields = {
   allow_remixes: z.boolean().optional().describe("True if the user agrees that others may take the code and publish their own version, with credit. Ask them"),
   works_on_phones: z.boolean().describe("True only if the game has touch controls"),
 };
-const html = z.string().describe("The complete HTML file, from <!doctype html> to </html>. Never shorten it. About 4 MB at most. For a bigger game or a .zip, use get_game_upload");
+const html = z.string().describe("The complete HTML file, from <!doctype html> to </html>. Never shorten it. For a game over 4 MB or a .zip, use get_game_upload instead");
 const uploadId = z.string().max(60).optional().describe("The id from get_game_upload, for a .zip or a game over 4 MB");
 const optional = <T extends z.ZodRawShape>(shape: T) => z.object(shape).partial().shape;
 
@@ -87,9 +87,9 @@ function build(user: User, isStaff: boolean, origin: string) {
   }));
 
   server.registerTool("get_game_upload", {
-    title: "Upload a big game", description: `Gives a link to send a game file to: a .zip with index.html at the top, or an .html file, ${MAX_GAME_MB} MB at most. Then call publish_game or update_game with the upload id.`,
+    title: "Upload a big file", description: `Gives a link to send a big file to. A game (.zip with index.html at the top, or .html) or a video (.mp4, .webm), ${MAX_GAME_MB} MB at most, or an image. For a game, then call publish_game or update_game with the upload id. For a video or an image, send the id as get_media_upload explains.`,
     inputSchema: z.object({ file_name: z.string().max(200).describe("Such as game.zip") }), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  }, ({ file_name }) => reply(async () => { const { id, url } = await openUpload(user, file_name); return { upload: id, send_with: `curl -sS -X PUT -T ${/\.zip$/i.test(file_name) ? "game.zip" : "game.html"} "${url}"`, works_for: "1 hour" }; }));
+  }, ({ file_name }) => reply(async () => { const { id, url } = await openUpload(user, file_name); return { upload: id, send_with: `curl -sS -X PUT -T ${/^[\w.-]+$/.test(file_name) ? file_name : "FILE"} "${url}"`, works_for: "1 hour" }; }));
 
   server.registerTool("get_media_upload", {
     title: "Add screenshots and video", description: "Explains how to send a cover, screenshots and a gameplay video for one of the user's games, with a code that works for a day.",

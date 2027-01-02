@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import * as act from "@/app/actions";
-import { GENRES, MAX_GAME, MAX_GAME_MB, MAX_SHOTS, MAX_UPLOAD, mediaUrl, SERVICES, TOOLS } from "@/lib/site";
+import { GENRES, MAX_GAME, MAX_GAME_MB, MAX_SHOTS, mediaUrl, ONE_REQUEST, SERVICES, TOOLS } from "@/lib/site";
 import { startUpload } from "@/app/upload-actions";
 import { cropImage, Field, Message, shrink, useForm } from "./form-kit";
 
@@ -19,7 +19,7 @@ async function shrinkShots(form: FormData) {
     } catch { return "One of the screenshots couldn't be read. Try JPG or PNG images."; }
   }
 }
-/** Sends a big game straight to storage and says how far it is. */
+/** Sends a big file straight to storage and says how far it is. */
 async function sendFile(f: File, onPart: (n: number) => void): Promise<{ id?: string; error?: string }> {
   onPart(0);
   const to = await startUpload(f.name, f.size);
@@ -46,29 +46,36 @@ type From = { slug: string; title: string; genre: string; controls: string; touc
 export function GameForm({ game, from, models }: { game?: Editable; from?: From; models: string[] }) {
   const { pending, onSubmit, error } = useForm(game ? act.editGame : act.submitGame);
   const [source, setSource] = useState<Source>(game?.kind === "link" ? "link" : game ? "file" : "paste");
-  const [busy, setBusy] = useState(false), [part, setPart] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false), [part, setPart] = useState<string | null>(null);
   const options: [Source, string][] = game ? [["file", "Upload a file"], ["paste", "Paste code"], ["link", "Open my own site"]]
     : [["paste", "Paste code"], ["file", "Upload a file"], ...(from ? [] : [["link", "Link to it"] as [Source, string]])];
   // An uploaded game keeps its file unless a new one is added. A linked game needs one to move here.
   const need = !game || game.kind === "link";
 
   const prepare = async (form: FormData) => {
-    const f = form.get("file");
-    if (f instanceof File && f.size > MAX_GAME) return `The file is larger than ${MAX_GAME_MB} MB. Host it elsewhere and submit a link instead.`;
-    const clip = form.get("clip");
-    if (clip instanceof File && clip.size > MAX_UPLOAD) return "The video is larger than 4 MB. Make it shorter or smaller, or use a YouTube link.";
+    for (const [key, what] of [["file", "game"], ["clip", "video"]]) {
+      const f = form.get(key);
+      if (f instanceof File && f.size > MAX_GAME) return `The ${what} is larger than ${MAX_GAME_MB} MB. ${key === "file" ? "Host it elsewhere and submit a link instead." : "Make it shorter, or use a YouTube link."}`;
+    }
     setBusy(true);
     try {
       const problem = (await cropImage(form, "cover", 960, 540)) || (await shrinkShots(form));
-      const total = [...form.values()].reduce((n, v) => n + (v instanceof File ? v.size : 0), 0);
-      if (problem || total <= 4.3e6) return problem || undefined;
-      if (f instanceof File && f.size) {
-        const sent = await sendFile(f, setPart);
+      if (problem) return problem;
+      // One request has room for a few MB. The biggest files go ahead of it, straight to storage, until the rest fits.
+      const size = (v: FormDataEntryValue) => (v instanceof File ? v.size : new Blob([v]).size);
+      while ([...form.values()].reduce((n, v) => n + size(v), 0) > ONE_REQUEST) {
+        const [key, big] = [...form.entries()].filter(([k, v]) => v instanceof File || k === "code").sort((x, y) => size(y[1]) - size(x[1]))[0] ?? [];
+        if (!key || !big) return "The text is too long to send.";
+        const pasted = key === "code", field = pasted ? "file" : key;
+        const f = big instanceof File ? big : new File([big.trim().replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "")], "game.html");
+        const sent = await sendFile(f, (n) => setPart(`Uploading the ${{ file: "game", clip: "video" }[field] ?? "images"} ${n}%`));
         if (sent.error) return sent.error;
-        form.delete("file");
-        form.set("upload", sent.id!);
+        const others = form.getAll(key).filter((v) => v !== big);
+        form.delete(key);
+        for (const v of others) form.append(key, v);
+        form.append("sent", `${field}:${sent.id}`);
+        if (pasted) form.set("source", "file");
       }
-      return total - (f instanceof File ? f.size : 0) > 4.3e6 ? "The images and the video are too big to send together. Publish the game first, then add the video under Edit." : undefined;
     } finally { setBusy(false); setPart(null); }
   };
   return (
@@ -124,13 +131,13 @@ export function GameForm({ game, from, models }: { game?: Editable; from?: From;
           <label key={id}><img src={mediaUrl("s", game.slug, id)} alt={`Screenshot ${i + 1}`} /><input type="checkbox" name="drop" value={id} aria-label={`Remove screenshot ${i + 1}`} /></label>
         ))}</span></div>}
         <Field label={game?.shots?.length ? "Add screenshots (optional)" : "Screenshots (optional)"} hint={`Up to ${MAX_SHOTS} in total. They show on the game's page.`}><input type="file" name="shots" multiple accept="image/png,image/jpeg,image/webp" /></Field>
-        <Field label="Gameplay video (optional)" hint="MP4 or WebM, up to 4 MB. 10 to 30 seconds works best. It plays without sound."><input type="file" name="clip" accept="video/mp4,video/webm" /></Field>
+        <Field label="Gameplay video (optional)" hint={`MP4 or WebM, up to ${MAX_GAME_MB} MB. 10 to 30 seconds works best. It plays without sound.`}><input type="file" name="clip" accept="video/mp4,video/webm" /></Field>
         {game?.clip && <label className="check"><input type="checkbox" name="drop_clip" /> <span>Remove the current gameplay video</span></label>}
         <Field label="Or a link to a video (optional)" hint="YouTube or Vimeo."><input name="video" inputMode="url" maxLength={300} defaultValue={game?.video} placeholder="https://youtu.be/..." /></Field>
       </fieldset>
       {!game && <label className="check"><input type="checkbox" name="rights" required /> <span>{from ? "My changes are mine to share, and it follows" : "I made this or have the right to share it, and it follows"} <Link href="/rules" target="_blank">the rules</Link>.</span></label>}
       <Message error={error} />
-      <button className="btn" disabled={pending || busy}>{part !== null ? `Uploading ${part}%` : pending || busy ? (game ? "Saving" : "Publishing") : game ? "Save changes" : "Publish game"}</button>
+      <button className="btn" disabled={pending || busy}>{part ?? (pending || busy ? (game ? "Saving" : "Publishing") : game ? "Save changes" : "Publish game")}</button>
     </form>
   );
 }
